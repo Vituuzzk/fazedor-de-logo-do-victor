@@ -761,7 +761,7 @@
       .move-btn:focus-visible{outline:3px solid var(--page-ink);outline-offset:2px}
       .move-hint{font-size:.88rem;opacity:.75;line-height:1.45;flex:1 1 220px}
       /* ---------- Logo IM — VEM COM MIRANDA ---------- */
-      .im-stage{position:relative;border-radius:18px;overflow:hidden;background:#000;border:1px solid var(--panel-line);padding:clamp(28px,6vw,56px) 14px;margin-top:22px;text-align:center}
+      .im-stage{position:relative;border-radius:18px;overflow:hidden;background:var(--logo-bg);border:1px solid var(--panel-line);padding:clamp(28px,6vw,56px) 14px;margin-top:22px;text-align:center}
       .im-stage .im-bg-label{position:absolute;top:12px;left:14px;font:700 .7rem "Archivo",sans-serif;letter-spacing:.14em;color:#fff;opacity:.55}
       .im-lockup{--ink:var(--logo-ink);--accent:var(--logo-accent);display:inline-flex;align-items:center;gap:.18em;line-height:.9;color:var(--ink);font-size:calc(clamp(52px,11vw,120px) * var(--logo-size));user-select:none;text-align:left}
       .im-mono{font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;font-size:calc(1.55em * var(--im-mono-size));letter-spacing:-.09em;line-height:.78;transform:skewX(-6deg);display:inline-flex;align-items:flex-start;color:var(--ink)}
@@ -776,7 +776,7 @@
       .im-stage.editing-im [data-im-layer]:active{cursor:grabbing}
       .im-stage.editing-im [data-im-layer].selected{outline:2px dashed var(--gold);outline-offset:5px;border-radius:6px}
       .card .im-lockup{font-size:44px}
-      .pv-im{background:#000}
+      .pv-im{background:var(--logo-bg)}
       body[data-anim="pulso"] .im-lockup,body[data-anim="flutuar"] .im-lockup,body[data-anim="balanco"] .im-lockup,body[data-anim="zoom"] .im-lockup,body[data-anim="holofote"] .im-lockup,body[data-anim="neon"] .im-lockup,body[data-anim="formacao"] .im-lockup{animation:loopPulso var(--anim-dur,3s) ease-in-out infinite}
       body[data-anim="flutuar"] .im-lockup,body[data-anim="holofote"] .im-lockup{animation-name:loopFlutuar}
       body[data-anim="balanco"] .im-lockup{animation-name:loopBalanco}
@@ -911,6 +911,44 @@
         .loop-scene { transition: none; }
         .loop-live i { animation: none !important; }
       }
+      /* ---------- Barra fixa com a logo (continua visível ao rolar a página) ---------- */
+      .sticky-bar { position: sticky; top: 8px; z-index: 60; display: flex; align-items: center; gap: 10px; background: var(--logo-bg); border: 1px solid var(--panel-line); border-radius: 14px; padding: 8px 10px; margin-bottom: 12px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.30); }
+      .sticky-preview { flex: 1 1 auto; min-width: 0; min-height: 46px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+      .sticky-preview .mini-lockup { font-size: 23px; padding: 0; }
+      .sticky-preview .mini-im { font-size: 21px; }
+      .sticky-bar .seg { flex: none; background: rgba(127, 127, 127, 0.16); border-color: rgba(127, 127, 127, 0.35); }
+      .sticky-bar .seg button { padding: 0 13px; font-size: 0.85rem; color: #f6ead2; }
+      .sticky-bar .seg button[aria-pressed="true"] { background: var(--gold); color: #221503; }
+      .sticky-dl { flex: none; border: 1px solid var(--gold); background: var(--gold); color: #221503; border-radius: 999px; padding: 0 16px; font: 700 0.88rem "Archivo", sans-serif; cursor: pointer; }
+      .sticky-dl:focus-visible { outline: 2px solid var(--page-ink); outline-offset: 2px; }
+      @media (max-width: 560px) {
+        .sticky-preview .mini-lockup { font-size: 19px; }
+        .sticky-preview .mini-im { font-size: 17px; }
+        .sticky-bar .seg button { padding: 0 9px; }
+        .sticky-dl { padding: 0 12px; }
+      }
+
+      /* ---------- Duas logos, uma de cada vez (abas Vem aí / IM) ---------- */
+      body[data-logo="im"] .move-bar,
+      body[data-logo="im"] #stage,
+      body[data-logo="im"] .stage-tools,
+      body[data-logo="im"] [data-only="principal"] { display: none !important; }
+      body[data-logo="principal"] #im-stage,
+      body[data-logo="principal"] [data-only="im"] { display: none !important; }
+      body[data-logo="im"] #mini-main,
+      body[data-logo="principal"] #mini-im { display: none; }
+
+      /* Ponto oculto some também dos cartões, do cartaz e da barra fixa */
+      body.ponto-off .card .lockup .ponto,
+      body.ponto-off .poster .lockup .ponto,
+      body.ponto-off .sticky-preview .ponto { display: none; }
+
+      /* ---------- Cartão da edição pronta (Noite azul) ---------- */
+      .pv-myedit { background: radial-gradient(ellipse 90% 70% at 50% -10%, rgba(255, 194, 75, 0.30), transparent 60%), #0a1a33; position: relative; }
+      .pv-myedit .lockup { --ink: #eaf2ff; --accent: #ffc24b; }
+      .pv-myedit .myedit-star { position: absolute; top: 12px; right: 14px; width: 26px; height: 26px; }
+      .pv-myedit .myedit-star polygon { fill: #ffc24b; }
+
       footer {
         margin-top: 52px;
         font-size: 0.85rem;
@@ -921,6 +959,29 @@
   </head>
   <body>
     <main>
+      <!-- Barra fixa: a logo continua visível ao rolar a página -->
+      <div class="sticky-bar" id="sticky-bar">
+        <div class="sticky-preview" aria-hidden="true">
+          <div class="lockup mini-lockup" id="mini-main">
+            <div class="vem">VEM AÍ<span class="ponto">.</span></div>
+            <div class="miranda-wrap">
+              <div class="miranda"><span class="com">com</span>Miranda</div>
+              <svg class="swoosh" viewBox="0 0 300 14" preserveAspectRatio="none"><path d="M4 9 C 80 2, 210 2, 296 7" /></svg>
+            </div>
+          </div>
+          <div class="im-lockup mini-im" id="mini-im">
+            <span class="im-mono"><span class="im-i-wrap"><span class="im-dot"></span><span class="im-i">i</span></span><span class="im-m">m</span></span>
+            <span class="im-texts"><span class="im-vemcom">VEM COM</span><span class="im-miranda">MIRANDA</span></span>
+          </div>
+        </div>
+        <div class="seg" role="group" aria-label="Qual logo você quer editar">
+          <button type="button" data-logo-tab="principal" aria-pressed="true">Vem aí</button>
+          <button type="button" data-logo-tab="im" aria-pressed="false">IM</button>
+        </div>
+        <button type="button" class="sticky-dl" id="sticky-dl">Baixar PNG</button>
+      </div>
+      <p class="name-hint" style="margin:0 0 14px">São <strong>duas logos do mesmo projeto</strong>: a assinatura “Vem aí” e a logo “IM — Vem com Miranda” da foto que você mandou. Use os botões <strong>Vem aí</strong> / <strong>IM</strong> aqui em cima pra editar <strong>uma de cada vez</strong> — a barrinha fica fixa no topo, então a logo continua visível enquanto você rola a página e mexe nos controles.</p>
+
       <!-- Palco principal -->
       <div class="move-bar" aria-label="Mover camadas e ponto da logo">
         <button type="button" class="move-btn" id="layer-mode-top" aria-pressed="false">Mover camadas</button>
@@ -953,13 +1014,13 @@
         <button type="button" class="reset-btn" id="reset-all">Restaurar padrão</button>
       </div>
       <div class="im-stage" id="im-stage">
-        <span class="im-bg-label">LOGO DO ÍCARO · FUNDO PRETO</span>
+        <span class="im-bg-label">LOGO DO ÍCARO · VEM COM MIRANDA</span>
         <div class="im-lockup" id="im-lockup" role="img" aria-label="Logo Vem com Miranda, monograma i m">
           <span class="im-mono" data-im-layer="mono"><span class="im-i-wrap"><span class="im-dot" data-im-layer="dot" aria-hidden="true"></span><span class="im-i">i</span></span><span class="im-m">m</span></span>
           <span class="im-texts"><span class="im-vemcom" data-im-layer="vemcom">VEM COM</span><span class="im-miranda" data-im-layer="mirandaim">MIRANDA</span></span>
         </div>
       </div>
-      <p class="name-hint" style="margin-top:10px">Esta é a logo que você mandou na foto: monograma “im” arredondado, ponto amarelo, “VEM COM” em itálico negrito condensado e “MIRANDA” em itálico fino, branco sobre preto. As cores abaixo mudam ela também — letras e monograma na cor das letras, ponto na cor do destaque e fundo na cor de fundo. O nome editável vale aqui: “VEM ” + o campo “Antes do nome” + o nome da assinatura.</p>
+      <p class="name-hint" style="margin-top:10px" data-only="im">Esta é a logo que você mandou na foto: monograma “im” arredondado, ponto amarelo, “VEM COM” em itálico negrito condensado e “MIRANDA” em itálico fino, branco sobre preto. As cores abaixo mudam ela também — letras e monograma na cor das letras, ponto na cor do destaque e fundo na cor de fundo. O nome editável vale aqui: “VEM ” + o campo “Antes do nome” + o nome da assinatura.</p>
 
 
       <div class="name-tools">
@@ -1016,12 +1077,12 @@
           <label class="slider-field">Logo inteira <input type="range" id="size-logo" min="0.6" max="1.5" step="0.02" value="1" /> <span class="size-val" id="size-logo-val">100%</span></label>
           <button type="button" class="reset-btn" id="size-reset">Restaurar tamanhos</button>
         </div>
-        <div class="font-row">
+        <div class="font-row" data-only="principal">
           <span class="label">Tamanho de cada parte</span>
           <label class="slider-field">Linha de cima <input type="range" id="size-top" min="0.5" max="1.8" step="0.02" value="1" /> <span class="size-val" id="size-top-val">100%</span></label>
           <label class="slider-field">Assinatura <input type="range" id="size-main" min="0.5" max="1.8" step="0.02" value="1" /> <span class="size-val" id="size-main-val">100%</span></label>
         </div>
-        <div class="font-row">
+        <div class="font-row" data-only="im">
           <span class="label">Tamanho na logo IM</span>
           <label class="slider-field">Monograma “im” <input type="range" id="size-im-mono" min="0.5" max="1.8" step="0.02" value="1" /> <span class="size-val" id="size-im-mono-val">100%</span></label>
           <label class="slider-field">“VEM COM” <input type="range" id="size-im-vem" min="0.5" max="1.8" step="0.02" value="1" /> <span class="size-val" id="size-im-vem-val">100%</span></label>
@@ -1030,7 +1091,7 @@
         <p class="name-hint">Arraste pra aumentar ou diminuir: a logo inteira de uma vez, ou cada parte separada — a linha de cima, a assinatura e as peças da logo IM. Vale na prévia, nas variações, no cartaz, nos PNGs e no vídeo em loop — e fica salvo junto com o resto.</p>
       </div>
 
-      <div class="font-tools">
+      <div class="font-tools" data-only="principal">
         <div class="font-row">
           <span class="label" id="font-display-label">Fonte do “VEM AÍ”</span>
           <div class="font-group" role="group" aria-labelledby="font-display-label" data-font-group="display">
@@ -1054,7 +1115,7 @@
         </div>
       </div>
 
-      <div class="font-tools" id="im-font-tools">
+      <div class="font-tools" id="im-font-tools" data-only="im">
         <div class="font-row">
           <span class="label" id="font-im-bold-label">Fonte do “VEM COM” (IM)</span>
           <div class="font-group" role="group" aria-labelledby="font-im-bold-label" data-im-font-group="imbold">
@@ -1161,7 +1222,7 @@
       </div>
 
       <div class="layer-tools">
-        <div class="anim-row">
+        <div class="anim-row" data-only="principal">
           <span class="label" id="layer-label">Camadas da logo</span>
           <div class="font-group" role="group" aria-labelledby="layer-label">
             <button type="button" class="anim-btn layer-chip" data-select-layer="vem" aria-pressed="false">Linha de cima</button>
@@ -1172,7 +1233,7 @@
           </div>
           <button type="button" class="anim-btn" id="layer-mode" aria-pressed="false">Mover camadas</button>
         </div>
-        <div class="anim-row" id="layer-controls" hidden>
+        <div class="anim-row" id="layer-controls" hidden data-only="principal">
           <span class="label">Ajuste da camada</span>
           <label class="slider-field">Tamanho <input type="range" id="layer-scale" min="0.5" max="1.8" step="0.02" value="1" /></label>
           <label class="slider-field">Girar <input type="range" id="layer-rot" min="-30" max="30" step="1" value="0" /></label>
@@ -1180,12 +1241,12 @@
           <button type="button" class="reset-btn" id="layer-center">Centralizar</button>
           <button type="button" class="reset-btn" id="layer-reset-all">Restaurar posições</button>
         </div>
-        <div class="anim-row">
+        <div class="anim-row" data-only="principal">
           <span class="label">Ponto da logo</span>
           <button type="button" class="anim-btn" id="ponto-toggle-2" aria-pressed="true">Ponto: mostrar / ocultar — visível</button>
           <span class="name-hint" style="margin:0">Um toque tira o ponto dourado depois do “VEM AÍ”; outro toque traz de volta. Fica salvo.</span>
         </div>
-        <div class="anim-row">
+        <div class="anim-row" data-only="im">
           <span class="label" id="im-layer-label">Camadas da logo IM</span>
           <div class="font-group" role="group" aria-labelledby="im-layer-label">
             <button type="button" class="anim-btn im-layer-chip" data-select-im-layer="mono" aria-pressed="false">Monograma im</button>
@@ -1195,7 +1256,7 @@
           </div>
           <button type="button" class="anim-btn" id="im-layer-mode" aria-pressed="false">Mover camadas da IM</button>
         </div>
-        <div class="anim-row" id="im-layer-controls" hidden>
+        <div class="anim-row" id="im-layer-controls" hidden data-only="im">
           <span class="label">Ajuste da camada IM</span>
           <label class="slider-field">Tamanho <input type="range" id="im-layer-scale" min="0.5" max="1.8" step="0.02" value="1" /></label>
           <label class="slider-field">Girar <input type="range" id="im-layer-rot" min="-30" max="30" step="1" value="0" /></label>
@@ -1205,7 +1266,7 @@
         <p class="name-hint">Toque numa camada, ligue o “Mover camadas” e arraste ela direto na logo pra posicionar livremente — ou ajuste tamanho e giro nos controles. A estrela começa oculta: selecione a camada Estrela e toque em “Mostrar camada” pra ela entrar na logo. As posições valem também pros PNGs e pro vídeo em loop, e ficam salvas.</p>
       </div>
 
-      <div class="downloads">
+      <div class="downloads" data-only="principal">
         <button class="btn primary" type="button" data-dl="dark">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
           PNG · fundo escuro
@@ -1219,7 +1280,14 @@
           PNG · fundo claro
         </button>
       </div>
-      <p class="dl-note">Arquivos em 2400 × 1500 px, prontos para capas, cartazes e posts — e saem com o nome, as fontes e as cores escolhidos acima. A versão transparente sai sem fundo, com as cores escolhidas — ideal sobre fotos e fundos escuros.</p>
+      <p class="dl-note" data-only="principal">Arquivos em 2400 × 1500 px, prontos para capas, cartazes e posts — e saem com o nome, as fontes e as cores escolhidos acima. A versão transparente sai sem fundo, com as cores escolhidas — ideal sobre fotos e fundos escuros.</p>
+      <div class="downloads" id="im-downloads" data-only="im">
+        <button class="btn primary" type="button" id="dl-im">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
+          PNG · logo IM
+        </button>
+      </div>
+      <p class="dl-note" data-only="im">A logo IM sai em 2400 × 1200 px com o nome, as fontes, as cores, os tamanhos e as camadas escolhidos acima, sobre o fundo escolhido.</p>
 
       <!-- Visual em loop (tela cheia) -->
       <section class="section" id="visual-loop">
@@ -1277,6 +1345,20 @@
         <h2>Variações da logo</h2>
         <p class="lead">A mesma assinatura em versões para cada situação: cartaz escuro, material claro, impressão em uma cor só e o selo redondo para foto de perfil e adesivos. Toque numa variação para aplicar ela na prévia — e cada uma tem o próprio botão de download.</p>
         <div class="grid">
+          <div class="card var-card" data-variation="minha" tabindex="0" role="button" aria-label="Aplicar a edição pronta Noite azul na prévia">
+            <div class="preview pv-myedit">
+              <svg class="myedit-star" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,3 63.5,37.5 98,38.5 69.5,59.5 79.5,93.5 50,72 20.5,93.5 30.5,59.5 2,38.5 36.5,37.5" /></svg>
+              <div class="lockup" aria-hidden="true">
+                <div class="vem" style="font-family:'Anton',sans-serif">VEM AÍ<span class="ponto">.</span></div>
+                <div class="miranda-wrap">
+                  <div class="miranda" style="font-family:'Pacifico',cursive"><span class="com">com</span>Miranda</div>
+                  <svg class="swoosh" viewBox="0 0 300 14" preserveAspectRatio="none"><path d="M4 9 C 80 2, 210 2, 296 7" /></svg>
+                </div>
+              </div>
+            </div>
+            <div class="meta"><strong>Noite azul — edição pronta</strong><span>Eu mesmo montei esta versão pra você: Anton + Pacifico, azul meia-noite com dourado, a estrela ligada e a animação Formação. Toque para aplicar.</span><button type="button" class="btn dl-var" id="apply-myedit">Usar esta edição</button></div>
+          </div>
+
           <div class="card var-card" data-variation="principal" tabindex="0" role="button" aria-label="Aplicar a variação Principal na prévia">
             <div class="preview pv-stage">
               <div class="lockup" aria-hidden="true">
@@ -1437,6 +1519,7 @@
       var stageMode = 'stage';
       var bgStyle = { type: 'solid' };
       var selectedVariation = 'principal';
+      var activeLogo = 'principal'; // 'principal' (Vem aí) | 'im' (Vem com Miranda) — uma logo por vez na tela
       var stateReady = false; // vira true depois que o estado salvo é carregado (não sobrescrever antes)
       var bgSegButtons = document.querySelectorAll('#bg-seg button');
       function applyStageBg() {
@@ -1841,6 +1924,7 @@
             anim: currentAnim,
             speed: animDuration,
             variation: selectedVariation,
+            logo: activeLogo,
             layers: (typeof layerState !== 'undefined' && layerState) ? layerState : null,
             imBold: (typeof currentImBold !== 'undefined') ? currentImBold : null,
             imLight: (typeof currentImLight !== 'undefined') ? currentImLight : null,
@@ -1890,6 +1974,7 @@
         el.style.transform = 'translate(' + (L.dx * F).toFixed(1) + 'px,' + (L.dy * F).toFixed(1) + 'px) rotate(' + (L.r || 0) + 'deg) scale(' + (L.s || 1) + ')';
         var hide = !!L.hidden;
         el.style.display = hide ? 'none' : '';
+        if (key === 'ponto') document.body.classList.toggle('ponto-off', hide);
       }
       function applyAllLayers() { LAYER_KEYS.forEach(applyLayer); syncLayerUI(); }
       function syncLayerUI() { if (typeof updatePontoUI === 'function') updatePontoUI();
@@ -2185,20 +2270,25 @@
         });
       }
       function selectVariation(id) {
+        if (id === 'minha') { applyMyEdit(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
         selectedVariation = id;
         if (id === 'principal') {
+          activeLogo = 'principal'; applyLogoTab();
           stageMode = 'stage';
           applyStageBg();
         } else if (id === 'clara') {
+          activeLogo = 'principal'; applyLogoTab();
           stageMode = 'light';
           applyStageBg();
         } else if (id === 'mono-w') {
+          activeLogo = 'principal'; applyLogoTab();
           currentColors = { ink: '#FFFFFF', accent: '#FFFFFF', bg: '#101010' };
           bgStyle = { type: 'solid' };
           stageMode = 'stage';
           applyColors();
           applyStageBg();
         } else if (id === 'mono-b') {
+          activeLogo = 'principal'; applyLogoTab();
           currentColors = { ink: '#111111', accent: '#111111', bg: '#FFFFFF' };
           bgStyle = { type: 'solid' };
           stageMode = 'stage';
@@ -2211,8 +2301,8 @@
           stageMode = 'stage';
           applyColors();
           applyStageBg();
-          var imEl = document.getElementById('im-stage');
-          if (imEl) imEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          activeLogo = 'im'; applyLogoTab();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         }
         highlightVarCards();
         saveState();
@@ -2296,6 +2386,8 @@
         var aBtn = document.querySelector('[data-anim="nenhuma"]');
         if (aBtn) aBtn.click();
         selectedVariation = 'principal';
+        activeLogo = 'principal';
+        applyLogoTab();
         if (typeof resetVisual === 'function') resetVisual();
         highlightVarCards();
         saveState();
@@ -3171,6 +3263,78 @@
         if (loopView && !loopView.hidden) { sizeLoopCanvas(); drawFxFrame(); fixAllCloneLayers(); }
       });
 
+      // ---------- Duas logos, uma de cada vez (abas) + barra fixa ----------
+      function applyLogoTab() {
+        document.body.setAttribute('data-logo', activeLogo);
+        document.querySelectorAll('[data-logo-tab]').forEach(function (b) {
+          b.setAttribute('aria-pressed', b.dataset.logoTab === activeLogo ? 'true' : 'false');
+        });
+        saveState();
+      }
+      document.querySelectorAll('[data-logo-tab]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          activeLogo = b.dataset.logoTab;
+          applyLogoTab();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+      window.addEventListener('resize', function () { if (typeof applyAllImLayers === 'function') applyAllImLayers(); });
+
+      function downloadIMFile(btn) {
+        if (btn) btn.disabled = true;
+        document.fonts.ready.then(function () {
+          return Promise.all([
+            document.fonts.load('800 100px "Baloo 2"'),
+            document.fonts.load('italic ' + currentImBold.weight + ' 100px "' + currentImBold.family + '"'),
+            document.fonts.load('italic ' + currentImLight.weight + ' 100px "' + currentImLight.family + '"')
+          ]);
+        }).then(function () {
+          downloadCanvas(renderIMLogo(), slugifyName(logoDisplayName()) + '-vem-com-miranda-im.png');
+          if (btn) btn.disabled = false;
+        }).catch(function () { if (btn) btn.disabled = false; });
+      }
+      var dlImBtn = document.getElementById('dl-im');
+      if (dlImBtn) dlImBtn.addEventListener('click', function () { downloadIMFile(dlImBtn); });
+      var stickyDl = document.getElementById('sticky-dl');
+      if (stickyDl) stickyDl.addEventListener('click', function () {
+        if (activeLogo === 'im') { downloadIMFile(stickyDl); return; }
+        stickyDl.disabled = true;
+        document.fonts.ready.then(function () {
+          return Promise.all([
+            document.fonts.load(currentDisplay.weight + ' 100px "' + currentDisplay.family + '"'),
+            document.fonts.load(currentScript.weight + ' 100px "' + currentScript.family + '"')
+          ]);
+        }).then(function () {
+          downloadCanvas(renderLogo('dark'), slugifyName(logoDisplayName()) + '-principal.png');
+          stickyDl.disabled = false;
+        }).catch(function () { stickyDl.disabled = false; });
+      });
+
+      // ---------- Edição pronta “Noite azul” (montada nesta atualização) ----------
+      function applyMyEdit() {
+        activeLogo = 'principal';
+        applyLogoTab();
+        var anton = document.querySelector('[data-font-group="display"] [data-family="Anton"]');
+        if (anton) anton.click();
+        var pac = document.querySelector('[data-font-group="script"] [data-family="Pacifico"]');
+        if (pac) pac.click();
+        bgStyle = { type: 'solid' };
+        stageMode = 'stage';
+        var preset = document.querySelector('[data-preset="meianoite"]');
+        if (preset) preset.click();
+        applyStageBg();
+        layerState.estrela.hidden = false;
+        applyLayer('estrela');
+        syncLayerUI();
+        var form = document.querySelector('[data-anim="formacao"]');
+        if (form) form.click();
+        selectedVariation = 'minha';
+        highlightVarCards();
+        saveState();
+      }
+      var myEditBtn = document.getElementById('apply-myedit');
+      if (myEditBtn) myEditBtn.addEventListener('click', function (e) { e.stopPropagation(); applyMyEdit(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
       // ---------- Ao abrir: carrega tudo que ficou salvo ----------
       (function initFromSave() {
         stateReady = true;
@@ -3182,7 +3346,7 @@
         if (typeof applyTextFmt === 'function') applyTextFmt();
         highlightVarCards();
         var s = loadSavedState();
-        if (!s) return;
+        if (!s) { applyMyEdit(); return; }
         if (s.name) {
           nameTopInput.value = s.name.top != null ? s.name.top : DEFAULT_NAME.top;
           namePrefixInput.value = s.name.prefix != null ? s.name.prefix : DEFAULT_NAME.prefix;
@@ -3251,6 +3415,8 @@
           if (ab) ab.click();
         }
         if (s.variation) selectedVariation = s.variation;
+        if (s.logo === 'im' || s.logo === 'principal') activeLogo = s.logo;
+        applyLogoTab();
         if (s.visual && typeof applyVisualSave === 'function') applyVisualSave(s.visual);
         highlightVarCards();
         saveState();
