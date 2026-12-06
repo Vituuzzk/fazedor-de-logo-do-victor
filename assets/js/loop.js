@@ -1,4 +1,4 @@
-// Fazedor de Logo — Visual em loop em tela cheia, cena Loop Ícaro, gravação em vídeo e as abas das duas logos (v5.1)
+// Fazedor de Logo — Visual em loop em tela cheia, cena Loop Ícaro, gravação em vídeo e as abas das duas logos (v5.3)
 // ---------- Visual em loop (tela cheia) + elementos do visual ----------
       var FX_KEYS = ['particulas', 'feixes', 'estrelas', 'poeira', 'grade', 'bokeh', 'formas', 'ondas', 'palavra3'];
       function defaultFxState() {
@@ -714,14 +714,14 @@
         requestAnimationFrame(function () { fixAllCloneLayers(); });
         pokeLoopControls();
       });
-      // ---------- Gravar a cena Loop Ícaro em vídeo (WebM, um ciclo completo) ----------
+      // ---------- Gravar a cena Loop Ícaro em vídeo (MP4 se o navegador permitir; senão WebM — um ciclo completo) ----------
       var dlIcaroBtn = document.getElementById('dl-icaro-video');
       var icaroNote = document.getElementById('icaro-note');
       var icaroNoteOriginal = icaroNote ? icaroNote.textContent : '';
       if (dlIcaroBtn) dlIcaroBtn.addEventListener('click', function () {
         if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
           if (icaroNote) icaroNote.textContent = 'Este navegador não grava vídeo por aqui. Abra o visual em tela cheia na cena Loop Ícaro e grave a tela do celular com ele rodando.';
-          exportError('Este navegador não grava vídeo (WebM). Abra o visual em tela cheia na cena Loop Ícaro e grave a tela do celular.');
+          exportError('Este navegador não grava vídeo por aqui. Abra o visual em tela cheia na cena Loop Ícaro e grave a tela do celular.');
           return;
         }
         var label = dlIcaroBtn.innerHTML;
@@ -743,9 +743,11 @@
           drawIcaroScene(ctx, W, H, 0, opts);
           var stream = canvas.captureStream(30);
           var mime = '';
-          ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].forEach(function (m) {
+          // v5.3: MP4 primeiro quando o navegador grava MP4; onde não há, WebM como antes.
+          ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].forEach(function (m) {
             if (!mime && window.MediaRecorder.isTypeSupported(m)) mime = m;
           });
+          var isMp4 = mime.indexOf('mp4') >= 0;
           var rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 6000000 } : { videoBitsPerSecond: 6000000 });
           var chunks = [];
           rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
@@ -761,18 +763,18 @@
               exportError('A gravação terminou sem vídeo. Tente de novo — se continuar, feche outras abas e tente outra vez.');
               return;
             }
-            var blob = new Blob(chunks, { type: 'video/webm' });
+            var blob = new Blob(chunks, { type: mime || 'video/webm' });
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url;
-            a.download = slugifyName(logoDisplayName()) + '-loop-icaro.webm';
+            a.download = slugifyName(logoDisplayName()) + '-loop-icaro' + (isMp4 ? '.mp4' : '.webm');
             document.body.appendChild(a);
             a.click();
             a.remove();
             setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
             dlIcaroBtn.disabled = false;
             dlIcaroBtn.innerHTML = label;
-            exportDone('Vídeo do Loop Ícaro baixado: um ciclo completo de ' + ICARO_CYCLE_S + 's que fecha o loop sem corte.');
+            exportDone('Vídeo do Loop Ícaro baixado (' + (isMp4 ? 'MP4' : 'WebM') + '): um ciclo completo de ' + ICARO_CYCLE_S + 's que fecha o loop sem corte.');
             if (icaroNote) {
               icaroNote.textContent = 'Vídeo do Loop Ícaro baixado: um ciclo completo de ' + ICARO_CYCLE_S + ' segundos que termina no mesmo quadro em que começa — no player ou editor, ative a repetição (loop) pra ele tocar sem parar.';
               setTimeout(function () { icaroNote.textContent = icaroNoteOriginal; }, 9000);

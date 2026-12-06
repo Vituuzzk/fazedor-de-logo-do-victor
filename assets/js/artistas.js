@@ -1,4 +1,4 @@
-// Fazedor de Logo — Perfis de artistas, monograma, paleta e harmonias, efeitos de texto, ícones e o lembrete de backup (v5.1)
+// Fazedor de Logo — Perfis de artistas, monograma, paleta e harmonias, efeitos de texto, ícones e o lembrete de backup (v5.3)
       // ================= v5.0: vários artistas, projetos, backup, paleta, ícones =================
       window.ICON_PATHS = {
         mic: 'M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15A1.006 1.006 0 0 0 6.09 11c-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z',
@@ -15,7 +15,43 @@
       var ART_KEY = 'fazedor-artistas-v1';
       var profiles = null;
       function loadProfiles() { try { var p = JSON.parse(localStorage.getItem(ART_KEY) || 'null'); return (p && p.artists && p.artists.length) ? p : null; } catch (e) { return null; } }
-      function saveProfiles() { try { localStorage.setItem(ART_KEY, JSON.stringify(profiles)); } catch (e) { if (typeof showSaveError === 'function') showSaveError(); } }
+      // ---------- v5.3: proteção de armazenamento ----------
+      // Quanto do localStorage já está ocupado (em caracteres; o limite típico é ~5 milhões).
+      var STORAGE_WARN_CHARS = 4200000;
+      function storageUsedChars() {
+        var total = 0;
+        try {
+          for (var i = 0; i < localStorage.length; i++) {
+            var k = localStorage.key(i);
+            if (!k) continue;
+            var v = localStorage.getItem(k);
+            total += k.length + (v ? v.length : 0);
+          }
+        } catch (e) {}
+        return total;
+      }
+      function renderStorageAlert() {
+        var el = document.getElementById('storage-alert');
+        if (!el) return;
+        var used = storageUsedChars();
+        var full = used >= STORAGE_WARN_CHARS;
+        el.hidden = !full;
+        if (full) {
+          var txt = document.getElementById('storage-alert-txt');
+          if (txt) txt.textContent = 'já são cerca de ' + (used * 2 / 1048576).toFixed(1).replace('.', ',') + ' MB guardados neste aparelho, perto do limite do navegador. Exporte o backup em JSON e considere apagar projetos e versões antigos — se o armazenamento encher, novos salvamentos podem falhar.';
+        }
+      }
+      // Grava os perfis e CONFERE a gravação relendo a chave: devolve true/false.
+      // (Desde a v5.3 as fotos vivem no IndexedDB e os perfis guardam só a
+      // referência "idb:…" — por isso não há mais cópia de imagem pra deduplicar aqui.)
+      function saveProfiles() {
+        try {
+          var txt = JSON.stringify(profiles);
+          localStorage.setItem(ART_KEY, txt);
+          if (localStorage.getItem(ART_KEY) !== txt) throw new Error('verify');
+          return true;
+        } catch (e) { if (typeof showSaveError === 'function') showSaveError(); return false; }
+      }
       function currentConfigData() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '{}') || {}; } catch (e) { return {}; } }
       function activeProfile() { if (!profiles) return null; for (var i = 0; i < profiles.artists.length; i++) if (profiles.artists[i].id === profiles.activeId) return profiles.artists[i]; return profiles.artists[0]; }
       function newArtistId() { return 'artista-' + Date.now().toString(36) + Math.floor(Math.random() * 999); }
@@ -53,11 +89,57 @@
       }
       function markBackupClean() { try { localStorage.setItem(BACKUP_HASH_KEY, profilesHash()); } catch (e) {} renderBackupAlert(); }
       function renderBackupAlert() { var el = document.getElementById('backup-alert'); if (el) el.hidden = !isBackupDirty(); }
-      var _saveProfilesOrig = saveProfiles;
-      saveProfiles = function () {
-        _saveProfilesOrig();
+      // v5.3: a gravação dos perfis tem DEBOUNCE — ajustes em sequência (digitar,
+      // arrastar, girar o seletor de cor) não regravam todos os artistas, projetos
+      // e versões a cada toque. O estado em memória muda na hora; a gravação sai em
+      // até 300 ms. flushProfilesSave() força a gravação imediata e devolve
+      // sucesso/falha de verdade — é ele que libera mensagens como "Versão criada".
+      var _saveProfilesWrite = saveProfiles;
+      var profilesSaveTimer = null;
+      var profilesSavePending = false;
+      function flushProfilesSave() {
+        if (profilesSaveTimer) { clearTimeout(profilesSaveTimer); profilesSaveTimer = null; }
+        if (!profilesSavePending) return true;
+        profilesSavePending = false;
+        var ok = _saveProfilesWrite();
         renderBackupAlert();
+        renderStorageAlert();
+        return ok;
+      }
+      function cancelProfilesSave() {
+        if (profilesSaveTimer) { clearTimeout(profilesSaveTimer); profilesSaveTimer = null; }
+        profilesSavePending = false;
+      }
+      saveProfiles = function () {
+        profilesSavePending = true;
+        renderBackupAlert();
+        if (profilesSaveTimer) clearTimeout(profilesSaveTimer);
+        profilesSaveTimer = setTimeout(function () { profilesSaveTimer = null; flushProfilesSave(); }, 300);
+        return true;
       };
+      window.addEventListener('beforeunload', function () { flushProfilesSave(); });
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushProfilesSave(); });
+      renderStorageAlert();
+
+      // ---------- v5.3: migração das fotos antigas (dataURL inline) pro IndexedDB ----------
+      // Projetos/versões salvos por versões anteriores guardam a foto inteira dentro do
+      // JSON. Ao abrir o site, cada uma é copiada pro IndexedDB (uma vez, pelo conteúdo)
+      // e o JSON passa a guardar só a referência — sem apagar nada se algo falhar.
+      (function migrateInlinePhotos() {
+        if (typeof photoStorePut !== 'function' || !profiles) return;
+        var jobs = [];
+        function visit(cfg) {
+          if (!cfg || typeof cfg !== 'object' || !cfg.flyer || typeof cfg.flyer.photo !== 'string') return;
+          if (cfg.flyer.photo.indexOf('data:') !== 0) return;
+          var fly = cfg.flyer;
+          jobs.push(photoStorePut(fly.photo).then(function (id) { fly.photo = 'idb:' + id; }).catch(function () {}));
+        }
+        profiles.artists.forEach(function (a) {
+          visit(a.data);
+          (a.projects || []).forEach(function (p) { visit(p.data); (p.versions || []).forEach(function (v) { visit(v.data); }); });
+        });
+        if (jobs.length) Promise.all(jobs).then(function () { saveProfiles(); flushProfilesSave(); });
+      })();
 
       // Gancho do Desfazer/Refazer global: reaplica efeitos de texto e ícone de um passo do histórico
       window.__applyFxIcon = function (fx, icon) {
@@ -88,6 +170,7 @@
         if (!next) return;
         profiles.activeId = id;
         saveProfiles();
+        flushProfilesSave(); // grava já: a página recarrega em seguida
         try { localStorage.setItem(SAVE_KEY, JSON.stringify(next.data || {})); } catch (e) { if (typeof showSaveError === 'function') showSaveError(); }
         location.reload();
       }
@@ -98,6 +181,7 @@
         if (wasActive) {
           profiles.activeId = profiles.artists[0].id;
           saveProfiles();
+          flushProfilesSave(); // grava já: a página recarrega em seguida
           try { localStorage.setItem(SAVE_KEY, JSON.stringify(profiles.artists[0].data || {})); } catch (e) { if (typeof showSaveError === 'function') showSaveError(); }
           location.reload();
           return;
@@ -253,6 +337,7 @@
         profiles.artists.push(prof);
         profiles.activeId = prof.id;
         saveProfiles();
+        flushProfilesSave(); // grava já: a página recarrega em seguida
         try { localStorage.setItem(SAVE_KEY, JSON.stringify(prof.data)); } catch (e) { if (typeof showSaveError === 'function') showSaveError(); }
         location.reload();
       });

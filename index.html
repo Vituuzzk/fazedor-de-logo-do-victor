@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="data:," />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxNjExMGIiLz4KICA8dGV4dCB4PSIzMCIgeT0iNDQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjMwIiBmb250LXdlaWdodD0iNzAwIiBmb250LXN0eWxlPSJpdGFsaWMiIGZpbGw9IiNmNmVhZDIiPmltPC90ZXh0PgogIDxjaXJjbGUgY3g9IjUwIiBjeT0iNDAiIHI9IjQuNSIgZmlsbD0iI2U5YTEzYiIvPgo8L3N2Zz4K" />
     <title>Fazedor de Logo</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -513,7 +513,7 @@
                 </div>
               </div>
             </div>
-            <div class="meta"><strong>Noite azul — edição pronta</strong><span>Eu mesmo montei esta versão pra você: Anton + Pacifico, azul meia-noite com dourado, a estrela ligada e a animação Formação. Toque para aplicar.</span><button type="button" class="btn dl-var" id="apply-myedit">Usar esta edição</button></div>
+            <div class="meta"><strong>Noite azul — edição pronta</strong><span>Edição pronta: Anton + Pacifico, azul meia-noite com dourado, a estrela ligada e a animação Formação. Toque para aplicar.</span><button type="button" class="btn dl-var" id="apply-myedit">Usar esta edição</button></div>
           </div>
 
           <div class="card var-card" data-variation="principal" tabindex="0" role="button" aria-label="Aplicar a variação Principal na prévia">
@@ -691,7 +691,7 @@
       <!-- Projetos salvos + backup em arquivo (movido pra Configurações pelo estúdio) -->
       <div id="projects-box">
         <div class="proj-save">
-          <label class="wa-field" style="margin:0">
+          <label class="field" style="margin:0">
             <span>Nome do projeto</span>
             <input id="proj-name" type="text" placeholder="Ex.: Logo do São João" maxlength="40" autocomplete="off" />
           </label>
@@ -706,6 +706,14 @@
           <input id="backup-file" type="file" accept="application/json,.json" hidden />
         </div>
         <p class="backup-alert" id="backup-alert" role="status" hidden><strong>Backup pendente:</strong> há alterações que ainda não foram exportadas. Toque em “Exportar tudo (JSON)” pra guardar uma cópia de segurança do trabalho.</p>
+        <div class="backup-alert import-confirm" id="import-confirm" role="alertdialog" aria-labelledby="import-confirm-txt" hidden>
+          <p id="import-confirm-txt"></p>
+          <div class="import-confirm-btns">
+            <button type="button" class="btn primary" id="import-confirm-yes">Confirmar importação</button>
+            <button type="button" class="btn" id="import-confirm-no">Cancelar</button>
+          </div>
+        </div>
+        <p class="backup-alert storage-alert" id="storage-alert" role="alert" hidden><strong>Armazenamento quase cheio:</strong> <span id="storage-alert-txt">este aparelho está guardando muitos dados do Fazedor de Logo. Exporte o backup em JSON e considere apagar projetos e versões antigos — se o armazenamento encher, novos salvamentos podem falhar.</span></p>
         <details class="saiba">
           <summary>Saiba mais: por que exportar o backup?</summary>
           <p>Tudo fica salvo só neste aparelho e neste navegador. Se trocar de celular ou limpar o navegador, o trabalho some. O arquivo JSON é a cópia de segurança: guarde no e-mail ou no Drive e importe aqui quando precisar — artistas, projetos, logos e flyers voltam como estavam.</p>
@@ -821,7 +829,7 @@
         Tudo fica salvo <strong>só neste aparelho e neste navegador</strong>: se trocar de celular ou limpar o navegador, o trabalho some. Pra não perder nada, exporte o backup em JSON (Configurações → Projetos e backup). O menu “Restaurar…”, em Configurações, volta às configurações originais do artista atual.
       </footer>
       <div class="version-bar">
-        <button type="button" class="version-btn" id="version-btn" aria-haspopup="dialog">v5.2 — Fazedor de Logo · ver novidades</button>
+        <button type="button" class="version-btn" id="version-btn" aria-haspopup="dialog">v5.3 — Fazedor de Logo · ver novidades</button>
       </div>
     </main>
 

@@ -1,4 +1,4 @@
-/* Fazedor de Logo — todos os estilos da página (v5.2) */
+/* Fazedor de Logo — todos os estilos da página (v5.3) */
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
 
       :root {
@@ -29,6 +29,9 @@
         --im-mono-size: 1;
         --im-vem-size: 1;
         --im-mir-size: 1;
+        /* Altura da barra fixa do topo — medida pelo JS (estudio.js) a partir da barra real;
+           o palco fixo do celular usa esta variável em vez de número chutado */
+        --topbar-h: 64px;
       }
       @media (prefers-color-scheme: light) {
         :root {
@@ -1001,13 +1004,6 @@
       .fp-agenda-list{width:100%;text-align:left;margin-top:14px;display:grid;gap:8px;font-size:.9rem}
       .fp-agenda-list div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--panel-line);padding-bottom:6px}
       .flyer-dls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-      .pack-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-      .pack{border:1px solid var(--panel-line);border-radius:16px;background:var(--panel);padding:18px 16px;display:flex;flex-direction:column;gap:8px}
-      .pack strong{font-size:1.02rem}
-      .pack .price{font-family:"Bebas Neue",sans-serif;font-size:1.7rem;color:var(--gold-deep);letter-spacing:.04em}
-      @media(prefers-color-scheme:dark){.pack .price{color:var(--gold)}}
-      .pack ul{margin:0;padding-left:18px;line-height:1.6;font-size:.9rem;opacity:.9}
-      .pack p{margin:0;font-size:.88rem;line-height:1.55;opacity:.75}
 
       /* ---------- Organização em seções recolhíveis ---------- */
       .acc{border:1px solid var(--panel-line);border-radius:16px;background:var(--panel);margin-top:14px;overflow:hidden}
@@ -1088,17 +1084,25 @@
         .move-bar{gap:8px;margin-bottom:10px}
         .move-btn{flex:1 1 0;min-height:2.75rem;padding:0 10px;font-size:.86rem}
         .stage .lockup{font-size:calc(clamp(50px, 13.5vw, 168px) * var(--logo-size))}
-        /* v5.2 — Prévia fixa no topo no celular (igual ao vídeo do YouTube sobre os comentários):
+        /* v5.2/v5.3 — Prévia fixa no topo no celular (igual ao vídeo do YouTube sobre os comentários):
            o palco fica preso logo abaixo da barra fixa enquanto os controles rolam embaixo.
            Vale nas áreas Editor e Loop (onde ficam os controles da logo); nas outras áreas
-           o palco rola normal, pra não disputar espaço com a prévia do flyer. */
+           o palco rola normal, pra não disputar espaço com a prévia do flyer.
+           v5.3: a posição usa a altura MEDIDA da barra do topo (--topbar-h, via JS) e o palco
+           tem altura limitada (22vh) pra não comer a tela; com o teclado aberto o palco solta,
+           e em telas baixas (celular deitado) o fixo desliga de vez. */
         body[data-area="editor"] #stage,
         body[data-area="loop"] #stage,
         body[data-area="editor"] #im-stage,
-        body[data-area="loop"] #im-stage{position:sticky;top:72px;z-index:50;box-shadow:0 16px 32px rgba(0,0,0,.38)}
+        body[data-area="loop"] #im-stage{position:sticky;top:calc(var(--topbar-h, 64px) + 14px);z-index:50;box-shadow:0 16px 32px rgba(0,0,0,.38);max-height:22vh;overflow:hidden}
         /* A logo IM tem margin-top de 22px: o sticky prende pela margem, então o topo compensa */
         body[data-area="editor"] #im-stage,
-        body[data-area="loop"] #im-stage{top:50px}
+        body[data-area="loop"] #im-stage{top:calc(var(--topbar-h, 64px) - 8px)}
+        /* Teclado virtual aberto: solta o palco pra ele nunca cobrir o campo que está sendo digitado */
+        body.kb-open[data-area="editor"] #stage,
+        body.kb-open[data-area="loop"] #stage,
+        body.kb-open[data-area="editor"] #im-stage,
+        body.kb-open[data-area="loop"] #im-stage{position:static;box-shadow:none;max-height:none}
         .sticky-bar{padding:6px 8px}
         .sticky-preview{min-height:40px}
         .export-btn{min-height:3rem}
@@ -1114,7 +1118,7 @@
         .mobile-nav{display:flex;position:fixed;left:10px;right:10px;bottom:max(10px, env(safe-area-inset-bottom));z-index:70;background:var(--logo-bg);border:1px solid var(--panel-line);border-radius:16px;padding:6px;gap:6px;box-shadow:0 14px 30px rgba(0,0,0,.45)}
         .mobile-nav button{flex:1;border:0;background:transparent;color:#f6ead2;border-radius:11px;font:700 .92rem "Archivo",sans-serif;cursor:pointer;min-height:3rem}
         .mobile-nav button{opacity:.65}
-        .mobile-nav button[aria-selected="true"]{background:var(--gold);color:#221503;opacity:1;box-shadow:inset 0 3px 0 #221503,0 0 0 1px var(--gold-deep)}
+        .mobile-nav button[aria-current="true"]{background:var(--gold);color:#221503;opacity:1;box-shadow:inset 0 3px 0 #221503,0 0 0 1px var(--gold-deep)}
         .export-status{bottom:calc(100px + env(safe-area-inset-bottom))}
         .mobile-nav button:focus-visible{outline:2px solid var(--page-ink);outline-offset:1px}
       }
@@ -1125,10 +1129,10 @@
       #stage .lockup,#im-stage .im-lockup{position:relative;z-index:2}
       #stage .loop-badge{z-index:3}
       .nudge-btn{min-width:38px;font-size:1rem;line-height:1;padding:6px 0}
-      .wa-field{display:grid;gap:5px;max-width:340px;margin:0 0 12px}
-      .wa-field>span{font-size:.8rem;font-weight:600;opacity:.75}
-      .wa-field input{background:var(--panel);border:1px solid var(--panel-line);color:var(--page-ink);border-radius:10px;padding:0 12px;font:600 .95rem "Archivo",sans-serif;width:100%}
-      .wa-field input:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+      .field{display:grid;gap:5px;max-width:340px;margin:0 0 12px}
+      .field>span{font-size:.8rem;font-weight:600;opacity:.75}
+      .field input{background:var(--panel);border:1px solid var(--panel-line);color:var(--page-ink);border-radius:10px;padding:0 12px;font:600 .95rem "Archivo",sans-serif;width:100%}
+      .field input:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
       .flyer-form input[readonly]{opacity:.75}
       .agenda-exemplo{display:block;margin:5px 0 1px;font:700 .72rem "Archivo",sans-serif;letter-spacing:.1em;color:var(--gold-deep)}
       @media(prefers-color-scheme:dark){.agenda-exemplo{color:var(--gold)}}
@@ -1220,6 +1224,20 @@
       .backup-alert[hidden]{display:none}
       .backup-alert strong{color:var(--gold-deep)}
       @media(prefers-color-scheme:dark){.backup-alert strong{color:var(--gold)}}
+      /* ---------- v5.3: confirmação de importação + aviso de armazenamento ---------- */
+      .import-confirm p{margin:0}
+      .import-confirm[hidden]{display:none}
+      .import-confirm-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+      .storage-alert{border-color:#b3261e;background:color-mix(in srgb, #b3261e 8%, transparent)}
+      .storage-alert strong{color:#b3261e}
+      @media(prefers-color-scheme:dark){.storage-alert strong{color:#ff9d94}}
+      /* v5.3: tela baixa (celular deitado) — o palco NÃO fica fixo, pra não tomar a tela toda */
+      @media (max-width:720px) and (max-height:560px){
+        body[data-area="editor"] #stage,
+        body[data-area="loop"] #stage,
+        body[data-area="editor"] #im-stage,
+        body[data-area="loop"] #im-stage{position:static;box-shadow:none;max-height:none}
+      }
       .fly-photo-note{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.88rem;line-height:1.45;opacity:.9}
       .fly-photo-note[hidden]{display:none}
       .fly-photo-note.warn{color:#b3261e;opacity:1;font-weight:600}

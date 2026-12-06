@@ -1,10 +1,10 @@
-// Fazedor de Logo — Projetos salvos e suas versões, backup em JSON, tamanhos prontos de exportação e agenda visual do mês (v5.1)
+// Fazedor de Logo — Projetos salvos e suas versões, backup em JSON, tamanhos prontos de exportação e agenda visual do mês (v5.3)
 // ---------- Projetos salvos (com versões nomeadas dentro de cada projeto) ----------
       var openVersionsFor = null; // id do projeto com o painel de versões aberto
       function cloneData(o) { return JSON.parse(JSON.stringify(o || {})); }
       function loadProjectData(data) {
         var pp = activeProfile();
-        if (pp) { pp.data = cloneData(data); saveProfiles(); }
+        if (pp) { pp.data = cloneData(data); saveProfiles(); flushProfilesSave(); }
         try { localStorage.setItem(SAVE_KEY, JSON.stringify(data || {})); } catch (e) { if (typeof showSaveError === 'function') showSaveError(); }
         location.reload();
       }
@@ -123,8 +123,10 @@
             pr.activeVersionId = nv.id;
             pr.data = cloneData(nv.data);
             saveProfiles();
+            var verSaved = flushProfilesSave(); // "Versão criada" só aparece se a gravação conferiu
             renderProjects();
-            if (typeof exportDone === 'function') exportDone('Versão “' + vname + '” criada no projeto ' + pr.name + ' — ela guarda o estado atual do editor.');
+            if (verSaved) { if (typeof exportDone === 'function') exportDone('Versão “' + vname + '” criada no projeto ' + pr.name + ' — ela guarda o estado atual do editor.'); }
+            else if (typeof exportError === 'function') exportError('Não deu pra salvar a versão “' + vname + '” — o armazenamento pode estar cheio. Exporte o backup em JSON pra não perder o trabalho.');
           });
           verNew.appendChild(verCreate);
           verBox.appendChild(verNew);
@@ -141,9 +143,11 @@
         if (!p.projects) p.projects = [];
         p.projects.push({ id: 'proj-' + Date.now().toString(36), name: name, data: currentConfigData(), versions: [], activeVersionId: null });
         saveProfiles();
+        var projSaved = flushProfilesSave(); // confirmação só depois da gravação conferida
         if (nameInp) nameInp.value = '';
         renderProjects();
-        if (typeof exportDone === 'function') exportDone('Projeto salvo: ' + name + ' (artista ' + p.label + ')');
+        if (projSaved) { if (typeof exportDone === 'function') exportDone('Projeto salvo: ' + name + ' (artista ' + p.label + ')'); }
+        else if (typeof exportError === 'function') exportError('Não deu pra salvar o projeto “' + name + '” — o armazenamento pode estar cheio. Exporte o backup em JSON pra não perder o trabalho.');
       });
 
       // ---------- Backup em JSON ----------
@@ -155,61 +159,275 @@
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
       }
+      // A versão gravada nos backups vem SEMPRE da constante SITE_VERSION (novidades.js):
+      // um lugar só, nunca mais fica desatualizada.
+      // Fotos no backup exportado: o arquivo carrega os BYTES da foto (dataURL), pra
+      // continuar abrindo em outro aparelho — a referência "idb:…" só vale neste.
+      function resolveExportPhotos(obj) {
+        var clone = JSON.parse(JSON.stringify(obj));
+        var jobs = [];
+        (function walk(o) {
+          if (!o || typeof o !== 'object') return;
+          Object.keys(o).forEach(function (k) {
+            var v = o[k];
+            if (k === 'photo' && typeof v === 'string' && v.indexOf('idb:') === 0) {
+              jobs.push(photoStoreGet(v.slice(4)).then(function (d) { if (d) o[k] = d; else delete o[k]; }).catch(function () { delete o[k]; }));
+            } else if (v && typeof v === 'object') walk(v);
+          });
+        })(clone);
+        return Promise.all(jobs).then(function () { return clone; });
+      }
+      // Na importação é o caminho inverso: o dataURL do arquivo vira referência "idb:…"
+      function extractImportPhotos(obj) {
+        var jobs = [];
+        (function walk(o) {
+          if (!o || typeof o !== 'object') return;
+          Object.keys(o).forEach(function (k) {
+            var v = o[k];
+            if (k === 'photo' && typeof v === 'string' && v.indexOf('data:') === 0) {
+              jobs.push(photoStorePut(v).then(function (id) { o[k] = 'idb:' + id; }).catch(function () { /* sem IndexedDB: mantém o dataURL inline */ }));
+            } else if (v && typeof v === 'object') walk(v);
+          });
+        })(obj);
+        return Promise.all(jobs).then(function () { return obj; });
+      }
       var expAllBtn = document.getElementById('backup-export-all');
       if (expAllBtn) expAllBtn.addEventListener('click', function () {
         var p = activeProfile();
         if (p) p.data = currentConfigData();
-        downloadJson({ app: 'fazedor-de-logo', kind: 'completo', version: '5.1', profiles: profiles }, 'fazedor-de-logo-backup.json');
-        markBackupClean();
-        if (typeof exportDone === 'function') exportDone('Backup exportado: todos os artistas e projetos em JSON.');
+        flushProfilesSave();
+        resolveExportPhotos({ app: 'fazedor-de-logo', kind: 'completo', version: SITE_VERSION, profiles: profiles }).then(function (out) {
+          downloadJson(out, 'fazedor-de-logo-backup.json');
+          markBackupClean();
+          if (typeof exportDone === 'function') exportDone('Backup exportado: todos os artistas e projetos em JSON.');
+        });
       });
       var expOneBtn = document.getElementById('backup-export-one');
       if (expOneBtn) expOneBtn.addEventListener('click', function () {
         var p = activeProfile();
         if (!p) return;
         p.data = currentConfigData();
-        downloadJson({ app: 'fazedor-de-logo', kind: 'artista', version: '5.1', artist: p }, 'artista-' + slugifyName(p.label) + '.json');
+        flushProfilesSave();
+        resolveExportPhotos({ app: 'fazedor-de-logo', kind: 'artista', version: SITE_VERSION, artist: p }).then(function (out) {
+          downloadJson(out, 'artista-' + slugifyName(p.label) + '.json');
+          markBackupClean();
+          if (typeof exportDone === 'function') exportDone('Artista exportado: ' + p.label + ' (JSON)');
+        });
+      });
+
+      // ---------- v5.3: validação profunda do backup, ANTES de tocar em qualquer dado ----------
+      function bkIsObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+      function bkIsStr(v, max) { return typeof v === 'string' && v.length <= max; }
+      function bkFail(msg) { return { ok: false, error: msg }; }
+      function validateConfigData(d, where) {
+        if (d === null || d === undefined) return null;
+        if (!bkIsObj(d)) return where + ': a configuração não é um objeto válido';
+        if (d.name !== undefined) {
+          if (!bkIsObj(d.name)) return where + ': o nome da logo está fora do formato';
+          var nk = ['top', 'prefix', 'main'];
+          for (var i = 0; i < nk.length; i++) if (d.name[nk[i]] !== undefined && !bkIsStr(d.name[nk[i]], 160)) return where + ': um texto do nome é longo demais ou não é texto';
+        }
+        if (d.colors !== undefined) {
+          if (!bkIsObj(d.colors)) return where + ': as cores estão fora do formato';
+          var ck = ['ink', 'accent', 'bg'];
+          for (var j = 0; j < ck.length; j++) if (d.colors[ck[j]] !== undefined && !bkIsStr(d.colors[ck[j]], 24)) return where + ': uma cor é longa demais ou não é texto';
+        }
+        var fontSecs = ['display', 'script', 'imBold', 'imLight'];
+        for (var f = 0; f < fontSecs.length; f++) {
+          var fs = d[fontSecs[f]];
+          if (fs !== undefined && fs !== null && (!bkIsObj(fs) || !bkIsStr(fs.family, 80))) return where + ': uma fonte está fora do formato';
+        }
+        var objSecs = ['bgStyle', 'layers', 'imLayers', 'fmt', 'sizes', 'visual'];
+        for (var s = 0; s < objSecs.length; s++) {
+          var sv = d[objSecs[s]];
+          if (sv !== undefined && sv !== null && !bkIsObj(sv)) return where + ': a seção "' + objSecs[s] + '" está fora do formato';
+        }
+        if (d.flyer !== undefined && d.flyer !== null) {
+          if (!bkIsObj(d.flyer)) return where + ': os dados do flyer estão fora do formato';
+          var fkeys = Object.keys(d.flyer);
+          for (var k = 0; k < fkeys.length; k++) {
+            var fv = d.flyer[fkeys[k]];
+            if (typeof fv !== 'string') return where + ': um campo do flyer não é texto';
+            if (fkeys[k] === 'photo') {
+              var isRef = /^idb:foto-[a-z0-9-]{1,90}$/.test(fv);
+              var isInline = fv.indexOf('data:image/') === 0 && fv.length <= 1500000;
+              if (!isRef && !isInline) return where + ': a foto do flyer está fora do formato esperado';
+            } else if (fv.length > 20000) return where + ': um campo do flyer é longo demais';
+          }
+        }
+        return null;
+      }
+      function validateVersionData(v, where) {
+        if (!bkIsObj(v)) return where + ': uma versão não é um objeto válido';
+        if (!bkIsStr(v.id, 90) || !v.id) return where + ': uma versão está sem identificador';
+        if (!bkIsStr(v.name, 80) || !v.name) return where + ': uma versão está sem nome';
+        return validateConfigData(v.data, where);
+      }
+      function validateProjectData(p, where) {
+        if (!bkIsObj(p)) return where + ': um projeto não é um objeto válido';
+        if (!bkIsStr(p.id, 90) || !p.id) return where + ': um projeto está sem identificador';
+        if (!bkIsStr(p.name, 80) || !p.name) return where + ': um projeto está sem nome';
+        var err = validateConfigData(p.data, where + ' (projeto "' + p.name + '")');
+        if (err) return err;
+        if (p.versions !== undefined) {
+          if (!Array.isArray(p.versions) || p.versions.length > 100) return where + ': a lista de versões do projeto "' + p.name + '" está fora do formato';
+          for (var i = 0; i < p.versions.length; i++) { var ve = validateVersionData(p.versions[i], where + ' (projeto "' + p.name + '")'); if (ve) return ve; }
+        }
+        if (p.activeVersionId !== undefined && p.activeVersionId !== null && !bkIsStr(p.activeVersionId, 90)) return where + ': a versão ativa do projeto "' + p.name + '" está fora do formato';
+        return null;
+      }
+      function validateArtistData(a, idx) {
+        var where = 'Artista ' + (idx + 1);
+        if (!bkIsObj(a)) return where + ': não é um objeto válido';
+        if (!bkIsStr(a.id, 90) || !a.id) return where + ': está sem identificador';
+        if (!bkIsStr(a.label, 80) || !a.label.trim()) return where + ': está sem nome';
+        where = 'Artista "' + a.label + '"';
+        if (a.mono !== undefined && a.mono !== null && !bkIsStr(a.mono, 6)) return where + ': a sigla está fora do formato';
+        if (a.palette !== undefined && a.palette !== null) {
+          if (!Array.isArray(a.palette) || a.palette.length > 32) return where + ': a paleta está fora do formato';
+          for (var i = 0; i < a.palette.length; i++) if (!bkIsStr(a.palette[i], 24)) return where + ': uma cor da paleta está fora do formato';
+        }
+        if (a.txtFx !== undefined && a.txtFx !== null) {
+          if (!bkIsObj(a.txtFx)) return where + ': os efeitos de texto estão fora do formato';
+          var tk = ['shadow', 'outline', 'gradient'];
+          for (var t = 0; t < tk.length; t++) if (a.txtFx[tk[t]] !== undefined && typeof a.txtFx[tk[t]] !== 'boolean') return where + ': um efeito de texto não é verdadeiro/falso';
+        }
+        if (a.icon !== undefined && a.icon !== null && !bkIsStr(a.icon, 40)) return where + ': o ícone está fora do formato';
+        var err = validateConfigData(a.data, where);
+        if (err) return err;
+        if (a.projects !== undefined) {
+          if (!Array.isArray(a.projects) || a.projects.length > 200) return where + ': a lista de projetos está fora do formato';
+          for (var p = 0; p < a.projects.length; p++) { var pe = validateProjectData(a.projects[p], where); if (pe) return pe; }
+        }
+        return null;
+      }
+      function validateBackupObject(obj) {
+        if (!bkIsObj(obj)) return bkFail('o arquivo não contém um backup válido (não é um objeto JSON)');
+        if (obj.app !== 'fazedor-de-logo') return bkFail('esse arquivo não é um backup do Fazedor de Logo');
+        if (obj.version !== undefined) {
+          if (!bkIsStr(obj.version, 12) || !/^\d+\.\d+(\.\d+)?$/.test(obj.version)) return bkFail('a versão do formato do backup não foi reconhecida');
+          var major = parseInt(obj.version, 10);
+          var curMajor = parseInt(SITE_VERSION, 10) || 5;
+          if (!(major >= 1) || major > curMajor) return bkFail('este backup usa um formato mais novo (versão ' + obj.version + ') do que esta versão do site entende');
+        }
+        if (bkIsObj(obj.profiles)) {
+          var pr = obj.profiles;
+          if (!Array.isArray(pr.artists) || pr.artists.length < 1 || pr.artists.length > 50) return bkFail('a lista de artistas do backup está vazia ou fora do formato');
+          if (!bkIsStr(pr.activeId, 90)) return bkFail('o backup não indica qual é o artista atual');
+          var seen = {};
+          for (var i = 0; i < pr.artists.length; i++) {
+            var ae = validateArtistData(pr.artists[i], i);
+            if (ae) return bkFail(ae);
+            if (seen[pr.artists[i].id]) return bkFail('o backup tem dois artistas com o mesmo identificador');
+            seen[pr.artists[i].id] = true;
+          }
+          return { ok: true, kind: 'completo' };
+        }
+        if (bkIsObj(obj.artist)) {
+          var oe = validateArtistData(obj.artist, 0);
+          if (oe) return bkFail(oe);
+          return { ok: true, kind: 'artista' };
+        }
+        return bkFail('o backup está incompleto: não traz nem a lista de artistas nem um artista');
+      }
+
+      // ---------- v5.3: importação TRANSACIONAL ----------
+      // Grava tudo, RELÊ cada chave pra conferir, e só então confirma: marca o
+      // backup como limpo e recarrega. Se qualquer gravação falhar, restaura os
+      // valores anteriores e avisa — nunca fica estado misturado.
+      function commitImport(newProfiles, activeData) {
+        cancelProfilesSave(); // nenhuma gravação adiada pode sobrescrever a importação
+        var keys = [ART_KEY, SAVE_KEY, BACKUP_HASH_KEY];
+        var prev = {};
+        keys.forEach(function (k) { try { prev[k] = localStorage.getItem(k); } catch (e) { prev[k] = null; } });
+        var writes = [
+          [ART_KEY, JSON.stringify(newProfiles)],
+          [SAVE_KEY, JSON.stringify(activeData || {})]
+        ];
+        try {
+          writes.forEach(function (w) { localStorage.setItem(w[0], w[1]); });
+          writes.forEach(function (w) { if (localStorage.getItem(w[0]) !== w[1]) throw new Error('verify'); });
+        } catch (e) {
+          keys.forEach(function (k) { try { if (prev[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, prev[k]); } catch (e2) {} });
+          if (typeof exportError === 'function') exportError('Não deu pra concluir a importação: o armazenamento falhou durante a gravação (pode estar cheio). Nada foi alterado — seus artistas e projetos continuam exatamente como estavam.');
+          return false;
+        }
+        profiles = newProfiles;
         markBackupClean();
-        if (typeof exportDone === 'function') exportDone('Artista exportado: ' + p.label + ' (JSON)');
+        location.reload();
+        return true;
+      }
+      var pendingImport = null;
+      var importBox = document.getElementById('import-confirm');
+      var importTxt = document.getElementById('import-confirm-txt');
+      function hideImportConfirm() { pendingImport = null; if (importBox) importBox.hidden = true; }
+      function showImportConfirm(pending, message) {
+        pendingImport = pending;
+        if (importTxt) importTxt.textContent = message;
+        if (importBox) { importBox.hidden = false; importBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+      }
+      var importYes = document.getElementById('import-confirm-yes');
+      if (importYes) importYes.addEventListener('click', function () {
+        var pending = pendingImport;
+        hideImportConfirm();
+        if (!pending) return;
+        if (pending.kind === 'completo') {
+          var np = pending.profiles;
+          var hasActive = np.artists.some(function (a) { return a.id === np.activeId; });
+          if (!hasActive) np.activeId = np.artists[0].id;
+          var act = null;
+          np.artists.forEach(function (a) { if (a.id === np.activeId) act = a; });
+          commitImport(np, (act && act.data) || {});
+        } else {
+          var base = JSON.parse(JSON.stringify(profiles));
+          var art = pending.artist;
+          art.id = newArtistId();
+          if (!Array.isArray(art.projects)) art.projects = [];
+          base.artists.push(art);
+          base.activeId = art.id;
+          commitImport(base, art.data || {});
+        }
+      });
+      var importNo = document.getElementById('import-confirm-no');
+      if (importNo) importNo.addEventListener('click', function () {
+        hideImportConfirm();
+        if (typeof exportDone === 'function') exportDone('Importação cancelada — nada foi alterado.');
       });
       var backupFile = document.getElementById('backup-file');
       if (backupFile) backupFile.addEventListener('change', function () {
         var f = backupFile.files && backupFile.files[0];
+        backupFile.value = '';
         if (!f) return;
+        hideImportConfirm();
+        if (f.size > 12 * 1024 * 1024) {
+          if (typeof exportError === 'function') exportError('Esse arquivo é grande demais pra ser um backup do Fazedor de Logo (máx. 12 MB). Nada foi importado.');
+          return;
+        }
         var rd = new FileReader();
         rd.onload = function () {
-          try {
-            var obj = JSON.parse(rd.result);
-            if (obj && obj.profiles && obj.profiles.artists && obj.profiles.artists.length) {
-              profiles = obj.profiles;
-              var ok = profiles.artists.some(function (a) { return a.id === profiles.activeId; });
-              if (!ok) profiles.activeId = profiles.artists[0].id;
-              saveProfiles();
-              markBackupClean();
-              var p = activeProfile();
-              try { localStorage.setItem(SAVE_KEY, JSON.stringify((p && p.data) || {})); } catch (e) { if (typeof showSaveError === 'function') showSaveError(); }
-              location.reload();
-              return;
-            }
-            if (obj && obj.artist && obj.artist.label) {
-              var art = obj.artist;
-              art.id = newArtistId();
-              if (!art.projects) art.projects = [];
-              profiles.artists.push(art);
-              profiles.activeId = art.id;
-              saveProfiles();
-              markBackupClean();
-              try { localStorage.setItem(SAVE_KEY, JSON.stringify(art.data || {})); } catch (e) { if (typeof showSaveError === 'function') showSaveError(); }
-              location.reload();
-              return;
-            }
-            if (typeof exportError === 'function') exportError('Esse arquivo não é um backup do Fazedor de Logo. Nada foi importado.');
-          } catch (e) {
-            if (typeof exportError === 'function') exportError('Não deu pra ler o arquivo de backup. Nada foi importado.');
+          var obj = null;
+          try { obj = JSON.parse(rd.result); } catch (e) {
+            if (typeof exportError === 'function') exportError('Não deu pra ler o arquivo: ele não é um JSON válido. Nada foi importado.');
+            return;
           }
+          var check = validateBackupObject(obj);
+          if (!check.ok) {
+            if (typeof exportError === 'function') exportError('Backup recusado: ' + check.error + '. Nada foi importado — seus dados continuam como estavam.');
+            return;
+          }
+          extractImportPhotos(obj).then(function () {
+            if (check.kind === 'completo') {
+              var n = obj.profiles.artists.length;
+              showImportConfirm({ kind: 'completo', profiles: obj.profiles },
+                'Este backup vai SUBSTITUIR todos os artistas e projetos atuais por ' + n + (n === 1 ? ' artista' : ' artistas') + ' do arquivo. O trabalho atual sai de cena — pra guardá-lo, cancele e exporte um backup antes. Confirmar a importação?');
+            } else {
+              showImportConfirm({ kind: 'artista', artist: obj.artist },
+                'Importar o artista "' + obj.artist.label + '" deste arquivo? Ele entra como um artista novo e vira o artista atual. Os artistas que você já tem ficam guardados.');
+            }
+          });
         };
+        rd.onerror = function () { if (typeof exportError === 'function') exportError('Não deu pra ler o arquivo de backup. Nada foi importado.'); };
         rd.readAsText(f);
-        backupFile.value = '';
       });
 
       // ---------- Tamanhos prontos de exportação ----------

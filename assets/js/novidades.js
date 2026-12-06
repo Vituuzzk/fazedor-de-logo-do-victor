@@ -1,8 +1,22 @@
-// Fazedor de Logo — Versão do site e o painel Novidades (histórico de versões) (v5.2)
+// Fazedor de Logo — Versão do site e o painel Novidades (histórico de versões) (v5.3)
       // ---------- Versão do site + painel Novidades ----------
       // A CADA ATUALIZAÇÃO DO SITE: suba o SITE_VERSION e adicione a nova versão no TOPO do CHANGELOG.
-      var SITE_VERSION = '5.2';
+      // SITE_VERSION é a ÚNICA fonte da versão: backups, rodapé e este painel leem dela.
+      var SITE_VERSION = '5.3';
       var CHANGELOG = [
+        { v: '5.3', date: '6 de dezembro de 2026', items: [
+          'Versão certa em todo backup: os arquivos JSON exportados agora gravam a versão atual do site (antes saíam com a versão antiga) — e o número vem de um lugar só, pra nunca mais ficar desatualizado',
+          'Importação de backup protegida: o arquivo é conferido por inteiro ANTES de tocar em qualquer dado — artista sem nome, projeto incompleto, versão estranha ou arquivo de outro aplicativo são rejeitados sem alterar nada do que está salvo',
+          'Importação em duas etapas com confirmação: um backup completo só substitui todos os artistas depois que você confirma na tela. E a troca só é dada como pronta quando TODAS as gravações conferem — se o armazenamento falhar no meio do caminho, o trabalho anterior fica intacto e o erro aparece na tela',
+          'Menos risco de armazenamento cheio: a foto do flyer do artista atual não é mais gravada em duplicidade (ela já vive no estado principal) — sobra mais espaço pros projetos e versões. E quando o armazenamento do aparelho estiver quase cheio, um aviso claro aparece em Configurações → Projetos e backup',
+          'Desfazer/Refazer mais firme: a foto do flyer entra no estado na mesma hora (sem depender do carregamento da imagem), então desfazer, refazer e recarregar a página mantêm exatamente o mesmo resultado em todas as etapas',
+          'Foto do flyer guardada uma vez só: os bytes da foto agora vivem num banco interno do navegador (IndexedDB) e cada projeto, versão e artista guarda só uma referência curta — o armazenamento rende muito mais. Fotos salvas por versões antigas migram sozinhas ao abrir o site, e o backup em JSON continua levando a foto inteira pra abrir em outro aparelho',
+          'Salvamento com debounce: ajustes em sequência não regravam mais todos os perfis a cada toque — a gravação espera você parar por um instante (e acontece na hora ao trocar de artista, abrir projeto ou sair da página). E as mensagens "Projeto salvo" e "Versão criada" agora só aparecem quando a gravação conferiu de verdade',
+          'Prévia fixa mais leve no celular: o palco preso no topo agora ocupa no máximo 22% da altura da tela, usa a altura medida da barra do topo (sem número chutado), solta quando o teclado virtual abre (nunca cobre o campo que você está digitando) e desliga em telas baixas, como o celular deitado',
+          'Configurações na barra inferior do celular: o novo botão "Ajustes" leva direto a projetos, versões, artistas e backup — antes era preciso rolar até as abas lá embaixo',
+          'Vídeo em MP4 quando o navegador permite: no iPhone/Safari a gravação do loop agora sai em MP4, que abre na galeria e no Instagram. Onde o navegador não grava MP4 (Chrome/Android), o vídeo continua em WebM — é uma limitação do navegador, não do site',
+          'Faxina: texto do cartão "Noite azul" reescrito, restos de CSS da época de vendas removidos, botões da barra inferior com a acessibilidade corrigida e um favicon de verdade (o monograma dourado) no lugar do ícone vazio'
+        ] },
         { v: '5.2', date: '6 de dezembro de 2026', items: [
           'Prévia fixa no celular: o palco com a logo agora fica preso no topo da tela enquanto você rola os controles de edição embaixo — igual ao vídeo do YouTube, que fica no topo enquanto a gente lê os comentários. Dá pra editar e ver o projeto mudando ao vivo, sem precisar subir a página toda hora',
           'Vale pras duas logos (Vem aí e IM) nas áreas Editor de logo e Visual em loop — e a prévia continua atualizando a cada edição, como sempre',

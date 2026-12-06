@@ -1,4 +1,4 @@
-// Fazedor de Logo — Editor: camadas das duas logos (arrastar, girar, ocultar) e Desfazer/Refazer de todas as edições (v5.1)
+// Fazedor de Logo — Editor: camadas das duas logos (arrastar, girar, ocultar) e Desfazer/Refazer de todas as edições (v5.3)
 // ---------- Camadas da logo ----------
       var LAYER_KEYS = ['vem', 'ponto', 'miranda', 'swoosh', 'estrela', 'icone'];
       function defaultLayers() {
@@ -258,7 +258,10 @@
       var histPendingSnap = null;
       function layerSnapshot() {
         try {
-          var cfg = loadSavedState() || {};
+          // v5.3: o retrato sai do estado EM MEMÓRIA (buildStateData), não do localStorage —
+          // o histórico fica idêntico ao que está na tela em cada etapa, inclusive logo
+          // depois de desfazer/refazer e de recarregar a página.
+          var cfg = (typeof buildStateData === 'function' && typeof stateReady !== 'undefined' && stateReady) ? buildStateData() : (loadSavedState() || {});
           return JSON.stringify({ cfg: cfg, fx: window.__txtFx || null, icon: window.__iconName || '' });
         } catch (e) { return ''; }
       }

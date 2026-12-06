@@ -1,4 +1,4 @@
-// Fazedor de Logo — Estúdio: as 4 áreas, barra inferior e o fluxo de 5 passos (v5.2)
+// Fazedor de Logo — Estúdio: as 4 áreas, barra inferior e o fluxo de 5 passos (v5.3)
       // ---------- Estúdio: 4 áreas (Editor / Visual em loop / Materiais / Configurações) ----------
       (function organize() {
         var main = document.querySelector('main');
@@ -117,15 +117,18 @@
           panelsBox.appendChild(panel);
         });
 
-        // ----- Barra inferior no celular: Editor / Loop / Materiais -----
+        // ----- Barra inferior no celular: Editor / Loop / Materiais / Ajustes -----
+        // v5.3: o 4º botão leva às Configurações (projetos, versões, artistas e backup),
+        // que antes só eram alcançáveis rolando até as abas. Sem role="tab" aqui,
+        // o estado ativo usa aria-current (não aria-selected).
         var mobileNav = document.createElement('nav');
         mobileNav.className = 'mobile-nav';
         mobileNav.setAttribute('aria-label', 'Áreas do estúdio');
-        [['editor', 'Editor'], ['loop', 'Loop'], ['materiais', 'Materiais']].forEach(function (d) {
+        [['editor', 'Editor'], ['loop', 'Loop'], ['materiais', 'Materiais'], ['config', 'Ajustes']].forEach(function (d) {
           var b = document.createElement('button');
           b.type = 'button';
           b.dataset.area = d[0];
-          b.setAttribute('aria-selected', d[0] === 'editor' ? 'true' : 'false');
+          if (d[0] === 'editor') b.setAttribute('aria-current', 'true');
           b.textContent = d[1];
           b.addEventListener('click', function () {
             switchArea(d[0]);
@@ -141,7 +144,7 @@
           document.body.dataset.area = id;
           document.querySelectorAll('.area-panel').forEach(function (p) { p.hidden = p.dataset.area !== id; });
           document.querySelectorAll('.studio-tab').forEach(function (t) { t.setAttribute('aria-selected', t.dataset.area === id ? 'true' : 'false'); });
-          mobileNav.querySelectorAll('button').forEach(function (t) { t.setAttribute('aria-selected', t.dataset.area === id ? 'true' : 'false'); });
+          mobileNav.querySelectorAll('button').forEach(function (t) { if (t.dataset.area === id) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); });
           try { localStorage.setItem(AREA_KEY, id); } catch (e) { if (typeof showSaveError === 'function') showSaveError(); }
           if (id === 'materiais') markFlowStep(4);
           if (id === 'loop') markFlowStep(3);
@@ -275,6 +278,16 @@
         else { main.appendChild(tabsNav); main.appendChild(panelsBox); }
 
         document.body.appendChild(mobileNav);
+
+        // v5.3: mede a altura REAL da barra fixa do topo e publica em --topbar-h —
+        // é dela que o palco fixo do celular calcula a própria posição (sem número chutado)
+        function syncTopbarH() {
+          var bar = document.querySelector('.sticky-bar');
+          if (bar && bar.offsetHeight) document.documentElement.style.setProperty('--topbar-h', bar.offsetHeight + 'px');
+        }
+        syncTopbarH();
+        window.addEventListener('resize', syncTopbarH);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncTopbarH);
 
         var savedArea = null;
         try { savedArea = localStorage.getItem(AREA_KEY); } catch (e) {}

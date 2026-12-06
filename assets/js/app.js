@@ -1,4 +1,4 @@
-// Fazedor de Logo — Núcleo: fundo da prévia, nome, fontes, formatação, tamanhos, cores, animação e salvar/carregar o estado (v5.1)
+// Fazedor de Logo — Núcleo: fundo da prévia, nome, fontes, formatação, tamanhos, cores, animação e salvar/carregar o estado (v5.3)
       // ---------- Fundo da prévia e estilo de fundo ----------
       var stage = document.getElementById('stage');
       var stageMode = 'stage';
@@ -404,30 +404,35 @@
         saveErrShownAt = now;
         if (typeof exportError === 'function') exportError('Não deu pra salvar neste aparelho — o armazenamento pode estar cheio ou bloqueado. Exporte o backup em JSON (Configurações → Projetos e backup) pra não perder o trabalho.');
       }
+      // Monta o objeto de estado a partir das variáveis VIVAS (em memória).
+      // v5.3: o Desfazer/Refazer fotografa ESTE objeto — não relê o localStorage —
+      // então o histórico nunca fica um passo atrás do que está na tela.
+      function buildStateData() {
+        return {
+          name: { top: currentTop, prefix: currentPrefix, main: currentMain },
+          display: currentDisplay,
+          script: currentScript,
+          colors: currentColors,
+          bgStyle: bgStyle,
+          stageMode: stageMode,
+          anim: currentAnim,
+          speed: animDuration,
+          variation: selectedVariation,
+          logo: activeLogo,
+          layers: (typeof layerState !== 'undefined' && layerState) ? layerState : null,
+          imBold: (typeof currentImBold !== 'undefined') ? currentImBold : null,
+          imLight: (typeof currentImLight !== 'undefined') ? currentImLight : null,
+          imLayers: (typeof imLayerState !== 'undefined' && imLayerState) ? imLayerState : null,
+          fmt: (typeof textFmt !== 'undefined') ? textFmt : null,
+          sizes: (typeof sizeState !== 'undefined' && sizeState) ? sizeState : null,
+          visual: (typeof getVisualSave === 'function') ? getVisualSave() : null,
+          flyer: (typeof getFlyerSave === 'function') ? getFlyerSave() : null
+        };
+      }
       function saveState() {
         if (!stateReady) return;
         try {
-          var data = {
-            name: { top: currentTop, prefix: currentPrefix, main: currentMain },
-            display: currentDisplay,
-            script: currentScript,
-            colors: currentColors,
-            bgStyle: bgStyle,
-            stageMode: stageMode,
-            anim: currentAnim,
-            speed: animDuration,
-            variation: selectedVariation,
-            logo: activeLogo,
-            layers: (typeof layerState !== 'undefined' && layerState) ? layerState : null,
-            imBold: (typeof currentImBold !== 'undefined') ? currentImBold : null,
-            imLight: (typeof currentImLight !== 'undefined') ? currentImLight : null,
-            imLayers: (typeof imLayerState !== 'undefined' && imLayerState) ? imLayerState : null,
-            fmt: (typeof textFmt !== 'undefined') ? textFmt : null,
-            sizes: (typeof sizeState !== 'undefined' && sizeState) ? sizeState : null,
-            visual: (typeof getVisualSave === 'function') ? getVisualSave() : null,
-            flyer: (typeof getFlyerSave === 'function') ? getFlyerSave() : null
-          };
-          localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+          localStorage.setItem(SAVE_KEY, JSON.stringify(buildStateData()));
         } catch (e) { showSaveError(); }
         if (typeof commitLayerHistory === 'function') commitLayerHistory();
       }

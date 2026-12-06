@@ -1,4 +1,4 @@
-// Fazedor de Logo — Fundos prontos, variações, status da exportação, restaurar padrão e exportações PNG/WebM da logo (v5.1)
+// Fazedor de Logo — Fundos prontos, variações, status da exportação, restaurar padrão e exportações PNG/vídeo da logo (v5.3)
 // ---------- Fundos prontos (cores e gradientes) ----------
       var BG_CHIPS = [
         ['Preto', '#050505'], ['Palco', '#16110B'], ['Carvão', '#1D1710'], ['Marrom', '#2A1A0E'],
@@ -559,7 +559,7 @@
       dlVideoBtn.addEventListener('click', function () {
         if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
           animHint.textContent = 'Este navegador não grava vídeo por aqui. A animação continua rodando em loop na prévia — pra virar vídeo, grave a tela do celular com a prévia aberta, ou peça outro formato.';
-          exportError('Este navegador não grava vídeo (WebM). Grave a tela do celular com a prévia em loop, ou tente outro navegador.');
+          exportError('Este navegador não grava vídeo por aqui. Grave a tela do celular com a prévia em loop, ou tente outro navegador.');
           return;
         }
         var anim = currentAnim === 'nenhuma' ? 'pulso' : currentAnim;
@@ -580,9 +580,12 @@
           drawAnimFrame(ctx, W, H, 0, anim);
           var stream = canvas.captureStream(30);
           var mime = '';
-          ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].forEach(function (m) {
+          // v5.3: MP4 primeiro quando o navegador grava MP4 (Safari/iPhone aceita na
+          // galeria e no Instagram); onde não há MP4, cai pro WebM de sempre.
+          ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].forEach(function (m) {
             if (!mime && window.MediaRecorder.isTypeSupported(m)) mime = m;
           });
+          var isMp4 = mime.indexOf('mp4') >= 0;
           var rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 5000000 } : { videoBitsPerSecond: 5000000 });
           var chunks = [];
           rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
@@ -598,18 +601,18 @@
               exportError('A gravação terminou sem vídeo. Tente de novo — se continuar, feche outras abas e tente outra vez.');
               return;
             }
-            var blob = new Blob(chunks, { type: 'video/webm' });
+            var blob = new Blob(chunks, { type: mime || 'video/webm' });
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url;
-            a.download = slugifyName(logoDisplayName()) + '-loop-' + anim + '.webm';
+            a.download = slugifyName(logoDisplayName()) + '-loop-' + anim + (isMp4 ? '.mp4' : '.webm');
             document.body.appendChild(a);
             a.click();
             a.remove();
             setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
             dlVideoBtn.disabled = false;
             dlVideoBtn.innerHTML = label;
-            exportDone('Vídeo WebM baixado: um ciclo completo, com as fontes e cores escolhidas — o fim volta pro começo sem corte.');
+            exportDone('Vídeo ' + (isMp4 ? 'MP4' : 'WebM') + ' baixado: um ciclo completo, com as fontes e cores escolhidas — o fim volta pro começo sem corte.');
             animHint.textContent = 'Vídeo baixado: um ciclo completo da animação. Nos players e editores, ative a repetição (loop) pra ele tocar sem parar.';
             setTimeout(function () { animHint.textContent = animHintOriginal; }, 9000);
           };

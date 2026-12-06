@@ -1,8 +1,54 @@
-// Fazedor de Logo — Flyer de show (modelos, foto, QR, agenda) e a carga inicial do estado salvo (v5.1)
+// Fazedor de Logo — Flyer de show (modelos, foto, QR, agenda) e a carga inicial do estado salvo (v5.3)
 // ---------- Flyer de show ----------
       var flyerPhoto = null; // HTMLImageElement da foto enviada
-      var flyerPhotoData = null; // dataURL da foto — salvo junto com o projeto pra foto voltar ao recarregar
+      var flyerPhotoData = null; // dataURL da foto em memória (pra desenhar a prévia e os PNGs)
+      var flyerPhotoRef = null; // forma SALVA da foto: "idb:foto-…" (IndexedDB) ou o dataURL até a migração confirmar
       var FLYER_PHOTO_MAX = 700 * 1024; // limite do dataURL salvo (~700 KB); acima disso, avisa e não persiste
+
+      // ---------- v5.3: fotos guardadas UMA vez no IndexedDB, referenciadas por id ----------
+      // O estado salvo (estado principal, artistas, projetos e versões) guarda só a
+      // referência "idb:foto-…" — os bytes da foto vivem uma única vez no IndexedDB,
+      // identificados pelo conteúdo (a mesma foto = o mesmo id = uma cópia só).
+      // Fotos antigas em dataURL inline continuam abrindo e migram ao salvar.
+      var PHOTO_DB_NAME = 'fazedor-fotos-v1';
+      var photoDbPromise = null;
+      function photoDb() {
+        if (photoDbPromise) return photoDbPromise;
+        photoDbPromise = new Promise(function (resolve, reject) {
+          if (!window.indexedDB) { reject(new Error('IndexedDB indisponível')); return; }
+          var rq = window.indexedDB.open(PHOTO_DB_NAME, 1);
+          rq.onupgradeneeded = function () { try { rq.result.createObjectStore('photos'); } catch (e) {} };
+          rq.onsuccess = function () { resolve(rq.result); };
+          rq.onerror = function () { reject(rq.error || new Error('IndexedDB falhou')); };
+        });
+        return photoDbPromise;
+      }
+      function photoIdFor(dataUrl) {
+        var s = String(dataUrl), h1 = 5381, h2 = 52711;
+        for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); h1 = ((h1 * 33) ^ c) >>> 0; h2 = ((h2 * 31) ^ c) >>> 0; }
+        return 'foto-' + h1.toString(36) + h2.toString(36) + '-' + s.length.toString(36);
+      }
+      function photoStorePut(dataUrl) {
+        var id = photoIdFor(dataUrl);
+        return photoDb().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            var tx = db.transaction('photos', 'readwrite');
+            tx.objectStore('photos').put(String(dataUrl), id);
+            tx.oncomplete = function () { resolve(id); };
+            tx.onerror = function () { reject(tx.error || new Error('gravação da foto falhou')); };
+            tx.onabort = function () { reject(tx.error || new Error('gravação da foto abortada')); };
+          });
+        });
+      }
+      function photoStoreGet(id) {
+        return photoDb().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            var rq = db.transaction('photos', 'readonly').objectStore('photos').get(id);
+            rq.onsuccess = function () { resolve(typeof rq.result === 'string' ? rq.result : null); };
+            rq.onerror = function () { reject(rq.error || new Error('leitura da foto falhou')); };
+          });
+        });
+      }
       var FLY_IDS = ['fly-artist', 'fly-kicker', 'fly-weekday', 'fly-date', 'fly-open', 'fly-start', 'fly-venue', 'fly-city', 'fly-price', 'fly-insta', 'fly-link', 'fly-agenda', 'fly-template'];
       function flyVal(id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; }
       // Dia da semana calculado da data escolhida — sempre certo, pra qualquer data
@@ -36,7 +82,7 @@
         return line;
       }
       function flyerLines() { var y = flyerYear(); return flyVal('fly-agenda').split('\n').map(function (s) { return s.trim(); }).filter(Boolean).map(function (s) { return normalizeAgendaLine(s, y); }); }
-      function getFlyerSave() { var o = {}; FLY_IDS.forEach(function (id) { o[id] = flyVal(id); }); if (flyerPhotoData) o.photo = flyerPhotoData; return o; }
+      function getFlyerSave() { var o = {}; FLY_IDS.forEach(function (id) { o[id] = flyVal(id); }); var ref = flyerPhotoRef || flyerPhotoData; if (ref) o.photo = ref; return o; }
       function applyFlyerSave(o) {
         if (!o) return;
         FLY_IDS.forEach(function (id) {
@@ -47,43 +93,112 @@
           if (id === 'fly-weekday') return; // o dia da semana é sempre calculado da data
           e.value = o[id];
         });
-        // Foto salva junto do projeto: restaura (ou limpa, se este projeto não tem foto)
-        if (o.photo && o.photo !== flyerPhotoData) setFlyerPhotoData(o.photo, false);
-        else if (!o.photo && (flyerPhotoData || flyerPhoto)) setFlyerPhotoData(null, false);
+        // Foto salva junto do projeto: restaura (ou limpa, se este projeto não tem foto).
+        // "idb:…" busca os bytes no IndexedDB; dataURL é foto antiga inline (migra ao salvar).
+        var savedPhoto = o.photo || null;
+        var currentRef = flyerPhotoRef || flyerPhotoData;
+        if (savedPhoto && savedPhoto !== currentRef) {
+          if (savedPhoto.indexOf('idb:') === 0) setFlyerPhotoByRef(savedPhoto);
+          else setFlyerPhotoData(savedPhoto, false);
+        } else if (!savedPhoto && (flyerPhotoData || flyerPhoto || flyerPhotoRef)) {
+          setFlyerPhotoData(null, false);
+        }
         syncFlyerPreview();
       }
-      // Define a foto do flyer a partir de um dataURL: mostra na prévia e, se couber no limite, persiste junto do projeto
+      // Define a foto do flyer a partir de um dataURL: mostra na prévia e, se couber no limite, persiste junto do projeto.
+      // v5.3: a REFERÊNCIA da foto entra no estado salvo NA HORA, sem esperar a imagem
+      // carregar — assim Desfazer/Refazer, salvar e recarregar enxergam sempre o mesmo
+      // estado. O token descarta carregamentos antigos que terminariam fora de ordem.
+      var flyerPhotoToken = 0;
+      var flyerPhotoOversize = false;
+      function loadFlyerImage(dataUrl, token) {
+        var im = new Image();
+        im.onload = function () {
+          if (token !== flyerPhotoToken) return; // uma foto mais nova já assumiu — ignora esta
+          flyerPhoto = im;
+          syncFlyerPhotoNote();
+          syncFlyerPreview();
+        };
+        im.onerror = function () {
+          if (token !== flyerPhotoToken) return;
+          flyerPhoto = null;
+          flyerPhotoData = null;
+          flyerPhotoRef = null;
+          flyerPhotoOversize = false;
+          syncFlyerPhotoNote();
+          syncFlyerPreview();
+          if (typeof exportError === 'function') exportError('Não deu pra abrir essa foto. Tente outra imagem.');
+        };
+        im.src = dataUrl;
+      }
       function setFlyerPhotoData(dataUrl, fromUser) {
+        var token = ++flyerPhotoToken;
         if (!dataUrl) {
           flyerPhoto = null;
           flyerPhotoData = null;
+          flyerPhotoRef = null;
+          flyerPhotoOversize = false;
           syncFlyerPhotoNote();
           syncFlyerPreview();
           return;
         }
-        var im = new Image();
-        im.onload = function () {
-          flyerPhoto = im;
-          if (String(dataUrl).length <= FLYER_PHOTO_MAX) {
-            flyerPhotoData = dataUrl;
-          } else {
-            flyerPhotoData = null;
-            if (fromUser && typeof exportError === 'function') exportError('Essa foto é grande demais pra ficar salva junto do projeto (' + Math.round(String(dataUrl).length / 1024) + ' KB). Ela aparece no flyer agora, mas ao recarregar a página você vai precisar selecionar a foto de novo. Dica: use uma foto menor ou recortada.');
+        if (String(dataUrl).length <= FLYER_PHOTO_MAX) {
+          flyerPhotoData = dataUrl;
+          flyerPhotoOversize = false;
+          // Até o IndexedDB confirmar, a referência salva é o próprio dataURL (a foto nunca
+          // se perde); confirmando, a referência vira "idb:…" e o estado regrava já enxuto.
+          flyerPhotoRef = dataUrl;
+          photoStorePut(dataUrl).then(function (id) {
+            if (token !== flyerPhotoToken) return;
+            flyerPhotoRef = 'idb:' + id;
+            saveState();
+          }).catch(function () { /* sem IndexedDB neste navegador: fica o dataURL inline, como antes */ });
+        } else {
+          flyerPhotoData = null;
+          flyerPhotoRef = null;
+          flyerPhotoOversize = true;
+          if (fromUser && typeof exportError === 'function') exportError('Essa foto é grande demais pra ficar salva junto do projeto (' + Math.round(String(dataUrl).length / 1024) + ' KB). Ela aparece no flyer agora, mas ao recarregar a página você vai precisar selecionar a foto de novo. Dica: use uma foto menor ou recortada.');
+        }
+        loadFlyerImage(dataUrl, token);
+        syncFlyerPhotoNote();
+        syncFlyerPreview();
+      }
+      // Restaura a foto a partir da referência "idb:…" salva no projeto/estado
+      function setFlyerPhotoByRef(ref) {
+        var token = ++flyerPhotoToken;
+        flyerPhotoRef = ref;
+        flyerPhotoData = null;
+        flyerPhotoOversize = false;
+        photoStoreGet(ref.slice(4)).then(function (dataUrl) {
+          if (token !== flyerPhotoToken) return;
+          if (!dataUrl) {
+            flyerPhoto = null;
+            flyerPhotoRef = null;
+            syncFlyerPhotoNote();
+            syncFlyerPreview();
+            if (typeof exportError === 'function') exportError('A foto salva deste projeto não foi encontrada neste aparelho — o armazenamento de fotos pode ter sido limpo pelo navegador. Selecione a foto de novo pra recolocá-la.');
+            return;
           }
+          flyerPhotoData = dataUrl;
+          loadFlyerImage(dataUrl, token);
           syncFlyerPhotoNote();
           syncFlyerPreview();
-        };
-        im.onerror = function () { if (typeof exportError === 'function') exportError('Não deu pra abrir essa foto. Tente outra imagem.'); };
-        im.src = dataUrl;
+        }).catch(function () {
+          if (token !== flyerPhotoToken) return;
+          flyerPhoto = null;
+          flyerPhotoRef = null;
+          syncFlyerPhotoNote();
+          syncFlyerPreview();
+        });
       }
       function syncFlyerPhotoNote() {
         var el = document.getElementById('fly-photo-note');
         var txt = document.getElementById('fly-photo-note-txt');
         if (!el || !txt) return;
-        if (flyerPhoto && flyerPhotoData) {
+        if (flyerPhotoData || flyerPhotoRef) {
           el.hidden = false; el.classList.remove('warn');
           txt.textContent = 'Foto salva junto com o projeto — ela volta sozinha ao recarregar a página.';
-        } else if (flyerPhoto) {
+        } else if (flyerPhotoOversize) {
           el.hidden = false; el.classList.add('warn');
           txt.textContent = 'Foto grande demais pra salvar junto do projeto: ao recarregar a página, selecione a foto de novo.';
         } else {
