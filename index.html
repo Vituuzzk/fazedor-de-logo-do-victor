@@ -1041,18 +1041,40 @@
 
       /* ---------- Estúdio: 4 áreas com abas ---------- */
       .studio-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 4px}
-      .studio-tab{border:1px solid var(--panel-line);background:var(--panel);color:var(--page-ink);border-radius:999px;padding:0 20px;font:700 .95rem "Archivo",sans-serif;cursor:pointer;min-height:3rem}
-      .studio-tab[aria-selected="true"]{background:var(--gold);border-color:var(--gold);color:#221503}
-      .studio-tab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+      .studio-tab{border:1px solid var(--panel-line);background:var(--panel);color:var(--page-ink);border-radius:999px;padding:0 20px;font:700 .95rem "Archivo",sans-serif;cursor:pointer;min-height:3rem;opacity:.62;transition:opacity .15s ease,box-shadow .15s ease}
+      .studio-tab:hover{opacity:.9}
+      .studio-tab[aria-selected="true"]{background:var(--gold);border-color:var(--gold);color:#221503;opacity:1;box-shadow:0 0 0 2px var(--gold-deep),0 8px 18px rgba(0,0,0,.30)}
+      .studio-tab[aria-selected="true"]::before{content:"✓";font-weight:800;margin-right:7px}
+      .studio-tab:focus-visible{outline:2px solid var(--gold);outline-offset:2px;opacity:1}
       .area-panel[hidden]{display:none}
       .area-panel #organized,.area-panel .acc:first-child{margin-top:6px}
       /* Fluxo guiado de 5 passos */
       .steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0 4px}
-      .step-chip{border:1px solid var(--panel-line);background:var(--panel);color:var(--page-ink);border-radius:999px;padding:0 13px;font:600 .85rem "Archivo",sans-serif;cursor:pointer;min-height:2.5rem;display:inline-flex;align-items:center;gap:7px}
+      .step-chip{border:1px solid var(--panel-line);background:var(--panel);color:var(--page-ink);border-radius:999px;padding:0 13px;font:600 .85rem "Archivo",sans-serif;cursor:pointer;min-height:2.5rem;display:inline-flex;align-items:center;gap:7px;opacity:.75}
       .step-chip b{color:var(--gold-deep);font-family:"Bebas Neue",sans-serif;font-size:1.05rem;letter-spacing:.04em}
       @media(prefers-color-scheme:dark){.step-chip b{color:var(--gold)}}
-      .step-chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+      .step-chip.done{opacity:1;border-color:var(--gold-deep)}
+      .step-chip.done b{color:#2e7d46;font-family:"Archivo",sans-serif;font-size:.95rem;font-weight:800}
+      .step-chip.current{opacity:1;background:var(--gold);border-color:var(--gold);color:#221503;box-shadow:0 0 0 2px var(--gold-deep),0 6px 14px rgba(0,0,0,.25);font-weight:800}
+      .step-chip.current b{color:#221503}
+      .step-chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px;opacity:1}
       .step-arrow{opacity:.45;font-size:.8rem}
+      /* Status da exportação: progresso, sucesso e erro */
+      .export-status{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:120;width:min(480px,calc(100vw - 24px));background:var(--panel);color:var(--page-ink);border:1px solid var(--gold-deep);border-radius:14px;padding:12px 14px;box-shadow:0 16px 34px rgba(0,0,0,.45)}
+      .export-status[hidden]{display:none}
+      .es-label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:700 .9rem "Archivo",sans-serif}
+      .es-label #es-pct{font-variant-numeric:tabular-nums;color:var(--gold-deep)}
+      @media(prefers-color-scheme:dark){.es-label #es-pct{color:var(--gold)}}
+      .es-bar{height:8px;border-radius:99px;background:color-mix(in srgb, var(--page-ink) 16%, transparent);margin-top:9px;overflow:hidden}
+      .es-fill{height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .15s ease}
+      .export-status.indet .es-fill{width:38%;animation:esSlide 1.1s ease-in-out infinite}
+      @keyframes esSlide{0%{margin-left:0}50%{margin-left:62%}100%{margin-left:0}}
+      .export-status.success{border-color:#2e7d46}
+      .export-status.success .es-fill{background:#3fbf6f;width:100%}
+      .export-status.error{border-color:#b3352c}
+      .export-status.error .es-fill{background:#e05252;width:100%}
+      .export-status.error .es-label #es-pct{color:#e05252}
+      .reset-btn:disabled{opacity:.38;cursor:default}
       .export-wrap{position:relative;margin:12px 0 6px}
       .export-btn{width:100%;border:2px solid var(--gold);background:var(--gold);color:#221503;border-radius:14px;padding:0 20px;font:800 1.05rem "Archivo",sans-serif;cursor:pointer;min-height:3.4rem;display:flex;align-items:center;justify-content:center;gap:10px}
       .export-btn:focus-visible{outline:3px solid var(--page-ink);outline-offset:2px}
@@ -1063,7 +1085,11 @@
       /* Barra inferior no celular: Editor / Loop / Materiais */
       .mobile-nav{display:none}
       @media (max-width:720px){
-        body{padding-bottom:84px}
+        /* Espaço de sobra no fim: a barra inferior fixa nunca cobre conteúdo */
+        body{padding-bottom:calc(128px + env(safe-area-inset-bottom))}
+        /* Com o teclado aberto, a barra inferior some pra não disputar espaço */
+        body.kb-open{padding-bottom:20px}
+        body.kb-open .mobile-nav{display:none}
         /* Topo compacto no celular: os passos e o Exportar ficam acima da barra inferior */
         main{padding-top:14px}
         main>p.name-hint:not([data-only]){display:none}
@@ -1081,7 +1107,9 @@
         .acc-head{min-height:3.1rem;padding:11px 16px}
         .mobile-nav{display:flex;position:fixed;left:10px;right:10px;bottom:max(10px, env(safe-area-inset-bottom));z-index:70;background:var(--logo-bg);border:1px solid var(--panel-line);border-radius:16px;padding:6px;gap:6px;box-shadow:0 14px 30px rgba(0,0,0,.45)}
         .mobile-nav button{flex:1;border:0;background:transparent;color:#f6ead2;border-radius:11px;font:700 .92rem "Archivo",sans-serif;cursor:pointer;min-height:3rem}
-        .mobile-nav button[aria-selected="true"]{background:var(--gold);color:#221503}
+        .mobile-nav button{opacity:.65}
+        .mobile-nav button[aria-selected="true"]{background:var(--gold);color:#221503;opacity:1;box-shadow:inset 0 3px 0 #221503,0 0 0 1px var(--gold-deep)}
+        .export-status{bottom:calc(100px + env(safe-area-inset-bottom))}
         .mobile-nav button:focus-visible{outline:2px solid var(--page-ink);outline-offset:1px}
       }
       /* Agenda de exemplo + WhatsApp */
@@ -1112,6 +1140,10 @@
       .news-close:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
       .news-item{border-top:1px solid var(--panel-line);padding:14px 0 4px}
       .news-item:first-child{border-top:0}
+      /* Versão atual em destaque no painel Novidades */
+      .news-item.current{border:1px solid var(--gold-deep);border-radius:14px;padding:14px 14px 6px;margin:2px 0 8px;background:color-mix(in srgb, var(--gold) 10%, transparent)}
+      .news-item.current .news-ver strong{font-size:1.55rem}
+      .news-item.current ul{font-size:.95rem}
       .news-ver{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
       .news-ver strong{font-family:"Bebas Neue",sans-serif;font-size:1.25rem;letter-spacing:.05em;color:var(--gold-deep)}
       @media(prefers-color-scheme:dark){.news-ver strong{color:var(--gold)}}
@@ -1418,6 +1450,12 @@
           <span class="label">Ponto da logo</span>
           <button type="button" class="anim-btn" id="ponto-toggle-2" aria-pressed="true">Ponto: mostrar / ocultar — visível</button>
           <span class="name-hint" style="margin:0">Um toque tira o ponto dourado depois do “VEM AÍ”; outro toque traz de volta. Fica salvo.</span>
+        </div>
+        <div class="anim-row">
+          <span class="label">Histórico das camadas</span>
+          <button type="button" class="reset-btn" id="layer-undo" disabled>↩ Desfazer</button>
+          <button type="button" class="reset-btn" id="layer-redo" disabled>Refazer ↪</button>
+          <span class="name-hint" style="margin:0">Desfaz e refaz os ajustes de camadas das duas logos. No teclado: Ctrl+Z e Ctrl+Shift+Z.</span>
         </div>
         <div class="anim-row" data-only="im">
           <span class="label" id="im-layer-label">Camadas da logo IM</span>
@@ -1803,9 +1841,15 @@
         Tudo que você configurar fica salvo neste aparelho e volta quando você reabrir a página. O botão “Restaurar padrão”, em Configurações, volta à logo original.
       </footer>
       <div class="version-bar">
-        <button type="button" class="version-btn" id="version-btn" aria-haspopup="dialog">v4.0 — Fazedor de Logo · ver novidades</button>
+        <button type="button" class="version-btn" id="version-btn" aria-haspopup="dialog">v4.1 — Fazedor de Logo · ver novidades</button>
       </div>
     </main>
+
+    <!-- Status da exportação: progresso, sucesso e erro -->
+    <div class="export-status" id="export-status" hidden role="status" aria-live="polite">
+      <div class="es-label"><span id="es-text">Exportando…</span><span id="es-pct"></span></div>
+      <div class="es-bar"><div class="es-fill" id="es-fill"></div></div>
+    </div>
 
     <!-- Novidades: histórico de versões -->
     <div class="news-overlay" id="news-overlay" hidden>
@@ -2254,6 +2298,7 @@
           };
           localStorage.setItem(SAVE_KEY, JSON.stringify(data));
         } catch (e) {}
+        if (typeof commitLayerHistory === 'function') commitLayerHistory();
       }
       function loadSavedState() {
         try {
@@ -2506,6 +2551,63 @@
         });
       }
 
+      // ---------- Desfazer / refazer dos ajustes de camadas (as duas logos) ----------
+      // Cada salvamento que muda alguma camada vira um passo do histórico;
+      // arrastar e soltar, girar, redimensionar, ocultar e centralizar contam como um passo cada.
+      var layerHist = [];
+      var layerHistIdx = -1;
+      var layerHistApplying = false;
+      function layerSnapshot() {
+        try { return JSON.stringify({ a: layerState, b: imLayerState }); } catch (e) { return ''; }
+      }
+      function syncUndoUI() {
+        var u = document.getElementById('layer-undo');
+        var r = document.getElementById('layer-redo');
+        if (u) u.disabled = layerHistIdx <= 0;
+        if (r) r.disabled = layerHistIdx >= layerHist.length - 1;
+      }
+      function commitLayerHistory() {
+        if (layerHistApplying) return;
+        try {
+          var snap = layerSnapshot();
+          if (!snap) return;
+          if (layerHistIdx >= 0 && layerHist[layerHistIdx] === snap) { syncUndoUI(); return; }
+          layerHist = layerHist.slice(0, layerHistIdx + 1);
+          layerHist.push(snap);
+          if (layerHist.length > 60) layerHist.shift();
+          layerHistIdx = layerHist.length - 1;
+          syncUndoUI();
+        } catch (e) {}
+      }
+      function applyLayerSnapshot(snap) {
+        try {
+          var o = JSON.parse(snap);
+          layerHistApplying = true;
+          if (o.a) layerState = o.a;
+          if (o.b) imLayerState = o.b;
+          applyAllLayers();
+          if (typeof applyAllImLayers === 'function') applyAllImLayers();
+          saveState();
+        } catch (e) {}
+        layerHistApplying = false;
+        syncUndoUI();
+      }
+      function undoLayers() { if (layerHistIdx > 0) { layerHistIdx--; applyLayerSnapshot(layerHist[layerHistIdx]); } }
+      function redoLayers() { if (layerHistIdx < layerHist.length - 1) { layerHistIdx++; applyLayerSnapshot(layerHist[layerHistIdx]); } }
+      var layerUndoBtn = document.getElementById('layer-undo');
+      var layerRedoBtn = document.getElementById('layer-redo');
+      if (layerUndoBtn) layerUndoBtn.addEventListener('click', undoLayers);
+      if (layerRedoBtn) layerRedoBtn.addEventListener('click', redoLayers);
+      document.addEventListener('keydown', function (e) {
+        var t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+        if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+        var k = (e.key || '').toLowerCase();
+        if (k === 'z' && !e.shiftKey) { e.preventDefault(); undoLayers(); }
+        else if ((k === 'z' && e.shiftKey) || k === 'y') { e.preventDefault(); redoLayers(); }
+      });
+      syncUndoUI();
+
       // Letras separadas da linha de cima (pra animação Formação)
       function refreshFormacao() {
         if (!heroLockup) return;
@@ -2601,6 +2703,7 @@
       function selectVariation(id) {
         if (id === 'minha') { applyMyEdit(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
         selectedVariation = id;
+        if (window.markFlowStep) window.markFlowStep(1);
         if (id === 'principal') {
           activeLogo = 'principal'; applyLogoTab();
           stageMode = 'stage';
@@ -2650,18 +2753,80 @@
           }
         });
       });
+      // ---------- Status da exportação: progresso, sucesso e erro visíveis ----------
+      var exportStatusEl = document.getElementById('export-status');
+      var exportTextEl = document.getElementById('es-text');
+      var exportPctEl = document.getElementById('es-pct');
+      var exportFillEl = document.getElementById('es-fill');
+      var exportHideTimer = null;
+      function exportShow(label, pct) {
+        if (!exportStatusEl) return;
+        clearTimeout(exportHideTimer);
+        exportStatusEl.hidden = false;
+        exportStatusEl.classList.remove('error', 'success');
+        exportTextEl.textContent = label;
+        if (typeof pct === 'number') {
+          exportStatusEl.classList.remove('indet');
+          exportFillEl.style.width = Math.round(pct * 100) + '%';
+          exportPctEl.textContent = Math.round(pct * 100) + '%';
+        } else {
+          exportStatusEl.classList.add('indet');
+          exportFillEl.style.width = '';
+          exportPctEl.textContent = '';
+        }
+      }
+      function exportProgress(pct, label) {
+        if (!exportStatusEl || exportStatusEl.hidden) return;
+        exportStatusEl.classList.remove('indet');
+        exportFillEl.style.width = Math.round(pct * 100) + '%';
+        exportPctEl.textContent = Math.round(pct * 100) + '%';
+        if (label) exportTextEl.textContent = label;
+      }
+      function exportDone(msg) {
+        if (!exportStatusEl) return;
+        clearTimeout(exportHideTimer);
+        exportStatusEl.hidden = false;
+        exportStatusEl.classList.remove('indet', 'error');
+        exportStatusEl.classList.add('success');
+        exportFillEl.style.width = '100%';
+        exportPctEl.textContent = '✓';
+        exportTextEl.textContent = msg;
+        if (window.markFlowStep) window.markFlowStep(5);
+        exportHideTimer = setTimeout(function () { exportStatusEl.hidden = true; }, 5000);
+      }
+      function exportError(msg) {
+        if (!exportStatusEl) return;
+        clearTimeout(exportHideTimer);
+        exportStatusEl.hidden = false;
+        exportStatusEl.classList.remove('indet', 'success');
+        exportStatusEl.classList.add('error');
+        exportFillEl.style.width = '100%';
+        exportPctEl.textContent = '!';
+        exportTextEl.textContent = msg;
+        exportHideTimer = setTimeout(function () { exportStatusEl.hidden = true; }, 9000);
+      }
+
       function downloadCanvas(canvas, filename) {
-        canvas.toBlob(function (blob) {
-          if (!blob) return;
-          var url = URL.createObjectURL(blob);
-          var a = document.createElement('a');
-          a.href = url;
-          a.download = filename;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-        }, 'image/png');
+        exportShow('Gerando o PNG…');
+        try {
+          canvas.toBlob(function (blob) {
+            if (!blob) {
+              exportError('Não deu pra gerar o PNG neste navegador. Tente de novo — se continuar, feche outras abas e tente outra vez.');
+              return;
+            }
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+            exportDone('PNG baixado: ' + filename);
+          }, 'image/png');
+        } catch (e) {
+          exportError('Não deu pra gerar o PNG neste navegador. Tente de novo — se continuar, feche outras abas e tente outra vez.');
+        }
       }
       document.querySelectorAll('[data-dl-var]').forEach(function (btn) {
         btn.addEventListener('click', function (e) {
@@ -2691,7 +2856,7 @@
             else if (id === 'mono-b') downloadCanvas(renderLogo('custom', { ink: '#111111', accent: '#111111', bg: '#FFFFFF' }), base + '-mono-preta.png');
             else downloadCanvas(renderLogo('dark'), base + '-principal.png');
             btn.disabled = false;
-          }).catch(function () { btn.disabled = false; });
+          }).catch(function () { btn.disabled = false; exportError('Não deu pra gerar este PNG. Tente de novo — se continuar, feche outras abas e tente outra vez.'); });
         });
       });
 
@@ -3006,12 +3171,14 @@
       dlVideoBtn.addEventListener('click', function () {
         if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
           animHint.textContent = 'Este navegador não grava vídeo por aqui. A animação continua rodando em loop na prévia — pra virar vídeo, grave a tela do celular com a prévia aberta, ou peça outro formato.';
+          exportError('Este navegador não grava vídeo (WebM). Grave a tela do celular com a prévia em loop, ou tente outro navegador.');
           return;
         }
         var anim = currentAnim === 'nenhuma' ? 'pulso' : currentAnim;
         var label = dlVideoBtn.innerHTML;
         dlVideoBtn.disabled = true;
         dlVideoBtn.textContent = 'Gravando um ciclo…';
+        exportShow('Gravando o vídeo em loop…', 0);
         document.fonts.ready.then(function () {
           return Promise.all([
             document.fonts.load(currentDisplay.weight + ' 100px "' + currentDisplay.family + '"'),
@@ -3031,7 +3198,18 @@
           var rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 5000000 } : { videoBitsPerSecond: 5000000 });
           var chunks = [];
           rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+          rec.onerror = function () {
+            dlVideoBtn.disabled = false;
+            dlVideoBtn.innerHTML = label;
+            exportError('A gravação do vídeo falhou no meio. Tente de novo — se continuar, feche outras abas e tente outra vez.');
+          };
           rec.onstop = function () {
+            if (!chunks.length) {
+              dlVideoBtn.disabled = false;
+              dlVideoBtn.innerHTML = label;
+              exportError('A gravação terminou sem vídeo. Tente de novo — se continuar, feche outras abas e tente outra vez.');
+              return;
+            }
             var blob = new Blob(chunks, { type: 'video/webm' });
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
@@ -3043,6 +3221,7 @@
             setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
             dlVideoBtn.disabled = false;
             dlVideoBtn.innerHTML = label;
+            exportDone('Vídeo WebM baixado: um ciclo completo, com as fontes e cores escolhidas — o fim volta pro começo sem corte.');
             animHint.textContent = 'Vídeo baixado: um ciclo completo da animação. Nos players e editores, ative a repetição (loop) pra ele tocar sem parar.';
             setTimeout(function () { animHint.textContent = animHintOriginal; }, 9000);
           };
@@ -3051,11 +3230,13 @@
             if (start === null) start = ts;
             var elapsed = ts - start;
             var progress = Math.min(elapsed / animDuration, 1);
+            exportProgress(progress, 'Gravando o vídeo em loop…');
             drawAnimFrame(ctx, W, H, progress % 1, anim);
             if (elapsed < animDuration) {
               requestAnimationFrame(frame);
             } else {
               drawAnimFrame(ctx, W, H, 0, anim);
+              exportProgress(1, 'Fechando o vídeo…');
               setTimeout(function () { if (rec.state !== 'inactive') rec.stop(); }, 120);
             }
           }
@@ -3064,6 +3245,7 @@
         }).catch(function () {
           dlVideoBtn.disabled = false;
           dlVideoBtn.innerHTML = label;
+          exportError('Não deu pra gravar o vídeo. Tente de novo — se continuar, feche outras abas e tente outra vez.');
         });
       });
 
@@ -3226,6 +3408,7 @@
           }).then(function () {
             var canvas = renderLogo(mode);
             canvas.toBlob(function (blob) {
+              if (!blob) { btn.disabled = false; exportError('Não deu pra gerar o PNG neste navegador. Tente de novo — se continuar, feche outras abas e tente outra vez.'); return; }
               var url = URL.createObjectURL(blob);
               var a = document.createElement('a');
               a.href = url;
@@ -3235,8 +3418,9 @@
               a.remove();
               setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
               btn.disabled = false;
+              exportDone('PNG baixado: ' + a.download);
             }, 'image/png');
-          }).catch(function () { btn.disabled = false; });
+          }).catch(function () { btn.disabled = false; exportError('Não deu pra gerar o PNG. Tente de novo — se continuar, feche outras abas e tente outra vez.'); });
         });
       });
       // ---------- Visual em loop (tela cheia) + elementos do visual ----------
@@ -3961,11 +4145,13 @@
       if (dlIcaroBtn) dlIcaroBtn.addEventListener('click', function () {
         if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
           if (icaroNote) icaroNote.textContent = 'Este navegador não grava vídeo por aqui. Abra o visual em tela cheia na cena Loop Ícaro e grave a tela do celular com ele rodando.';
+          exportError('Este navegador não grava vídeo (WebM). Abra o visual em tela cheia na cena Loop Ícaro e grave a tela do celular.');
           return;
         }
         var label = dlIcaroBtn.innerHTML;
         dlIcaroBtn.disabled = true;
         dlIcaroBtn.textContent = 'Gravando o Loop Ícaro…';
+        exportShow('Gravando o Loop Ícaro…', 0);
         document.fonts.ready.then(function () {
           return Promise.all([
             document.fonts.load('800 100px "Baloo 2"'),
@@ -3987,7 +4173,18 @@
           var rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 6000000 } : { videoBitsPerSecond: 6000000 });
           var chunks = [];
           rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+          rec.onerror = function () {
+            dlIcaroBtn.disabled = false;
+            dlIcaroBtn.innerHTML = label;
+            exportError('A gravação do Loop Ícaro falhou no meio. Tente de novo — se continuar, feche outras abas e tente outra vez.');
+          };
           rec.onstop = function () {
+            if (!chunks.length) {
+              dlIcaroBtn.disabled = false;
+              dlIcaroBtn.innerHTML = label;
+              exportError('A gravação terminou sem vídeo. Tente de novo — se continuar, feche outras abas e tente outra vez.');
+              return;
+            }
             var blob = new Blob(chunks, { type: 'video/webm' });
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
@@ -3999,6 +4196,7 @@
             setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
             dlIcaroBtn.disabled = false;
             dlIcaroBtn.innerHTML = label;
+            exportDone('Vídeo do Loop Ícaro baixado: um ciclo completo de ' + ICARO_CYCLE_S + 's que fecha o loop sem corte.');
             if (icaroNote) {
               icaroNote.textContent = 'Vídeo do Loop Ícaro baixado: um ciclo completo de ' + ICARO_CYCLE_S + ' segundos que termina no mesmo quadro em que começa — no player ou editor, ative a repetição (loop) pra ele tocar sem parar.';
               setTimeout(function () { icaroNote.textContent = icaroNoteOriginal; }, 9000);
@@ -4009,11 +4207,13 @@
             if (start === null) start = ts;
             var elapsed = ts - start;
             var pr = Math.min(elapsed / DUR, 1);
+            exportProgress(pr, 'Gravando o Loop Ícaro…');
             drawIcaroScene(ctx, W, H, pr % 1, opts);
             if (elapsed < DUR) {
               requestAnimationFrame(frame);
             } else {
               drawIcaroScene(ctx, W, H, 0, opts);
+              exportProgress(1, 'Fechando o vídeo…');
               setTimeout(function () { if (rec.state !== 'inactive') rec.stop(); }, 120);
             }
           }
@@ -4022,6 +4222,7 @@
         }).catch(function () {
           dlIcaroBtn.disabled = false;
           dlIcaroBtn.innerHTML = label;
+          exportError('Não deu pra gravar o Loop Ícaro. Tente de novo — se continuar, feche outras abas e tente outra vez.');
         });
       });
 
@@ -4051,6 +4252,7 @@
         b.addEventListener('click', function () {
           activeLogo = b.dataset.logoTab;
           applyLogoTab();
+          if (window.markFlowStep) window.markFlowStep(1);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         });
       });
@@ -4067,7 +4269,7 @@
         }).then(function () {
           downloadCanvas(renderIMLogo(), slugifyName(logoDisplayName()) + '-vem-com-miranda-im.png');
           if (btn) btn.disabled = false;
-        }).catch(function () { if (btn) btn.disabled = false; });
+        }).catch(function () { if (btn) btn.disabled = false; exportError('Não deu pra gerar o PNG da logo IM. Tente de novo — se continuar, feche outras abas e tente outra vez.'); });
       }
       var dlImBtn = document.getElementById('dl-im');
       if (dlImBtn) dlImBtn.addEventListener('click', function () { downloadIMFile(dlImBtn); });
@@ -4083,7 +4285,7 @@
         }).then(function () {
           downloadCanvas(renderLogo('dark'), slugifyName(logoDisplayName()) + '-principal.png');
           stickyDl.disabled = false;
-        }).catch(function () { stickyDl.disabled = false; });
+        }).catch(function () { stickyDl.disabled = false; exportError('Não deu pra gerar o PNG. Tente de novo — se continuar, feche outras abas e tente outra vez.'); });
       });
 
       // ---------- Edição pronta “Noite azul” (montada nesta atualização) ----------
@@ -4377,7 +4579,7 @@
           }).then(function () {
             downloadCanvas(renderFlyer(W, H), slugifyName(flyVal('fly-artist') || logoDisplayName()) + '-flyer-' + W + 'x' + H + '.png');
             btn.disabled = false;
-          }).catch(function () { btn.disabled = false; });
+          }).catch(function () { btn.disabled = false; exportError('Não deu pra gerar o flyer. Tente de novo — se continuar, feche outras abas e tente outra vez.'); });
         });
       });
       // ---------- WhatsApp das encomendas (número editável, link montado sozinho) ----------
@@ -4633,7 +4835,64 @@
           document.querySelectorAll('.studio-tab').forEach(function (t) { t.setAttribute('aria-selected', t.dataset.area === id ? 'true' : 'false'); });
           mobileNav.querySelectorAll('button').forEach(function (t) { t.setAttribute('aria-selected', t.dataset.area === id ? 'true' : 'false'); });
           try { localStorage.setItem(AREA_KEY, id); } catch (e) {}
+          if (id === 'materiais') markFlowStep(4);
+          if (id === 'loop') markFlowStep(3);
         }
+
+        // ----- Fluxo de 5 passos: onde o usuário está e o que já concluiu -----
+        var FLOW_KEY = 'vem-ai-flow-v1';
+        var flowDone = {};
+        try { flowDone = JSON.parse(localStorage.getItem(FLOW_KEY) || '{}') || {}; } catch (e) { flowDone = {}; }
+        function currentFlowStep() {
+          for (var n = 1; n <= 5; n++) { if (!flowDone[n]) return n; }
+          return 5;
+        }
+        function syncSteps() {
+          var cur = currentFlowStep();
+          document.querySelectorAll('.step-chip').forEach(function (chip) {
+            var n = parseInt(chip.dataset.step, 10);
+            var done = !!flowDone[n];
+            var isCur = n === cur && !done;
+            chip.classList.toggle('done', done);
+            chip.classList.toggle('current', isCur);
+            if (isCur) chip.setAttribute('aria-current', 'step'); else chip.removeAttribute('aria-current');
+            var b = chip.querySelector('b');
+            if (b) b.textContent = done ? '✓' : String(n);
+          });
+        }
+        function markFlowStep(n) {
+          var changed = false;
+          for (var i = 1; i <= n; i++) { if (!flowDone[i]) { flowDone[i] = true; changed = true; } }
+          if (changed) { try { localStorage.setItem(FLOW_KEY, JSON.stringify(flowDone)); } catch (e) {} }
+          syncSteps();
+        }
+        window.markFlowStep = markFlowStep;
+        // Interações dentro dos painéis marcam os passos correspondentes
+        function flowWatch(e) {
+          var t = e.target;
+          if (!t || !t.closest) return;
+          if (t.closest('[data-anim]') || t.closest('#dl-video')) { markFlowStep(3); return; }
+          var acc = t.closest('.acc');
+          if (!acc) return;
+          var k = acc.dataset.acc;
+          if (k === 'nome' || k === 'fontes' || k === 'cores' || k === 'tamanho' || k === 'camadas') markFlowStep(2);
+          else if (k === 'animacao' || k === 'telao') markFlowStep(3);
+          else if (k === 'flyer' || k === 'variacoes' || k === 'baixar') markFlowStep(4);
+        }
+        panelsBox.addEventListener('input', flowWatch);
+        panelsBox.addEventListener('click', flowWatch);
+
+        // ----- Teclado do celular aberto: a barra inferior sai do caminho -----
+        document.addEventListener('focusin', function (e) {
+          var t = e.target;
+          if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) document.body.classList.add('kb-open');
+        });
+        document.addEventListener('focusout', function () {
+          setTimeout(function () {
+            var a = document.activeElement;
+            if (!a || (a.tagName !== 'INPUT' && a.tagName !== 'TEXTAREA' && a.tagName !== 'SELECT')) document.body.classList.remove('kb-open');
+          }, 60);
+        });
 
         // ----- Topo do Editor: fluxo guiado de 5 passos + Exportar projeto -----
         function buildEditorHead() {
@@ -4702,6 +4961,7 @@
         var savedArea = null;
         try { savedArea = localStorage.getItem(AREA_KEY); } catch (e) {}
         switchArea(['editor', 'loop', 'materiais', 'config'].indexOf(savedArea) >= 0 ? savedArea : 'editor');
+        syncSteps();
 
         // Frase curta no lugar da explicação longa sob a barra fixa
         var hint = main.querySelector(':scope > p.name-hint');
@@ -4711,8 +4971,16 @@
     <script>
       // ---------- Versão do site + painel Novidades ----------
       // A CADA ATUALIZAÇÃO DO SITE: suba o SITE_VERSION e adicione a nova versão no TOPO do CHANGELOG.
-      var SITE_VERSION = '4.0';
+      var SITE_VERSION = '4.1';
       var CHANGELOG = [
+        { v: '4.1', date: '5 de dezembro de 2026', items: [
+          'Abas do estúdio com a área atual bem destacada: dourado, com ✓ e anel — e o mesmo destaque na barra inferior do celular',
+          'Fluxo de 5 passos vivo: o passo atual fica dourado e os passos já concluídos ganham um ✓ (fica salvo)',
+          'Exportação com progresso na tela: barra subindo durante o PNG e o WebM, confirmação ao baixar e mensagem clara se algo falhar',
+          'Desfazer e Refazer nas camadas das duas logos (botões no grupo Camadas e Ctrl+Z / Ctrl+Shift+Z no teclado)',
+          'Novidades: a versão atual aparece em destaque no topo do painel',
+          'Celular: espaço extra no fim da página pra barra inferior nunca cobrir botões — e a barra some enquanto você digita, com o teclado aberto'
+        ] },
         { v: '4.0', date: '5 de dezembro de 2026', items: [
           'Estúdio com 4 áreas: Editor de logo, Visual em loop, Materiais e Configurações — e barra inferior no celular pra trocar de área',
           'Fluxo guiado no Editor: 1 Escolher a logo → 2 Cores e fontes → 3 Animação → 4 Material → 5 Exportar, com o botão Exportar projeto (PNG e WebM)',
@@ -4748,7 +5016,7 @@
         if (list) {
           CHANGELOG.forEach(function (entry, idx) {
             var item = document.createElement('div');
-            item.className = 'news-item';
+            item.className = 'news-item' + (idx === 0 ? ' current' : '');
             var head = document.createElement('div');
             head.className = 'news-ver';
             var strong = document.createElement('strong');
