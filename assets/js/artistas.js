@@ -1,4 +1,4 @@
-// Fazedor de Logo — Perfis de artistas, monograma, paleta e harmonias, efeitos de texto, ícones e o lembrete de backup (v5.3)
+// Fazedor de Logo — Perfis de artistas, monograma, paleta e harmonias, efeitos de texto, ícones e o lembrete de backup (v5.4)
       // ================= v5.0: vários artistas, projetos, backup, paleta, ícones =================
       window.ICON_PATHS = {
         mic: 'M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15A1.006 1.006 0 0 0 6.09 11c-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z',
@@ -182,11 +182,26 @@
           profiles.activeId = profiles.artists[0].id;
           saveProfiles();
           flushProfilesSave(); // grava já: a página recarrega em seguida
+          // v5.4: o estado principal passa a ser o do novo artista ANTES da varredura,
+          // pra foto do artista excluído não parecer "em uso" — aí a varredura remove
+          // as fotos que ficaram sem referência, e só então a página recarrega.
           try { localStorage.setItem(SAVE_KEY, JSON.stringify(profiles.artists[0].data || {})); } catch (e) { if (typeof showSaveError === 'function') showSaveError(); }
-          location.reload();
+          // A página recarrega já já: as referências em memória do artista excluído
+          // (foto aberta no flyer e passos do Desfazer) também saem de cena, pra
+          // varredura enxergar o que realmente ficou sem dono.
+          try { if (typeof flyerPhotoRef !== 'undefined') flyerPhotoRef = null; } catch (e) {}
+          try { if (typeof layerHist !== 'undefined') layerHist = []; if (typeof histPendingSnap !== 'undefined') histPendingSnap = null; } catch (e) {}
+          if (typeof sweepOrphanPhotos === 'function') {
+            var reloadPage = function () { location.reload(); };
+            sweepOrphanPhotos().then(reloadPage, reloadPage);
+          } else {
+            location.reload();
+          }
           return;
         }
         saveProfiles();
+        flushProfilesSave();
+        if (typeof sweepOrphanPhotos === 'function') sweepOrphanPhotos(); // v5.4: fotos do artista excluído não ficam órfãs
         buildArtistUI();
       }
 

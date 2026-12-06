@@ -1,4 +1,4 @@
-// Fazedor de Logo — Estúdio: as 4 áreas, barra inferior e o fluxo de 5 passos (v5.3)
+// Fazedor de Logo — Estúdio: as 4 áreas, barra inferior e o fluxo de 5 passos (v5.4)
       // ---------- Estúdio: 4 áreas (Editor / Visual em loop / Materiais / Configurações) ----------
       (function organize() {
         var main = document.querySelector('main');
@@ -148,6 +148,9 @@
           try { localStorage.setItem(AREA_KEY, id); } catch (e) { if (typeof showSaveError === 'function') showSaveError(); }
           if (id === 'materiais') markFlowStep(4);
           if (id === 'loop') markFlowStep(3);
+          // v5.4: abrir Configurações (onde fica a área de backup) roda a varredura
+          // de fotos órfãs — limpa o que sobrou de exclusões e importações canceladas
+          if (id === 'config' && typeof sweepOrphanPhotos === 'function') sweepOrphanPhotos();
         }
 
         // ----- Fluxo de 5 passos: onde o usuário está e o que já concluiu -----

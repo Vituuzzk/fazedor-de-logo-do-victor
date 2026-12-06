@@ -1,4 +1,4 @@
-// Fazedor de Logo — Projetos salvos e suas versões, backup em JSON, tamanhos prontos de exportação e agenda visual do mês (v5.3)
+// Fazedor de Logo — Projetos salvos e suas versões, backup em JSON, tamanhos prontos de exportação e agenda visual do mês (v5.4)
 // ---------- Projetos salvos (com versões nomeadas dentro de cada projeto) ----------
       var openVersionsFor = null; // id do projeto com o painel de versões aberto
       function cloneData(o) { return JSON.parse(JSON.stringify(o || {})); }
@@ -51,8 +51,9 @@
           var del = mkBtn('Excluir', function () {
             if (del.dataset.armed) {
               var pp = activeProfile();
-              if (pp) { pp.projects = pp.projects.filter(function (x) { return x.id !== pr.id; }); saveProfiles(); }
+              if (pp) { pp.projects = pp.projects.filter(function (x) { return x.id !== pr.id; }); saveProfiles(); flushProfilesSave(); }
               renderProjects();
+              sweepOrphanPhotos(); // v5.4: a foto deste projeto não fica órfã no banco de fotos
             } else {
               del.dataset.armed = '1'; del.textContent = 'Confirmar exclusão?';
               setTimeout(function () { delete del.dataset.armed; del.textContent = 'Excluir'; }, 3200);
@@ -95,7 +96,9 @@
                 pr.versions = pr.versions.filter(function (x) { return x.id !== v.id; });
                 if (pr.activeVersionId === v.id) pr.activeVersionId = null;
                 saveProfiles();
+                flushProfilesSave();
                 renderProjects();
+                sweepOrphanPhotos(); // v5.4: idem — foto da versão excluída não fica órfã
               } else {
                 vdel.dataset.armed = '1'; vdel.textContent = 'Confirmar exclusão?';
                 setTimeout(function () { delete vdel.dataset.armed; vdel.textContent = 'Excluir'; }, 3200);
@@ -163,44 +166,130 @@
       // um lugar só, nunca mais fica desatualizada.
       // Fotos no backup exportado: o arquivo carrega os BYTES da foto (dataURL), pra
       // continuar abrindo em outro aparelho — a referência "idb:…" só vale neste.
+      // v5.4: se QUALQUER foto referenciada não for encontrada no banco de fotos (ou a
+      // leitura falhar), a exportação é INTERROMPIDA e o aviso diz exatamente qual foto
+      // de qual projeto/artista faltou. Nunca mais sai um backup "completo" sem a foto.
       function resolveExportPhotos(obj) {
         var clone = JSON.parse(JSON.stringify(obj));
         var jobs = [];
-        (function walk(o) {
+        var missing = [];
+        (function walk(o, trail) {
           if (!o || typeof o !== 'object') return;
+          var here = trail;
+          var nm = (typeof o.label === 'string' && o.label) ? o.label : ((typeof o.name === 'string' && o.name) ? o.name : '');
+          if (nm) here = trail.concat([nm]);
           Object.keys(o).forEach(function (k) {
             var v = o[k];
             if (k === 'photo' && typeof v === 'string' && v.indexOf('idb:') === 0) {
-              jobs.push(photoStoreGet(v.slice(4)).then(function (d) { if (d) o[k] = d; else delete o[k]; }).catch(function () { delete o[k]; }));
-            } else if (v && typeof v === 'object') walk(v);
+              var pid = v.slice(4);
+              var where = here.length ? here.join(' → ') : 'configuração atual';
+              jobs.push(photoStoreGet(pid).then(function (d) {
+                if (d) o[k] = d;
+                else missing.push({ id: pid, where: where });
+              }).catch(function () { missing.push({ id: pid, where: where }); }));
+            } else if (v && typeof v === 'object') walk(v, here);
           });
-        })(clone);
-        return Promise.all(jobs).then(function () { return clone; });
+        })(clone, []);
+        return Promise.all(jobs).then(function () {
+          if (missing.length) return { ok: false, missing: missing };
+          return { ok: true, data: clone };
+        });
       }
-      // Na importação é o caminho inverso: o dataURL do arquivo vira referência "idb:…"
-      function extractImportPhotos(obj) {
-        var jobs = [];
+      function exportPhotoAbortMessage(missing) {
+        var parts = missing.map(function (m) { return 'a foto do flyer de ' + m.where + ' (foto ' + m.id + ')'; });
+        return 'Backup NÃO exportado: ' + parts.join('; ') + ' não foi encontrada neste aparelho — o armazenamento de fotos pode ter sido limpo pelo navegador. Abra o flyer desse projeto, selecione a foto de novo e exporte outra vez. Nenhum arquivo incompleto foi gerado.';
+      }
+      // Na importação é o caminho inverso — v5.4: as fotos do arquivo são preparadas
+      // SÓ EM MEMÓRIA (a referência "idb:…" entra no objeto, mas nada é gravado no
+      // banco de fotos ainda). A gravação acontece apenas DEPOIS da confirmação do
+      // usuário, dentro do fluxo do botão "Confirmar importação". Se a pessoa cancelar
+      // ou a importação falhar, nenhuma foto nova ocupa espaço: não nasce foto órfã.
+      function stageImportPhotos(obj) {
+        var staged = [];
         (function walk(o) {
           if (!o || typeof o !== 'object') return;
           Object.keys(o).forEach(function (k) {
             var v = o[k];
             if (k === 'photo' && typeof v === 'string' && v.indexOf('data:') === 0) {
-              jobs.push(photoStorePut(v).then(function (id) { o[k] = 'idb:' + id; }).catch(function () { /* sem IndexedDB: mantém o dataURL inline */ }));
+              var id = photoIdFor(v);
+              staged.push({ id: id, dataUrl: v });
+              o[k] = 'idb:' + id;
             } else if (v && typeof v === 'object') walk(v);
           });
         })(obj);
-        return Promise.all(jobs).then(function () { return obj; });
+        return staged;
+      }
+      // Grava as fotos preparadas (só roda após a confirmação). Devolve os ids gravados;
+      // se alguma gravação falhar, apaga as que já entraram (e não pertencem aos dados
+      // atuais) e rejeita — a importação inteira é cancelada, tudo-ou-nada.
+      function writeStagedPhotos(staged, protectedIds) {
+        var written = [];
+        var chain = Promise.resolve();
+        staged.forEach(function (s) {
+          chain = chain.then(function () {
+            return photoStorePut(s.dataUrl).then(function (id) { if (written.indexOf(id) < 0) written.push(id); });
+          });
+        });
+        return chain.then(function () { return written; }).catch(function (err) {
+          return deleteUnprotectedPhotos(written, protectedIds).then(function () { throw err; });
+        });
+      }
+      // Apaga fotos recém-gravadas que NÃO são referenciadas pelos dados atuais —
+      // a compensação conjunta localStorage × IndexedDB quando a importação falha.
+      function deleteUnprotectedPhotos(ids, protectedIds) {
+        var jobs = ids.filter(function (id) { return !(protectedIds && protectedIds[id]); }).map(function (id) {
+          return photoStoreDelete(id).catch(function () {});
+        });
+        return Promise.all(jobs);
+      }
+      // ---------- v5.4: varredura de fotos órfãs ----------
+      // Uma foto só deve existir no banco de fotos enquanto ALGUM dado a referencia:
+      // artista, projeto, versão, o estado atual do editor, a foto aberta no flyer
+      // ou um passo do Desfazer/Refazer desta sessão. O que não é referenciado por
+      // nada é foto órfã (sobrou de exclusão, de importação cancelada ou de salvamento
+      // que falhou no meio) e a varredura remove. Roda ao excluir projeto/versão/
+      // artista e ao abrir a área de Configurações.
+      function collectReferencedPhotoIds() {
+        var set = {};
+        function scanCfg(cfg) {
+          if (cfg && cfg.flyer && typeof cfg.flyer.photo === 'string' && cfg.flyer.photo.indexOf('idb:') === 0) set[cfg.flyer.photo.slice(4)] = true;
+        }
+        if (profiles) profiles.artists.forEach(function (a) {
+          scanCfg(a.data);
+          (a.projects || []).forEach(function (p) { scanCfg(p.data); (p.versions || []).forEach(function (v) { scanCfg(v.data); }); });
+        });
+        scanCfg(currentConfigData());
+        if (typeof flyerPhotoRef === 'string' && flyerPhotoRef.indexOf('idb:') === 0) set[flyerPhotoRef.slice(4)] = true;
+        try {
+          var scanSnap = function (s) {
+            var m = String(s || '').match(/idb:(foto-[a-z0-9-]+)/g);
+            if (m) m.forEach(function (x) { set[x.slice(4)] = true; });
+          };
+          if (typeof layerHist !== 'undefined' && layerHist) layerHist.forEach(scanSnap);
+          if (typeof histPendingSnap !== 'undefined') scanSnap(histPendingSnap);
+        } catch (e) {}
+        return set;
+      }
+      function sweepOrphanPhotos() {
+        if (typeof photoStoreAllKeys !== 'function' || typeof photoStoreDelete !== 'function') return Promise.resolve(0);
+        var refs = collectReferencedPhotoIds();
+        return photoStoreAllKeys().then(function (keys) {
+          var orphans = keys.filter(function (k) { return !refs[k]; });
+          if (!orphans.length) return 0;
+          return Promise.all(orphans.map(function (k) { return photoStoreDelete(k).catch(function () {}); })).then(function () { return orphans.length; });
+        }).catch(function () { return 0; });
       }
       var expAllBtn = document.getElementById('backup-export-all');
       if (expAllBtn) expAllBtn.addEventListener('click', function () {
         var p = activeProfile();
         if (p) p.data = currentConfigData();
         flushProfilesSave();
-        resolveExportPhotos({ app: 'fazedor-de-logo', kind: 'completo', version: SITE_VERSION, profiles: profiles }).then(function (out) {
-          downloadJson(out, 'fazedor-de-logo-backup.json');
+        resolveExportPhotos({ app: 'fazedor-de-logo', kind: 'completo', version: SITE_VERSION, profiles: profiles }).then(function (res) {
+          if (!res.ok) { if (typeof exportError === 'function') exportError(exportPhotoAbortMessage(res.missing)); return; }
+          downloadJson(res.data, 'fazedor-de-logo-backup.json');
           markBackupClean();
           if (typeof exportDone === 'function') exportDone('Backup exportado: todos os artistas e projetos em JSON.');
-        });
+        }).catch(function () { if (typeof exportError === 'function') exportError('Backup NÃO exportado: não deu pra ler o banco de fotos deste aparelho. Tente de novo — nenhum arquivo incompleto foi gerado.'); });
       });
       var expOneBtn = document.getElementById('backup-export-one');
       if (expOneBtn) expOneBtn.addEventListener('click', function () {
@@ -208,11 +297,12 @@
         if (!p) return;
         p.data = currentConfigData();
         flushProfilesSave();
-        resolveExportPhotos({ app: 'fazedor-de-logo', kind: 'artista', version: SITE_VERSION, artist: p }).then(function (out) {
-          downloadJson(out, 'artista-' + slugifyName(p.label) + '.json');
+        resolveExportPhotos({ app: 'fazedor-de-logo', kind: 'artista', version: SITE_VERSION, artist: p }).then(function (res) {
+          if (!res.ok) { if (typeof exportError === 'function') exportError(exportPhotoAbortMessage(res.missing)); return; }
+          downloadJson(res.data, 'artista-' + slugifyName(p.label) + '.json');
           markBackupClean();
           if (typeof exportDone === 'function') exportDone('Artista exportado: ' + p.label + ' (JSON)');
-        });
+        }).catch(function () { if (typeof exportError === 'function') exportError('Backup NÃO exportado: não deu pra ler o banco de fotos deste aparelho. Tente de novo — nenhum arquivo incompleto foi gerado.'); });
       });
 
       // ---------- v5.3: validação profunda do backup, ANTES de tocar em qualquer dado ----------
@@ -331,10 +421,13 @@
         return bkFail('o backup está incompleto: não traz nem a lista de artistas nem um artista');
       }
 
-      // ---------- v5.3: importação TRANSACIONAL ----------
+      // ---------- v5.3/v5.4: importação TRANSACIONAL nos dois bancos ----------
       // Grava tudo, RELÊ cada chave pra conferir, e só então confirma: marca o
       // backup como limpo e recarrega. Se qualquer gravação falhar, restaura os
-      // valores anteriores e avisa — nunca fica estado misturado.
+      // valores anteriores e avisa — nunca fica estado misturado. Na v5.4 a
+      // transação cobre também o IndexedDB: as fotos só são gravadas após a
+      // confirmação e são apagadas de volta se o localStorage falhar (e o
+      // contrário: se as fotos falharem, o localStorage nem é tocado).
       function commitImport(newProfiles, activeData) {
         cancelProfilesSave(); // nenhuma gravação adiada pode sobrescrever a importação
         var keys = [ART_KEY, SAVE_KEY, BACKUP_HASH_KEY];
@@ -371,26 +464,38 @@
         var pending = pendingImport;
         hideImportConfirm();
         if (!pending) return;
-        if (pending.kind === 'completo') {
-          var np = pending.profiles;
-          var hasActive = np.artists.some(function (a) { return a.id === np.activeId; });
-          if (!hasActive) np.activeId = np.artists[0].id;
-          var act = null;
-          np.artists.forEach(function (a) { if (a.id === np.activeId) act = a; });
-          commitImport(np, (act && act.data) || {});
-        } else {
-          var base = JSON.parse(JSON.stringify(profiles));
-          var art = pending.artist;
-          art.id = newArtistId();
-          if (!Array.isArray(art.projects)) art.projects = [];
-          base.artists.push(art);
-          base.activeId = art.id;
-          commitImport(base, art.data || {});
-        }
+        // v5.4: SÓ AGORA, com a confirmação dada, as fotos preparadas em memória são
+        // gravadas no banco de fotos. Se a gravação das fotos falhar, ou se a troca
+        // dos dados (localStorage) falhar depois, as fotos novas são apagadas de
+        // volta — importação tudo-ou-nada nos DOIS bancos, sem órfãs.
+        var protectedIds = collectReferencedPhotoIds();
+        var staged = pending.stagedPhotos || [];
+        writeStagedPhotos(staged, protectedIds).then(function (writtenIds) {
+          var ok;
+          if (pending.kind === 'completo') {
+            var np = pending.profiles;
+            var hasActive = np.artists.some(function (a) { return a.id === np.activeId; });
+            if (!hasActive) np.activeId = np.artists[0].id;
+            var act = null;
+            np.artists.forEach(function (a) { if (a.id === np.activeId) act = a; });
+            ok = commitImport(np, (act && act.data) || {});
+          } else {
+            var base = JSON.parse(JSON.stringify(profiles));
+            var art = pending.artist;
+            art.id = newArtistId();
+            if (!Array.isArray(art.projects)) art.projects = [];
+            base.artists.push(art);
+            base.activeId = art.id;
+            ok = commitImport(base, art.data || {});
+          }
+          if (!ok) deleteUnprotectedPhotos(writtenIds, protectedIds); // commitImport já avisou o erro; aqui só desfaz o lado do IndexedDB
+        }).catch(function () {
+          if (typeof exportError === 'function') exportError('Não deu pra gravar as fotos deste backup neste aparelho (o banco de fotos pode estar cheio ou indisponível). A importação foi cancelada e NADA foi alterado — seus artistas e projetos continuam como estavam.');
+        });
       });
       var importNo = document.getElementById('import-confirm-no');
       if (importNo) importNo.addEventListener('click', function () {
-        hideImportConfirm();
+        hideImportConfirm(); // v5.4: as fotos estavam só em memória — cancelar não gravou nada, nenhuma órfã fica
         if (typeof exportDone === 'function') exportDone('Importação cancelada — nada foi alterado.');
       });
       var backupFile = document.getElementById('backup-file');
@@ -415,19 +520,158 @@
             if (typeof exportError === 'function') exportError('Backup recusado: ' + check.error + '. Nada foi importado — seus dados continuam como estavam.');
             return;
           }
-          extractImportPhotos(obj).then(function () {
-            if (check.kind === 'completo') {
-              var n = obj.profiles.artists.length;
-              showImportConfirm({ kind: 'completo', profiles: obj.profiles },
-                'Este backup vai SUBSTITUIR todos os artistas e projetos atuais por ' + n + (n === 1 ? ' artista' : ' artistas') + ' do arquivo. O trabalho atual sai de cena — pra guardá-lo, cancele e exporte um backup antes. Confirmar a importação?');
-            } else {
-              showImportConfirm({ kind: 'artista', artist: obj.artist },
-                'Importar o artista "' + obj.artist.label + '" deste arquivo? Ele entra como um artista novo e vira o artista atual. Os artistas que você já tem ficam guardados.');
-            }
-          });
+          // v5.4: fotos preparadas só em memória — o banco de fotos só é tocado
+          // depois que a pessoa confirma (ver o botão "Confirmar importação").
+          var stagedPhotos = stageImportPhotos(obj);
+          if (check.kind === 'completo') {
+            var n = obj.profiles.artists.length;
+            showImportConfirm({ kind: 'completo', profiles: obj.profiles, stagedPhotos: stagedPhotos },
+              'Este backup vai SUBSTITUIR todos os artistas e projetos atuais por ' + n + (n === 1 ? ' artista' : ' artistas') + ' do arquivo. O trabalho atual sai de cena — pra guardá-lo, cancele e exporte um backup antes. Confirmar a importação?');
+          } else {
+            showImportConfirm({ kind: 'artista', artist: obj.artist, stagedPhotos: stagedPhotos },
+              'Importar o artista "' + obj.artist.label + '" deste arquivo? Ele entra como um artista novo e vira o artista atual. Os artistas que você já tem ficam guardados.');
+          }
         };
         rd.onerror = function () { if (typeof exportError === 'function') exportError('Não deu pra ler o arquivo de backup. Nada foi importado.'); };
         rd.readAsText(f);
+      });
+
+      // ---------- v5.4: autoverificação de integridade (Configurações → Projetos e backup) ----------
+      // Roda os mesmos caminhos do backup de verdade, com fotos de teste minúsculas:
+      // gravar/ler foto, exportar com foto, exportação interrompida quando a foto
+      // falta, importação preparada em memória (sem gravar antes da confirmação),
+      // compensação que apaga a foto gravada, consistência entre localStorage e
+      // IndexedDB, backup atual válido, arquivo inválido recusado e varredura de
+      // órfãs. As fotos de teste são apagadas no fim — a verificação não deixa lixo.
+      var TEST_PHOTO_A = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+      var TEST_PHOTO_B = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
+      var integrityBtn = document.getElementById('integrity-check');
+      var integrityBox = document.getElementById('integrity-results');
+      function renderIntegrityResults(results, hashOk) {
+        if (!integrityBox) return;
+        integrityBox.innerHTML = '';
+        var passed = results.filter(function (r) { return r.ok; }).length;
+        var head = document.createElement('p');
+        head.className = 'integrity-head';
+        head.innerHTML = '';
+        var strong = document.createElement('strong');
+        strong.textContent = passed === results.length ? 'Integridade OK — ' : 'Integridade com problemas — ';
+        head.appendChild(strong);
+        head.appendChild(document.createTextNode(passed + ' de ' + results.length + ' verificações passaram' + (hashOk ? ' e os seus dados não foram tocados.' : '. ATENÇÃO: os dados mudaram durante a verificação.')));
+        integrityBox.appendChild(head);
+        var ul = document.createElement('ul');
+        ul.className = 'integrity-list';
+        results.forEach(function (r) {
+          var li = document.createElement('li');
+          li.className = r.ok ? 'ok' : 'fail';
+          var mark = document.createElement('span');
+          mark.className = 'integrity-mark';
+          mark.textContent = r.ok ? '✓' : '✗';
+          mark.setAttribute('aria-hidden', 'true');
+          li.appendChild(mark);
+          var body = document.createElement('span');
+          var b = document.createElement('strong');
+          b.textContent = r.name;
+          body.appendChild(b);
+          if (r.detail) body.appendChild(document.createTextNode(' — ' + r.detail));
+          li.appendChild(body);
+          ul.appendChild(li);
+        });
+        integrityBox.appendChild(ul);
+        integrityBox.hidden = false;
+        integrityBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+      async function runIntegrityCheck() {
+        var results = [];
+        function rec(name, ok, detail) { results.push({ name: name, ok: !!ok, detail: detail || '' }); }
+        var hashBefore = (typeof profilesHash === 'function') ? profilesHash() : '';
+        var idA = photoIdFor(TEST_PHOTO_A);
+        var idB = photoIdFor(TEST_PHOTO_B);
+        var refsAtStart = collectReferencedPhotoIds();
+        try {
+          // 1) O banco de fotos grava e devolve exatamente os mesmos bytes
+          try {
+            var putId = await photoStorePut(TEST_PHOTO_A);
+            var back = await photoStoreGet(putId);
+            rec('Banco de fotos grava e lê de volta', putId === idA && back === TEST_PHOTO_A, 'a foto de teste entrou e voltou idêntica');
+          } catch (e) { rec('Banco de fotos grava e lê de volta', false, 'o banco de fotos (IndexedDB) não respondeu neste navegador'); }
+          // 2) Exportação resolve a foto: o backup sai com os bytes, não com a referência
+          try {
+            var expObj = { app: 'fazedor-de-logo', kind: 'artista', version: SITE_VERSION, artist: { id: 'teste', label: 'Artista de teste', data: { flyer: { photo: 'idb:' + idA } } } };
+            var resExp = await resolveExportPhotos(expObj);
+            rec('Exportação inclui a foto no arquivo', resExp.ok && resExp.data.artist.data.flyer.photo === TEST_PHOTO_A, 'o arquivo de backup carrega a foto inteira');
+          } catch (e) { rec('Exportação inclui a foto no arquivo', false, 'a resolução das fotos falhou'); }
+          // 3) Foto faltando INTERROMPE a exportação, nomeando a foto e o projeto
+          try {
+            var missObj = { app: 'fazedor-de-logo', kind: 'artista', version: SITE_VERSION, artist: { id: 'teste', label: 'Artista de teste', data: { flyer: { photo: 'idb:foto-teste-ausente-v54' } } } };
+            var resMiss = await resolveExportPhotos(missObj);
+            rec('Exportação para quando a foto falta', !resMiss.ok && resMiss.missing.length === 1 && resMiss.missing[0].id === 'foto-teste-ausente-v54', 'nenhum backup incompleto é gerado — o aviso diz qual foto faltou');
+          } catch (e) { rec('Exportação para quando a foto falta', false, 'a exportação não sinalizou a foto ausente'); }
+          // 4) Importação: prepara em memória (nada gravado), grava só na confirmação, compensação apaga
+          try {
+            if (!refsAtStart[idB]) { try { await photoStoreDelete(idB); } catch (e) {} }
+            var impObj = { flyer: { photo: TEST_PHOTO_B } };
+            var staged = stageImportPhotos(impObj);
+            var beforeConfirm = await photoStoreGet(idB);
+            var stagedOk = staged.length === 1 && impObj.flyer.photo === 'idb:' + idB && beforeConfirm === null;
+            var written = await writeStagedPhotos(staged, collectReferencedPhotoIds());
+            var afterConfirm = await photoStoreGet(idB);
+            await deleteUnprotectedPhotos(written, collectReferencedPhotoIds());
+            var afterUndo = await photoStoreGet(idB);
+            rec('Importação só grava a foto após confirmar', stagedOk && afterConfirm === TEST_PHOTO_B && afterUndo === null, 'cancelar não deixa foto órfã e a compensação desfaz a gravação quando precisa');
+          } catch (e) { rec('Importação só grava a foto após confirmar', false, 'o ciclo preparar → gravar → desfazer falhou'); }
+          // 5) Consistência entre os dois bancos: toda foto referenciada existe
+          try {
+            var refs = collectReferencedPhotoIds();
+            var refIds = Object.keys(refs);
+            var missingReal = [];
+            for (var i = 0; i < refIds.length; i++) { var got = await photoStoreGet(refIds[i]); if (!got) missingReal.push(refIds[i]); }
+            rec('Toda foto referenciada existe no banco', missingReal.length === 0, refIds.length ? (refIds.length + (refIds.length === 1 ? ' foto conferida' : ' fotos conferidas') + ', nenhuma faltando') : 'nenhum projeto usa foto no momento');
+          } catch (e) { rec('Toda foto referenciada existe no banco', false, 'não deu pra conferir as fotos referenciadas'); }
+          // 6) O backup atual (o de verdade) resolve e passa na validação completa
+          try {
+            var pNow = activeProfile();
+            if (pNow) pNow.data = currentConfigData();
+            var resReal = await resolveExportPhotos({ app: 'fazedor-de-logo', kind: 'completo', version: SITE_VERSION, profiles: profiles });
+            if (!resReal.ok) rec('Backup atual completo e válido', false, 'faltam fotos: ' + resReal.missing.map(function (m) { return m.where; }).join('; '));
+            else {
+              var valReal = validateBackupObject(resReal.data);
+              rec('Backup atual completo e válido', valReal.ok, valReal.ok ? 'exportar e reimportar este backup funciona' : ('a validação recusou: ' + valReal.error));
+            }
+          } catch (e) { rec('Backup atual completo e válido', false, 'a conferência do backup atual falhou'); }
+          // 7) Arquivo inválido é recusado na validação, sem tocar nos dados
+          try {
+            var bad1 = validateBackupObject({ app: 'outro-app' });
+            var bad2 = validateBackupObject({ app: 'fazedor-de-logo', profiles: { artists: 'não-é-lista' } });
+            var bad3 = validateBackupObject(null);
+            rec('Arquivo inválido é recusado', !bad1.ok && !bad2.ok && !bad3.ok, 'arquivo de outro app, backup incompleto e arquivo vazio não passam');
+          } catch (e) { rec('Arquivo inválido é recusado', false, 'a validação deixou passar ou quebrou'); }
+          // 8) Varredura: nenhuma foto órfã sobra no banco
+          try {
+            var keysBefore = await photoStoreAllKeys();
+            var refsNow = collectReferencedPhotoIds();
+            var orphansBefore = keysBefore.filter(function (k) { return !refsNow[k] && k !== idA && k !== idB; }).length;
+            var removed = await sweepOrphanPhotos();
+            var keysAfter = await photoStoreAllKeys();
+            var refsAfter = collectReferencedPhotoIds();
+            var orphansAfter = keysAfter.filter(function (k) { return !refsAfter[k] && k !== idA && k !== idB; }).length;
+            rec('Nenhuma foto órfã no banco', orphansAfter === 0, orphansBefore ? (orphansBefore + (orphansBefore === 1 ? ' foto órfã encontrada' : ' fotos órfãs encontradas') + ' e removida(s) na varredura') : 'o banco só guarda fotos em uso');
+          } catch (e) { rec('Nenhuma foto órfã no banco', false, 'a varredura não pôde rodar'); }
+        } finally {
+          // Limpeza: as fotos de teste saem (se algum dado de verdade as referenciar, ficam)
+          var refsEnd = collectReferencedPhotoIds();
+          if (!refsEnd[idA]) { try { await photoStoreDelete(idA); } catch (e) {} }
+          if (!refsEnd[idB]) { try { await photoStoreDelete(idB); } catch (e) {} }
+        }
+        var hashAfter = (typeof profilesHash === 'function') ? profilesHash() : '';
+        renderIntegrityResults(results, hashBefore === hashAfter);
+      }
+      if (integrityBtn) integrityBtn.addEventListener('click', function () {
+        integrityBtn.disabled = true;
+        if (integrityBox) { integrityBox.hidden = false; integrityBox.innerHTML = '<p class="integrity-head">Verificando…</p>'; }
+        runIntegrityCheck().catch(function () {
+          if (integrityBox) integrityBox.innerHTML = '<p class="integrity-head"><strong>A verificação não pôde rodar</strong> — o armazenamento deste navegador não respondeu.</p>';
+        }).then(function () { integrityBtn.disabled = false; });
       });
 
       // ---------- Tamanhos prontos de exportação ----------

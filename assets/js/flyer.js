@@ -1,4 +1,4 @@
-// Fazedor de Logo — Flyer de show (modelos, foto, QR, agenda) e a carga inicial do estado salvo (v5.3)
+// Fazedor de Logo — Flyer de show (modelos, foto, QR, agenda) e a carga inicial do estado salvo (v5.4)
 // ---------- Flyer de show ----------
       var flyerPhoto = null; // HTMLImageElement da foto enviada
       var flyerPhotoData = null; // dataURL da foto em memória (pra desenhar a prévia e os PNGs)
@@ -46,6 +46,28 @@
             var rq = db.transaction('photos', 'readonly').objectStore('photos').get(id);
             rq.onsuccess = function () { resolve(typeof rq.result === 'string' ? rq.result : null); };
             rq.onerror = function () { reject(rq.error || new Error('leitura da foto falhou')); };
+          });
+        });
+      }
+      // v5.4: apagar e listar — base da varredura de fotos órfãs e da compensação
+      // da importação (se a importação falhar depois de gravar fotos, elas saem).
+      function photoStoreDelete(id) {
+        return photoDb().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            var tx = db.transaction('photos', 'readwrite');
+            tx.objectStore('photos').delete(id);
+            tx.oncomplete = function () { resolve(true); };
+            tx.onerror = function () { reject(tx.error || new Error('remoção da foto falhou')); };
+            tx.onabort = function () { reject(tx.error || new Error('remoção da foto abortada')); };
+          });
+        });
+      }
+      function photoStoreAllKeys() {
+        return photoDb().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            var rq = db.transaction('photos', 'readonly').objectStore('photos').getAllKeys();
+            rq.onsuccess = function () { resolve(Array.prototype.map.call(rq.result || [], function (k) { return String(k); })); };
+            rq.onerror = function () { reject(rq.error || new Error('listagem das fotos falhou')); };
           });
         });
       }
@@ -152,6 +174,11 @@
             if (token !== flyerPhotoToken) return;
             flyerPhotoRef = 'idb:' + id;
             saveState();
+            // v5.4 (proteção conjunta dos dois bancos): se a gravação do estado no
+            // localStorage falhar depois da foto já estar no IndexedDB, a foto fica
+            // sem referência — a varredura de órfãs (projetos.js) a remove ao abrir
+            // Configurações ou excluir um projeto. Nada fica perdido em silêncio:
+            // a foto em memória continua visível e o erro de salvamento aparece.
           }).catch(function () { /* sem IndexedDB neste navegador: fica o dataURL inline, como antes */ });
         } else {
           flyerPhotoData = null;

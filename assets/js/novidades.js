@@ -1,9 +1,17 @@
-// Fazedor de Logo — Versão do site e o painel Novidades (histórico de versões) (v5.3)
+// Fazedor de Logo — Versão do site e o painel Novidades (histórico de versões) (v5.4)
       // ---------- Versão do site + painel Novidades ----------
       // A CADA ATUALIZAÇÃO DO SITE: suba o SITE_VERSION e adicione a nova versão no TOPO do CHANGELOG.
       // SITE_VERSION é a ÚNICA fonte da versão: backups, rodapé e este painel leem dela.
-      var SITE_VERSION = '5.3';
+      var SITE_VERSION = '5.4';
       var CHANGELOG = [
+        { v: '5.4', date: '6 de dezembro de 2026', items: [
+          'Backup nunca mais perde a foto em silêncio: se alguma foto de flyer não for encontrada neste aparelho na hora de exportar, a exportação é INTERROMPIDA e o aviso diz exatamente qual foto, de qual artista/projeto/versão, faltou — nenhum arquivo incompleto é gerado. Antes, o backup saía aparentemente normal, mas sem a foto',
+          'Importação sem fotos órfãs: as fotos do arquivo importado agora são preparadas só na memória e só são gravadas no aparelho DEPOIS que você confirma a importação. Cancelar não grava nada — nenhuma foto fica ocupando espaço sem pertencer a projeto nenhum',
+          'Proteção conjunta dos dois armazenamentos: o site guarda textos e configurações num banco (localStorage) e as fotos em outro (IndexedDB), e agora os dois participam da mesma operação — se a importação gravar as fotos mas falhar ao trocar os dados (ou o contrário), o que já foi feito é desfeito na hora. Importação é tudo-ou-nada nos dois bancos',
+          'Varredura de fotos órfãs: fotos que não pertencem mais a nenhum artista, projeto ou versão são removidas sozinhas — ao excluir um projeto, uma versão ou um artista, e toda vez que você abre Configurações',
+          'Novo botão “Verificar integridade” (Configurações → Projetos e backup): testa na hora o banco de fotos, a exportação com foto, o bloqueio da exportação quando falta foto, a importação protegida, a consistência entre os dois bancos, a validade do backup atual e a varredura de órfãs — e mostra na tela o que passou e o que falhou, sem tocar nos seus dados',
+          'Documentação dentro do site: em Configurações → Projetos e backup, o novo “Saiba mais: recuperação de dados e limites de armazenamento” explica como os dados são guardados, como recuperar tudo com o arquivo JSON e quais são os limites de espaço deste aparelho'
+        ] },
         { v: '5.3', date: '6 de dezembro de 2026', items: [
           'Versão certa em todo backup: os arquivos JSON exportados agora gravam a versão atual do site (antes saíam com a versão antiga) — e o número vem de um lugar só, pra nunca mais ficar desatualizado',
           'Importação de backup protegida: o arquivo é conferido por inteiro ANTES de tocar em qualquer dado — artista sem nome, projeto incompleto, versão estranha ou arquivo de outro aplicativo são rejeitados sem alterar nada do que está salvo',

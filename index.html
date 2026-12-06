@@ -714,9 +714,20 @@
           </div>
         </div>
         <p class="backup-alert storage-alert" id="storage-alert" role="alert" hidden><strong>Armazenamento quase cheio:</strong> <span id="storage-alert-txt">este aparelho está guardando muitos dados do Fazedor de Logo. Exporte o backup em JSON e considere apagar projetos e versões antigos — se o armazenamento encher, novos salvamentos podem falhar.</span></p>
+        <div class="backup-row" role="group" aria-label="Verificação de integridade dos dados">
+          <button type="button" class="btn" id="integrity-check">Verificar integridade</button>
+        </div>
+        <div class="integrity-results" id="integrity-results" role="status" hidden></div>
         <details class="saiba">
           <summary>Saiba mais: por que exportar o backup?</summary>
           <p>Tudo fica salvo só neste aparelho e neste navegador. Se trocar de celular ou limpar o navegador, o trabalho some. O arquivo JSON é a cópia de segurança: guarde no e-mail ou no Drive e importe aqui quando precisar — artistas, projetos, logos e flyers voltam como estavam.</p>
+        </details>
+        <details class="saiba">
+          <summary>Saiba mais: recuperação de dados e limites de armazenamento</summary>
+          <p><strong>Como seus dados ficam guardados:</strong> artistas, projetos, versões e configurações vivem no armazenamento do navegador (localStorage); as fotos dos flyers vivem num banco interno do mesmo navegador (IndexedDB), guardadas uma única vez cada — projetos e versões guardam só uma referência curta pra foto. Os dois bancos trabalham juntos com proteção: exportar, importar e salvar só são dados como prontos quando os dois lados conferem.</p>
+          <p><strong>Se algo der errado:</strong> a exportação de backup é interrompida se alguma foto não for encontrada — nenhum arquivo incompleto é gerado, e o aviso diz qual foto de qual projeto faltou (abra o flyer desse projeto, selecione a foto de novo e exporte outra vez). Na importação, o arquivo é conferido por inteiro antes de tocar em qualquer dado; as fotos novas só são gravadas depois que você confirma, e se qualquer etapa falhar, tudo volta ao estado anterior — importação é tudo-ou-nada. Fotos que ficam sem nenhum projeto (de exclusões ou importações canceladas) são removidas sozinhas pela varredura de órfãs, que roda ao abrir esta área e ao excluir projetos, versões e artistas.</p>
+          <p><strong>Recuperação:</strong> perdeu o trabalho (trocou de celular, limpou o navegador)? Abra esta área no aparelho novo e use “Importar JSON” com o arquivo de backup exportado antes — artistas, projetos, logos e flyers voltam como estavam, com as fotos. Sem o arquivo de backup, não há como recuperar: os dados nunca saem deste aparelho sozinhos. O botão “Verificar integridade” acima testa tudo isso na hora: banco de fotos, exportação com foto, importação protegida, consistência entre os dois bancos e fotos órfãs.</p>
+          <p><strong>Limites:</strong> o armazenamento de texto do navegador comporta cerca de 5 MB por site (o aviso “Armazenamento quase cheio” aparece antes de encher); as fotos têm um banco próprio, bem maior, mas o navegador pode limpar os dados de sites pouco usados — por isso o backup em JSON, guardado fora do navegador (e-mail, Drive), é a única cópia que sobrevive a qualquer limpeza. Foto de flyer com mais de ~700 KB aparece no flyer, mas não fica salva junto do projeto: ao recarregar a página, é preciso selecioná-la de novo.</p>
         </details>
       </div>
 
@@ -829,7 +840,7 @@
         Tudo fica salvo <strong>só neste aparelho e neste navegador</strong>: se trocar de celular ou limpar o navegador, o trabalho some. Pra não perder nada, exporte o backup em JSON (Configurações → Projetos e backup). O menu “Restaurar…”, em Configurações, volta às configurações originais do artista atual.
       </footer>
       <div class="version-bar">
-        <button type="button" class="version-btn" id="version-btn" aria-haspopup="dialog">v5.3 — Fazedor de Logo · ver novidades</button>
+        <button type="button" class="version-btn" id="version-btn" aria-haspopup="dialog">v5.4 — Fazedor de Logo · ver novidades</button>
       </div>
     </main>
 

@@ -1,4 +1,4 @@
-/* Fazedor de Logo — todos os estilos da página (v5.3) */
+/* Fazedor de Logo — todos os estilos da página (v5.4) */
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
 
       :root {
@@ -1231,6 +1231,16 @@
       .storage-alert{border-color:#b3261e;background:color-mix(in srgb, #b3261e 8%, transparent)}
       .storage-alert strong{color:#b3261e}
       @media(prefers-color-scheme:dark){.storage-alert strong{color:#ff9d94}}
+      /* ---------- v5.4: autoverificação de integridade ---------- */
+      .integrity-results{margin:12px 0 0;border:1px solid var(--panel-line);border-radius:12px;padding:12px 14px;font-size:.92rem;line-height:1.5;background:var(--panel)}
+      .integrity-results[hidden]{display:none}
+      .integrity-head{margin:0}
+      .integrity-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:7px}
+      .integrity-list li{display:flex;gap:9px;align-items:flex-start}
+      .integrity-mark{flex:0 0 auto;font-weight:800;width:1.1rem;text-align:center}
+      .integrity-list li.ok .integrity-mark{color:#2e7d32}
+      .integrity-list li.fail .integrity-mark{color:#b3261e}
+      @media(prefers-color-scheme:dark){.integrity-list li.ok .integrity-mark{color:#7bc47f}.integrity-list li.fail .integrity-mark{color:#ff9d94}}
       /* v5.3: tela baixa (celular deitado) — o palco NÃO fica fixo, pra não tomar a tela toda */
       @media (max-width:720px) and (max-height:560px){
         body[data-area="editor"] #stage,
