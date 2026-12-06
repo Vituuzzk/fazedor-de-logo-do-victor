@@ -1,4 +1,4 @@
-/* Fazedor de Logo — todos os estilos da página (v5.1) */
+/* Fazedor de Logo — todos os estilos da página (v5.2) */
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
 
       :root {
@@ -1088,6 +1088,17 @@
         .move-bar{gap:8px;margin-bottom:10px}
         .move-btn{flex:1 1 0;min-height:2.75rem;padding:0 10px;font-size:.86rem}
         .stage .lockup{font-size:calc(clamp(50px, 13.5vw, 168px) * var(--logo-size))}
+        /* v5.2 — Prévia fixa no topo no celular (igual ao vídeo do YouTube sobre os comentários):
+           o palco fica preso logo abaixo da barra fixa enquanto os controles rolam embaixo.
+           Vale nas áreas Editor e Loop (onde ficam os controles da logo); nas outras áreas
+           o palco rola normal, pra não disputar espaço com a prévia do flyer. */
+        body[data-area="editor"] #stage,
+        body[data-area="loop"] #stage,
+        body[data-area="editor"] #im-stage,
+        body[data-area="loop"] #im-stage{position:sticky;top:72px;z-index:50;box-shadow:0 16px 32px rgba(0,0,0,.38)}
+        /* A logo IM tem margin-top de 22px: o sticky prende pela margem, então o topo compensa */
+        body[data-area="editor"] #im-stage,
+        body[data-area="loop"] #im-stage{top:50px}
         .sticky-bar{padding:6px 8px}
         .sticky-preview{min-height:40px}
         .export-btn{min-height:3rem}

@@ -1,8 +1,13 @@
-// Fazedor de Logo — Versão do site e o painel Novidades (histórico de versões) (v5.1)
+// Fazedor de Logo — Versão do site e o painel Novidades (histórico de versões) (v5.2)
       // ---------- Versão do site + painel Novidades ----------
       // A CADA ATUALIZAÇÃO DO SITE: suba o SITE_VERSION e adicione a nova versão no TOPO do CHANGELOG.
-      var SITE_VERSION = '5.1';
+      var SITE_VERSION = '5.2';
       var CHANGELOG = [
+        { v: '5.2', date: '6 de dezembro de 2026', items: [
+          'Prévia fixa no celular: o palco com a logo agora fica preso no topo da tela enquanto você rola os controles de edição embaixo — igual ao vídeo do YouTube, que fica no topo enquanto a gente lê os comentários. Dá pra editar e ver o projeto mudando ao vivo, sem precisar subir a página toda hora',
+          'Vale pras duas logos (Vem aí e IM) nas áreas Editor de logo e Visual em loop — e a prévia continua atualizando a cada edição, como sempre',
+          'Nas outras áreas (Materiais e Configurações) o palco rola junto com a página, pra não disputar espaço com a prévia do flyer. No computador, nada muda'
+        ] },
         { v: '5.1', date: '6 de dezembro de 2026', items: [
           'Foto do flyer salva de verdade: a foto de fundo agora fica guardada junto do projeto e volta sozinha ao recarregar a página ou abrir o projeto. Foto grande demais mostra aviso na tela e pede pra selecionar de novo',
           'Dois shows no mesmo dia na agenda do mês: todos aparecem no calendário, cada um com a sua cidade — um show não apaga mais o outro',

@@ -1,4 +1,4 @@
-// Fazedor de Logo — Estúdio: as 4 áreas, barra inferior e o fluxo de 5 passos (v5.1)
+// Fazedor de Logo — Estúdio: as 4 áreas, barra inferior e o fluxo de 5 passos (v5.2)
       // ---------- Estúdio: 4 áreas (Editor / Visual em loop / Materiais / Configurações) ----------
       (function organize() {
         var main = document.querySelector('main');
@@ -136,6 +136,9 @@
 
         function switchArea(id) {
           currentArea = id;
+          // v5.2: marca a área ativa no body — no celular, a prévia fixa no topo
+          // (CSS) só prende o palco nas áreas Editor e Loop
+          document.body.dataset.area = id;
           document.querySelectorAll('.area-panel').forEach(function (p) { p.hidden = p.dataset.area !== id; });
           document.querySelectorAll('.studio-tab').forEach(function (t) { t.setAttribute('aria-selected', t.dataset.area === id ? 'true' : 'false'); });
           mobileNav.querySelectorAll('button').forEach(function (t) { t.setAttribute('aria-selected', t.dataset.area === id ? 'true' : 'false'); });
