@@ -1039,6 +1039,87 @@
       #organized{margin-top:20px}
       .flow-label{font:700 .82rem "Archivo",sans-serif;letter-spacing:.1em;text-transform:uppercase;opacity:.65;margin:18px 0 0}
 
+      /* ---------- Estúdio: 4 áreas com abas ---------- */
+      .studio-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 4px}
+      .studio-tab{border:1px solid var(--panel-line);background:var(--panel);color:var(--page-ink);border-radius:999px;padding:0 20px;font:700 .95rem "Archivo",sans-serif;cursor:pointer;min-height:3rem}
+      .studio-tab[aria-selected="true"]{background:var(--gold);border-color:var(--gold);color:#221503}
+      .studio-tab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+      .area-panel[hidden]{display:none}
+      .area-panel #organized,.area-panel .acc:first-child{margin-top:6px}
+      /* Fluxo guiado de 5 passos */
+      .steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0 4px}
+      .step-chip{border:1px solid var(--panel-line);background:var(--panel);color:var(--page-ink);border-radius:999px;padding:0 13px;font:600 .85rem "Archivo",sans-serif;cursor:pointer;min-height:2.5rem;display:inline-flex;align-items:center;gap:7px}
+      .step-chip b{color:var(--gold-deep);font-family:"Bebas Neue",sans-serif;font-size:1.05rem;letter-spacing:.04em}
+      @media(prefers-color-scheme:dark){.step-chip b{color:var(--gold)}}
+      .step-chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+      .step-arrow{opacity:.45;font-size:.8rem}
+      .export-wrap{position:relative;margin:12px 0 6px}
+      .export-btn{width:100%;border:2px solid var(--gold);background:var(--gold);color:#221503;border-radius:14px;padding:0 20px;font:800 1.05rem "Archivo",sans-serif;cursor:pointer;min-height:3.4rem;display:flex;align-items:center;justify-content:center;gap:10px}
+      .export-btn:focus-visible{outline:3px solid var(--page-ink);outline-offset:2px}
+      .export-menu{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:40;background:var(--panel);border:1px solid var(--panel-line);border-radius:14px;padding:8px;display:grid;gap:6px;box-shadow:0 16px 34px rgba(0,0,0,.35)}
+      .export-menu[hidden]{display:none}
+      .export-menu button{border:1px solid var(--panel-line);background:none;color:var(--page-ink);border-radius:10px;padding:0 16px;font:700 .95rem "Archivo",sans-serif;cursor:pointer;min-height:3rem;text-align:left}
+      .export-menu button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+      /* Barra inferior no celular: Editor / Loop / Materiais */
+      .mobile-nav{display:none}
+      @media (max-width:720px){
+        body{padding-bottom:84px}
+        /* Topo compacto no celular: os passos e o Exportar ficam acima da barra inferior */
+        main{padding-top:14px}
+        main>p.name-hint:not([data-only]){display:none}
+        .move-hint{display:none}
+        .stage{padding-top:20px;padding-bottom:18px}
+        .studio-tabs{gap:6px;margin-top:14px}
+        .studio-tab{padding:0 14px;font-size:.88rem;min-height:2.6rem}
+        .steps{margin-top:8px}
+        .move-bar{gap:8px;margin-bottom:10px}
+        .move-btn{flex:1 1 0;min-height:2.75rem;padding:0 10px;font-size:.86rem}
+        .stage .lockup{font-size:calc(clamp(50px, 13.5vw, 168px) * var(--logo-size))}
+        .sticky-bar{padding:6px 8px}
+        .sticky-preview{min-height:40px}
+        .export-btn{min-height:3rem}
+        .acc-head{min-height:3.1rem;padding:11px 16px}
+        .mobile-nav{display:flex;position:fixed;left:10px;right:10px;bottom:max(10px, env(safe-area-inset-bottom));z-index:70;background:var(--logo-bg);border:1px solid var(--panel-line);border-radius:16px;padding:6px;gap:6px;box-shadow:0 14px 30px rgba(0,0,0,.45)}
+        .mobile-nav button{flex:1;border:0;background:transparent;color:#f6ead2;border-radius:11px;font:700 .92rem "Archivo",sans-serif;cursor:pointer;min-height:3rem}
+        .mobile-nav button[aria-selected="true"]{background:var(--gold);color:#221503}
+        .mobile-nav button:focus-visible{outline:2px solid var(--page-ink);outline-offset:1px}
+      }
+      /* Agenda de exemplo + WhatsApp */
+      .example-tag{display:inline-block;background:var(--gold);color:#221503;border-radius:999px;padding:5px 12px;font:700 .78rem "Archivo",sans-serif;letter-spacing:.02em;margin:2px 0 8px}
+      .wa-warn{display:inline-block;background:#8f1020;color:#fff;border-radius:999px;padding:6px 13px;font:700 .8rem "Archivo",sans-serif}
+      .wa-warn[hidden],#wa-ok[hidden]{display:none}
+      #wa-ok{font-size:.85rem;opacity:.65}
+      .wa-field{display:grid;gap:5px;max-width:340px;margin:0 0 12px}
+      .wa-field>span{font-size:.8rem;font-weight:600;opacity:.75}
+      .wa-field input{background:var(--panel);border:1px solid var(--panel-line);color:var(--page-ink);border-radius:10px;padding:0 12px;font:600 .95rem "Archivo",sans-serif;width:100%}
+      .wa-field input:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+      .flyer-form input[readonly]{opacity:.75}
+      .agenda-exemplo{display:block;margin:5px 0 1px;font:700 .72rem "Archivo",sans-serif;letter-spacing:.1em;color:var(--gold-deep)}
+      @media(prefers-color-scheme:dark){.agenda-exemplo{color:var(--gold)}}
+      /* Rodapé de versão + painel Novidades */
+      .version-bar{margin-top:26px;text-align:center}
+      .version-btn{border:0;background:none;color:var(--page-ink);opacity:.55;font:600 .82rem "Archivo",sans-serif;cursor:pointer;padding:8px 14px;border-radius:999px;min-height:2.4rem}
+      .version-btn:hover{opacity:.9}
+      .version-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px;opacity:1}
+      .news-overlay{position:fixed;inset:0;z-index:95;background:rgba(8,5,2,.72);display:flex;align-items:flex-end;justify-content:center;padding:0}
+      .news-overlay[hidden]{display:none}
+      @media(min-width:640px){.news-overlay{align-items:center;padding:20px}}
+      .news-panel{background:var(--panel);color:var(--page-ink);border:1px solid var(--panel-line);border-radius:18px 18px 0 0;width:100%;max-width:580px;max-height:82vh;overflow:auto;padding:20px 20px 26px}
+      @media(min-width:640px){.news-panel{border-radius:18px}}
+      .news-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+      .news-head h2{margin:0}
+      .news-close{border:1px solid var(--panel-line);background:none;color:var(--page-ink);border-radius:999px;padding:0 16px;font:700 .88rem "Archivo",sans-serif;cursor:pointer}
+      .news-close:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+      .news-item{border-top:1px solid var(--panel-line);padding:14px 0 4px}
+      .news-item:first-child{border-top:0}
+      .news-ver{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+      .news-ver strong{font-family:"Bebas Neue",sans-serif;font-size:1.25rem;letter-spacing:.05em;color:var(--gold-deep)}
+      @media(prefers-color-scheme:dark){.news-ver strong{color:var(--gold)}}
+      .news-ver span{font-size:.82rem;opacity:.6}
+      .news-ver .news-now{background:var(--gold);color:#221503;border-radius:999px;padding:2px 9px;font:700 .7rem "Archivo",sans-serif;opacity:1}
+      .news-item ul{margin:8px 0 10px;padding-left:19px;line-height:1.55;font-size:.92rem}
+      .news-item li{margin:3px 0}
+
       footer {
         margin-top: 52px;
         font-size: 0.85rem;
@@ -1076,7 +1157,7 @@
       <div class="move-bar" aria-label="Mover camadas e ponto da logo">
         <button type="button" class="move-btn" id="layer-mode-top" aria-pressed="false">Mover camadas</button>
         <button type="button" class="move-btn secondary" id="ponto-toggle" aria-pressed="true">Ponto: mostrar / ocultar — visível</button>
-        <span class="move-hint">Para mover: toque em <strong>Mover camadas</strong> e arraste qualquer peça da logo com o dedo. Para tirar o ponto dourado, toque em <strong>Ponto: mostrar / ocultar</strong>.</span>
+        <span class="move-hint">Toque em <strong>Mover camadas</strong> e arraste as peças da logo. O outro botão mostra ou oculta o ponto dourado.</span>
       </div>
       <div class="stage" id="stage">
         <span class="loop-badge" aria-hidden="true"><i></i>EM LOOP</span>
@@ -1110,7 +1191,7 @@
           <span class="im-texts"><span class="im-vemcom" data-im-layer="vemcom">VEM COM</span><span class="im-miranda" data-im-layer="mirandaim">MIRANDA</span></span>
         </div>
       </div>
-      <p class="name-hint" style="margin-top:10px" data-only="im">Esta é a logo que você mandou na foto: monograma “im” arredondado, ponto amarelo, “VEM COM” em itálico negrito condensado e “MIRANDA” em itálico fino, branco sobre preto. As cores abaixo mudam ela também — letras e monograma na cor das letras, ponto na cor do destaque e fundo na cor de fundo. O nome editável vale aqui: “VEM ” + o campo “Antes do nome” + o nome da assinatura.</p>
+      <p class="name-hint" style="margin-top:10px" data-only="im">A logo da foto: monograma “im”, ponto amarelo e os dois textos em itálico. Nome, cores e tamanhos abaixo valem pra ela também.</p>
 
 
       <div class="name-tools">
@@ -1132,7 +1213,7 @@
             <button type="button" class="reset-btn" id="name-reset">Restaurar original</button>
           </div>
         </div>
-        <p class="name-hint">Digite e a logo muda na hora — na prévia, nas variações, no selo redondo, no cartaz e nos PNGs para baixar. Se não quiser o “com”, é só apagar o campo “Antes do nome”.</p>
+        <p class="name-hint">Digite e a logo muda na hora em tudo. Apague o “Antes do nome” se não quiser o “com”.</p>
       </div>
 
       <div class="font-tools" id="fmt-tools">
@@ -1158,7 +1239,7 @@
             <button type="button" class="anim-btn" id="fmt-main-italic" aria-pressed="false"><em>Itálico</em></button>
           </div>
         </div>
-        <p class="name-hint">A caixa (maiúsculo/minúsculo) e o negrito/itálico de cada linha valem na prévia, nas variações, no selo, no cartaz, na logo IM, nos PNGs e no vídeo em loop — e ficam salvos junto com o resto.</p>
+        <p class="name-hint">Vale em tudo: prévia, variações, PNGs e vídeo — e fica salvo.</p>
       </div>
 
       <div class="font-tools" id="size-tools">
@@ -1178,7 +1259,7 @@
           <label class="slider-field">“VEM COM” <input type="range" id="size-im-vem" min="0.5" max="1.8" step="0.02" value="1" /> <span class="size-val" id="size-im-vem-val">100%</span></label>
           <label class="slider-field">“MIRANDA” <input type="range" id="size-im-mir" min="0.5" max="1.8" step="0.02" value="1" /> <span class="size-val" id="size-im-mir-val">100%</span></label>
         </div>
-        <p class="name-hint">Arraste pra aumentar ou diminuir: a logo inteira de uma vez, ou cada parte separada — a linha de cima, a assinatura e as peças da logo IM. Vale na prévia, nas variações, no cartaz, nos PNGs e no vídeo em loop — e fica salvo junto com o resto.</p>
+        <p class="name-hint">A logo inteira de uma vez, ou cada parte separada. Fica salvo.</p>
       </div>
 
       <div class="font-tools" data-only="principal">
@@ -1272,7 +1353,7 @@
           <span class="label" id="bg-grads-label">Fundos em gradiente</span>
           <div class="bg-grads" id="bg-grads" role="group" aria-labelledby="bg-grads-label"></div>
         </div>
-        <p class="name-hint">Escolha a cor das letras, do destaque e do fundo — no seletor livre, numa cor pronta ou num gradiente — ou toque numa combinação pronta. Muda na hora a prévia, as variações, o selo, o cartaz, a paleta de cores abaixo e os PNGs e o vídeo. As versões monocromáticas continuam em uma cor só.</p>
+        <p class="name-hint">Cor livre, pronta ou em gradiente — muda tudo na hora. As versões de uma cor só não mudam.</p>
       </div>
 
       <div class="anim-tools">
@@ -1309,7 +1390,7 @@
             </button>
           </div>
         </div>
-        <p class="name-hint" id="anim-hint">Escolha uma animação e ela roda em loop sem parar na prévia e no cartaz abaixo — o ciclo fecha redondo, sem corte no fim. Na Formação, as letras surgem do absoluto nada uma a uma, o ponto aparece, a assinatura entra desfocada até focar e o sublinhado se desenha — e tudo continua se mexendo até o ciclo recomeçar. O botão de vídeo grava exatamente um ciclo completo com o nome, as fontes, as cores e as posições das camadas escolhidos, pronto pra repetir em loop em stories, status e telas de espera. Se nenhuma animação estiver escolhida, o vídeo sai com o Pulso de palco. No Mergulho, a logo avança pra dentro dela mesma com desfoque progressivo — igual à câmera do loop do Ícaro — e volta nítida pro ciclo recomeçar.</p>
+        <p class="name-hint" id="anim-hint">A animação roda em loop na prévia e no cartaz. O botão de vídeo grava um ciclo completo com tudo que você escolheu; sem animação escolhida, o vídeo sai com o Pulso de palco.</p>
       </div>
 
       <div class="layer-tools">
@@ -1325,12 +1406,13 @@
           <button type="button" class="anim-btn" id="layer-mode" aria-pressed="false">Mover camadas</button>
         </div>
         <div class="anim-row" id="layer-controls" hidden data-only="principal">
-          <span class="label">Ajuste da camada</span>
+          <span class="label" id="layer-controls-label">Ajuste da camada</span>
           <label class="slider-field">Tamanho <input type="range" id="layer-scale" min="0.5" max="1.8" step="0.02" value="1" /></label>
           <label class="slider-field">Girar <input type="range" id="layer-rot" min="-30" max="30" step="1" value="0" /></label>
           <button type="button" class="reset-btn" id="layer-hide">Ocultar camada</button>
           <button type="button" class="reset-btn" id="layer-center">Centralizar</button>
           <button type="button" class="reset-btn" id="layer-reset-all">Restaurar posições</button>
+          <button type="button" class="reset-btn" id="layer-done">Todas as camadas</button>
         </div>
         <div class="anim-row" data-only="principal">
           <span class="label">Ponto da logo</span>
@@ -1348,13 +1430,14 @@
           <button type="button" class="anim-btn" id="im-layer-mode" aria-pressed="false">Mover camadas da IM</button>
         </div>
         <div class="anim-row" id="im-layer-controls" hidden data-only="im">
-          <span class="label">Ajuste da camada IM</span>
+          <span class="label" id="im-layer-controls-label">Ajuste da camada IM</span>
           <label class="slider-field">Tamanho <input type="range" id="im-layer-scale" min="0.5" max="1.8" step="0.02" value="1" /></label>
           <label class="slider-field">Girar <input type="range" id="im-layer-rot" min="-30" max="30" step="1" value="0" /></label>
           <button type="button" class="reset-btn" id="im-layer-hide">Ocultar camada</button>
           <button type="button" class="reset-btn" id="im-layer-center">Centralizar</button>
+          <button type="button" class="reset-btn" id="im-layer-done">Todas as camadas</button>
         </div>
-        <p class="name-hint">Toque numa camada, ligue o “Mover camadas” e arraste ela direto na logo pra posicionar livremente — ou ajuste tamanho e giro nos controles. A estrela começa oculta: selecione a camada Estrela e toque em “Mostrar camada” pra ela entrar na logo. As posições valem também pros PNGs e pro vídeo em loop, e ficam salvas.</p>
+        <p class="name-hint">Toque numa camada pra editar só ela; ligue o “Mover camadas” e arraste direto na logo. A estrela começa oculta.</p>
       </div>
 
       <div class="downloads" data-only="principal">
@@ -1371,7 +1454,7 @@
           PNG · fundo claro
         </button>
       </div>
-      <p class="dl-note" data-only="principal">Arquivos em 2400 × 1500 px, prontos para capas, cartazes e posts — e saem com o nome, as fontes e as cores escolhidos acima. A versão transparente sai sem fundo, com as cores escolhidas — ideal sobre fotos e fundos escuros.</p>
+      <p class="dl-note" data-only="principal">PNG em 2400 × 1500 px com o nome, as fontes e as cores escolhidos. A transparente sai sem fundo, ideal sobre fotos.</p>
       <div class="downloads" id="im-downloads" data-only="im">
         <button class="btn primary" type="button" id="dl-im">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
@@ -1383,7 +1466,7 @@
       <!-- Visual em loop (tela cheia) -->
       <section class="section" id="visual-loop">
         <h2>Visual em loop</h2>
-        <p class="lead">Além de logo, a página vira um visual de palco: abra em tela cheia e a logo fica animando em loop sem parar, com os elementos que você ligar por baixo dela — pronto pra deixar rodando na TV, no telão ou no celular durante o show. O visual usa o nome, as fontes, as cores, o fundo, os tamanhos, as camadas e a animação escolhidos acima. E a cena <strong>Loop Ícaro</strong> recria o visual oficial do Ícaro: a marca sobre a grade curvada com poeira bokeh, a câmera mergulhando nas letras até virarem formas metálicas desfocadas e as telas da palavra triplicada — em preto e branco como no vídeo, ou nas suas cores.</p>
+        <p class="lead">A logo animando sem parar em tela cheia, com os elementos que você ligar — pra TV, telão ou celular durante o show. A cena Loop Ícaro recria o visual oficial do Ícaro.</p>
         <div class="visual-tools">
           <div class="anim-row">
             <span class="label" id="visual-scene-label">Logo no visual</span>
@@ -1406,7 +1489,7 @@
               Vídeo do Loop Ícaro (WebM)
             </button>
           </div>
-          <p class="name-hint" id="icaro-note">A cena “Loop Ícaro” recria o loop oficial do Ícaro: a marca “im + ICARO MIRANDA” prateada sobre a grade curvada e a poeira bokeh, a câmera mergulhando nas letras até virarem formas metálicas desfocadas, as telas com a palavra triplicada — contorno, branco sólido, contorno — sobre o papel de parede de nomes, e o ciclo fechando no mesmo quadro da abertura. Com o preto e branco desligado, a cena usa as suas cores, fontes e o seu nome; o botão de vídeo grava um ciclo completo da cena.</p>
+          <p class="name-hint" id="icaro-note">A cena recria o loop oficial do Ícaro: marca sobre a grade curvada com poeira bokeh, mergulho nas letras e a palavra triplicada. Preto e branco como o vídeo, ou nas suas cores; o botão grava um ciclo completo.</p>
           <div class="anim-row">
             <span class="label" id="fx-label">Elementos do visual</span>
             <button type="button" class="reset-btn" id="fx-reset">Restaurar elementos</button>
@@ -1449,14 +1532,14 @@
               <label class="slider-field">Intensidade <input type="range" min="0" max="100" step="1" value="55" data-fx-level="palavra3" aria-label="Intensidade da palavra triplicada" /> <span class="size-val" data-fx-val="palavra3">55%</span></label>
             </div>
           </div>
-          <p class="name-hint">Cada elemento pode ser ligado ou desligado e combinado com os outros: os elementos aparecem por baixo da logo no visual em tela cheia, na cor de destaque e na cor das letras escolhidas. Dentro do visual, toque na tela pra mostrar os botões de pausar, trocar a logo e fechar — eles somem sozinhos depois de alguns segundos. A intensidade e o que está ligado ficam salvos junto com o resto das configurações. A grade curvada, a poeira bokeh e a palavra triplicada são os elementos novos: eles aparecem no visual normal e formam o fundo da cena Loop Ícaro.</p>
+          <p class="name-hint">Ligue, desligue e ajuste a intensidade de cada elemento do visual em tela cheia. Tudo fica salvo.</p>
         </div>
       </section>
 
       <!-- Variações -->
       <section class="section">
         <h2>Variações da logo</h2>
-        <p class="lead">A mesma assinatura em versões para cada situação: cartaz escuro, material claro, impressão em uma cor só, selo redondo, horizontal, vertical, símbolo isolado, só o nome, marca d'água e versão agenda. Toque numa variação para selecionar — e cada uma tem o próprio botão de download em PNG.</p>
+        <p class="lead">Versões da mesma assinatura pra cada uso. Toque numa pra selecionar; cada uma baixa em PNG.</p>
         <div class="grid">
           <div class="card var-card" data-variation="minha" tabindex="0" role="button" aria-label="Aplicar a edição pronta Noite azul na prévia">
             <div class="preview pv-myedit">
@@ -1570,8 +1653,8 @@
             <div class="meta"><strong>Marca d'água</strong><span>Símbolo gigante com pouca opacidade, transparente — pra pôr sobre fotos e vídeos sem atrapalhar.</span><button type="button" class="btn dl-var" data-dl-var="watermark">Baixar esta versão (PNG)</button></div>
           </div>
           <div class="card var-card" data-variation="agenda-var" tabindex="0" role="button" aria-label="Selecionar versão agenda">
-            <div class="preview pv-cream"><div class="agenda-mini" aria-hidden="true"><strong class="hv-full2">VEM AÍ COM MIRANDA</strong><ul><li>SÁB 06 · Martinópole</li><li>QUI 11 · Tianguá</li><li>SEX 19 · Sobral</li></ul></div></div>
-            <div class="meta"><strong>Versão agenda</strong><span>Logo compacta + linha de datas — pra divulgar a agenda do mês.</span><button type="button" class="btn dl-var" data-dl-var="agenda-var">Baixar esta versão (PNG)</button></div>
+            <div class="preview pv-cream"><div class="agenda-mini" aria-hidden="true"><strong class="hv-full2">VEM AÍ COM MIRANDA</strong><span class="agenda-exemplo">AGENDA DE EXEMPLO</span><ul id="agenda-mini-list"><li>DOM 06/12 · Martinópole</li><li>SEX 11/12 · Tianguá</li><li>SÁB 19/12 · Sobral</li></ul></div></div>
+            <div class="meta"><strong>Versão agenda</strong><span>Logo compacta + as datas da agenda do flyer — os dias da semana são calculados sozinhos.</span><button type="button" class="btn dl-var" data-dl-var="agenda-var">Baixar esta versão (PNG)</button></div>
           </div>
         </div>
       </section>
@@ -1579,7 +1662,7 @@
       <!-- Flyer de show -->
       <section class="section" id="flyer-show">
         <h2>Flyer de show</h2>
-        <p class="lead">Monte o flyer do próximo show sem sair da página: o nome do artista entra gigante no topo (usa o nome da logo), data, hora e local vêm em bloco logo abaixo, e preço + QR Code de ingressos fecham o rodapé. Troque o modelo, envie a foto do artista como fundo e baixe no formato que você precisa — stories, feed ou impressão.</p>
+        <p class="lead">Preencha os dados do show, escolha o modelo e baixe em stories, feed ou impressão. O dia da semana é calculado sozinho a partir da data.</p>
         <div class="flyer-layout">
           <div class="flyer-form">
             <div class="frow">
@@ -1587,8 +1670,8 @@
               <label><span>Chamada (acima do nome)</span><input id="fly-kicker" type="text" value="Vem aí" maxlength="30" /></label>
             </div>
             <div class="frow">
-              <label><span>Dia da semana</span><input id="fly-weekday" type="text" value="Sábado" maxlength="20" /></label>
-              <label><span>Data</span><input id="fly-date" type="text" value="06 de dezembro" maxlength="30" /></label>
+              <label><span>Data do show</span><input id="fly-date" type="date" value="2026-12-06" /></label>
+              <label><span>Dia da semana (automático)</span><input id="fly-weekday" type="text" value="Domingo" readonly tabindex="-1" /></label>
             </div>
             <div class="frow">
               <label><span>Abertura</span><input id="fly-open" type="text" value="21h" maxlength="12" /></label>
@@ -1603,11 +1686,14 @@
               <label><span>@ do Instagram</span><input id="fly-insta" type="text" value="@icaromiranda" maxlength="40" /></label>
             </div>
             <label><span>Link de ingressos (gera o QR Code)</span><input id="fly-link" type="url" placeholder="https://…" maxlength="300" /></label>
-            <label><span>Agenda — uma data por linha: DATA · CIDADE (só no modelo Agenda)</span><textarea id="fly-agenda">SÁB 06 DEZ · Martinópole
-QUI 11 DEZ · Tianguá
-SEX 19 DEZ · Sobral
-QUI 25 DEZ · Martinópole
-SEX 26 DEZ · Martinópole</textarea></label>
+            <div>
+              <span class="example-tag">Agenda de exemplo — troque pelas suas datas</span>
+              <label style="display:grid"><span>Agenda — uma data por linha: DIA/MÊS · CIDADE (o dia da semana entra sozinho; só no modelo Agenda)</span><textarea id="fly-agenda">06/12 · Martinópole
+11/12 · Tianguá
+19/12 · Sobral
+25/12 · Martinópole
+26/12 · Martinópole</textarea></label>
+            </div>
             <div class="frow">
               <label><span>Modelo do flyer</span><select id="fly-template"><option value="palco">Palco escuro</option><option value="retro">Retrô / Paredão</option><option value="agenda">Agenda de shows</option></select></label>
               <label><span>Foto do artista (fundo)</span><input id="fly-photo" type="file" accept="image/*" /></label>
@@ -1620,12 +1706,12 @@ SEX 26 DEZ · Martinópole</textarea></label>
               <button type="button" class="btn" data-flyer-dl="1748x2480">Impressão A5</button>
               <button type="button" class="btn" data-flyer-dl="2480x3508">Impressão A4</button>
             </div>
-            <p class="name-hint">Stories é 9:16, feed vertical 4:5 e quadrado 1:1. Paisagem 1200×630 serve de capa e link no WhatsApp. A5 e A4 já saem em alta resolução pra gráfica. O QR Code é gerado do link que você colar; sem link, o rodapé mostra só preço e Instagram. A foto enviada fica só neste aparelho, como fundo do flyer.</p>
+            <p class="name-hint">Stories 9:16, feed 4:5, quadrado 1:1, paisagem pra capa de link e A5/A4 pra gráfica. O QR Code sai do link colado; a foto fica só neste aparelho.</p>
           </div>
           <div class="flyer-preview-wrap">
             <div class="flyer-preview tpl-palco" id="flyer-preview" role="img" aria-label="Prévia do flyer de show">
               <div class="fp-artist"><small id="fp-kicker">Vem aí</small><span id="fp-artist">ÍCARO MIRANDA</span></div>
-              <div class="fp-block" id="fp-block">Sábado · 06 de dezembro<br />Abertura 21h · Show 23h<br />Clube do Parque — Martinópole · CE</div>
+              <div class="fp-block" id="fp-block">Domingo · 06 de dezembro de 2026<br />Abertura 21h · Show 23h<br />Clube do Parque — Martinópole · CE</div>
               <div class="fp-agenda-list" id="fp-agenda" hidden></div>
               <div class="fp-foot"><span id="fp-foot-txt">A partir de R$ 30<br />@icaromiranda</span><span class="fp-qr" id="fp-qr" hidden><img id="fp-qr-img" alt="QR Code para ingressos" /></span></div>
             </div>
@@ -1637,16 +1723,21 @@ SEX 26 DEZ · Martinópole</textarea></label>
       <!-- Encomende o seu -->
       <section class="section" id="encomende">
         <h2>Encomende o seu — dá pra ganhar uma grana com isso</h2>
-        <p class="lead">Você já está nos bastidores dos shows: produtor, dono de bar e o próprio artista precisam de flyer toda semana. Use esta página pra montar na hora e cobre pelos pacotes abaixo — valores de referência praticados por designers freelancers para shows e eventos locais.</p>
+        <p class="lead">Monte logo e flyer pros artistas e produtores da região e cobre pelos pacotes abaixo.</p>
         <div class="pack-grid">
           <div class="pack"><strong>Show único</strong><span class="price">R$ 80–150</span><ul><li>1 flyer de show</li><li>1 story no mesmo visual</li></ul><p>Pra divulgar uma data só, rápido.</p></div>
           <div class="pack"><strong>Divulgação do show</strong><span class="price">R$ 200–400</span><ul><li>Logo do evento/artista</li><li>1 flyer + 2 stories</li><li>Capa pra WhatsApp</li></ul><p>O pacote que os produtores mais pedem.</p></div>
           <div class="pack"><strong>Kit do artista</strong><span class="price">R$ 500–1.000</span><ul><li>Logo + todas as variações</li><li>3 flyers</li><li>Visual em loop (WebM) pro telão</li></ul><p>Identidade completa pra começar a temporada.</p></div>
           <div class="pack"><strong>Mensal</strong><span class="price">R$ 600–1.200<span style="font-size:.55em">/mês</span></span><ul><li>Agenda do mês ilustrada</li><li>Flyers de todas as datas</li><li>Stories semanais</li></ul><p>Renda recorrente acompanhando a agenda de shows.</p></div>
         </div>
+        <label class="wa-field">
+          <span>Seu WhatsApp (DDD + número) — o botão abaixo usa ele sozinho</span>
+          <input id="wa-number" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ex.: 88 99999-0000" maxlength="20" />
+        </label>
         <div class="downloads">
           <a class="btn primary" id="wa-order" href="https://wa.me/?text=Ol%C3%A1!%20Quero%20encomendar%20um%20flyer%2Flogo%20de%20show.%20Pode%20me%20passar%20os%20pacotes%3F" target="_blank" rel="noopener">Pedir pelo WhatsApp</a>
-          <span class="name-hint" style="margin:0;align-self:center">O botão abre a conversa já com a mensagem pronta — é só trocar pelo seu número no link quando for divulgar (formato wa.me/55DDDNUMERO).</span>
+          <span class="wa-warn" id="wa-warn">Adicione seu número</span>
+          <span id="wa-ok" style="margin:0;align-self:center" hidden>O botão abre a conversa no seu número, já com a mensagem pronta.</span>
         </div>
       </section>
 
@@ -1703,15 +1794,29 @@ SEX 26 DEZ · Martinópole</textarea></label>
               <polygon class="star" points="100,58 108.8,82.2 134.5,82.9 114.1,98.6 121.2,123.1 100,108.5 78.8,123.1 85.9,98.6 65.5,82.9 91.2,82.2" />
               <text class="badge-center" x="100" y="152" text-anchor="middle" font-size="17" style="font-family:var(--font-display); letter-spacing:.18em; fill:var(--logo-ink);">MIRANDA</text>
             </svg>
-            <p>O selo redondo funciona como foto de perfil das redes e como adesivo nos bastidores — a estrela dourada é o ponto de reconhecimento da marca.</p>
+            <p>O selo redondo como foto de perfil e adesivo — a estrela dourada é o ponto de reconhecimento da marca.</p>
           </div>
         </div>
       </section>
 
       <footer>
-        O nome, as fontes, os tamanhos, as cores, o fundo, as camadas e a animação em loop da logo são editáveis nos controles acima da prévia — e os downloads acompanham todas as escolhas. Tudo que você configurar fica salvo neste navegador e volta quando você reabrir a página; o botão “Restaurar padrão”, logo abaixo da prévia, volta à logo original. Fontes da logo: na linha de cima — Bebas Neue, Anton, Archivo Black, Oswald e Alfa Slab One; na assinatura — Yellowtail, Pacifico, Great Vibes, Dancing Script, Caveat e Allura; na logo IM — Barlow Condensed Bold Italic e Oswald Bold Italic para o “VEM COM”, Archivo Thin Italic, Barlow Light Italic e Oswald Light Italic para o “MIRANDA”, e Baloo 2 para o monograma “im”. O visual em loop em tela cheia e os elementos dele (partículas flutuando, feixes de luz, estrelas, poeira dourada, grade curvada, poeira bokeh, formas geométricas, ondas de som e palavra triplicada), a cena Loop Ícaro (em preto e branco como o vídeo oficial, ou nas suas cores) e a animação Mergulho também fazem parte das configurações salvas. As variações novas (horizontal, vertical, símbolo isolado, só o nome, marca d'água e agenda), o gerador de flyer de show (modelos Palco escuro, Retrô/Paredão e Agenda, com foto do artista, QR Code de ingressos e exportação em stories, feed, paisagem e A5/A4 pra impressão) e os pacotes da seção “Encomende o seu” completam a página. Para outro formato ou tamanho, é só pedir.
+        Tudo que você configurar fica salvo neste aparelho e volta quando você reabrir a página. O botão “Restaurar padrão”, em Configurações, volta à logo original.
       </footer>
+      <div class="version-bar">
+        <button type="button" class="version-btn" id="version-btn" aria-haspopup="dialog">v4.0 — Fazedor de Logo · ver novidades</button>
+      </div>
     </main>
+
+    <!-- Novidades: histórico de versões -->
+    <div class="news-overlay" id="news-overlay" hidden>
+      <div class="news-panel" role="dialog" aria-modal="true" aria-labelledby="news-title">
+        <div class="news-head">
+          <h2 id="news-title">Novidades</h2>
+          <button type="button" class="news-close" id="news-close" aria-label="Fechar novidades">Fechar</button>
+        </div>
+        <div id="news-list"></div>
+      </div>
+    </div>
 
     <!-- Visual em loop em tela cheia -->
     <div class="loop-view" id="loop-view" hidden role="dialog" aria-modal="true" aria-label="Visual em loop em tela cheia">
@@ -2144,7 +2249,8 @@ SEX 26 DEZ · Martinópole</textarea></label>
             fmt: (typeof textFmt !== 'undefined') ? textFmt : null,
             sizes: (typeof sizeState !== 'undefined' && sizeState) ? sizeState : null,
             visual: (typeof getVisualSave === 'function') ? getVisualSave() : null,
-            flyer: (typeof getFlyerSave === 'function') ? getFlyerSave() : null
+            flyer: (typeof getFlyerSave === 'function') ? getFlyerSave() : null,
+            whatsapp: (typeof currentWhatsapp !== 'undefined') ? currentWhatsapp : ''
           };
           localStorage.setItem(SAVE_KEY, JSON.stringify(data));
         } catch (e) {}
@@ -2190,11 +2296,14 @@ SEX 26 DEZ · Martinópole</textarea></label>
         if (key === 'ponto') document.body.classList.toggle('ponto-off', hide);
       }
       function applyAllLayers() { LAYER_KEYS.forEach(applyLayer); syncLayerUI(); }
+      var LAYER_NAMES = { vem: 'Linha de cima', ponto: 'Ponto', miranda: 'Assinatura', swoosh: 'Sublinhado', estrela: 'Estrela' };
       function syncLayerUI() { if (typeof updatePontoUI === 'function') updatePontoUI();
         document.querySelectorAll('[data-select-layer]').forEach(function (chip) {
           var k = chip.dataset.selectLayer;
           chip.setAttribute('aria-pressed', k === selectedLayer ? 'true' : 'false');
           chip.classList.toggle('layer-off', !!layerState[k].hidden);
+          // Editando uma camada: só ela e os controles dela aparecem
+          chip.style.display = (selectedLayer && k !== selectedLayer) ? 'none' : '';
         });
         LAYER_KEYS.forEach(function (k) {
           if (layerEls[k]) layerEls[k].classList.toggle('selected', k === selectedLayer);
@@ -2202,6 +2311,8 @@ SEX 26 DEZ · Martinópole</textarea></label>
         if (selectedLayer) {
           var L = layerState[selectedLayer];
           layerControls.hidden = false;
+          var lbl = document.getElementById('layer-controls-label');
+          if (lbl) lbl.textContent = 'Editando: ' + (LAYER_NAMES[selectedLayer] || 'camada');
           layerScaleInput.value = L.s || 1;
           layerRotInput.value = L.r || 0;
           layerHideBtn.textContent = L.hidden ? 'Mostrar camada' : 'Ocultar camada';
@@ -2274,6 +2385,8 @@ SEX 26 DEZ · Martinópole</textarea></label>
         applyAllLayers();
         saveState();
       });
+      var layerDoneBtn = document.getElementById('layer-done');
+      if (layerDoneBtn) layerDoneBtn.addEventListener('click', function () { selectLayer(null); });
 
       var dragInfo = null;
       heroLockup.addEventListener('pointerdown', function (e) {
@@ -2362,11 +2475,12 @@ SEX 26 DEZ · Martinópole</textarea></label>
         if(key==='dot') el.style.display=L.hidden?'none':'block';
       }
       function applyAllImLayers(){ IM_LAYER_KEYS.forEach(applyImLayer); syncImLayerUI(); }
+      var IM_LAYER_NAMES = { mono: 'Monograma im', dot: 'Ponto amarelo', vemcom: 'VEM COM', mirandaim: 'MIRANDA' };
       function syncImLayerUI(){
-        document.querySelectorAll('[data-select-im-layer]').forEach(function(chip){ var k=chip.dataset.selectImLayer; chip.setAttribute('aria-pressed', k===selectedImLayer?'true':'false'); chip.classList.toggle('layer-off', !!imLayerState[k].hidden); });
+        document.querySelectorAll('[data-select-im-layer]').forEach(function(chip){ var k=chip.dataset.selectImLayer; chip.setAttribute('aria-pressed', k===selectedImLayer?'true':'false'); chip.classList.toggle('layer-off', !!imLayerState[k].hidden); chip.style.display = (selectedImLayer && k!==selectedImLayer) ? 'none' : ''; });
         IM_LAYER_KEYS.forEach(function(k){ if(imLayerEls[k]) imLayerEls[k].classList.toggle('selected', k===selectedImLayer); });
         var box=document.getElementById('im-layer-controls');
-        if(selectedImLayer){ box.hidden=false; document.getElementById('im-layer-scale').value=imLayerState[selectedImLayer].s||1; document.getElementById('im-layer-rot').value=imLayerState[selectedImLayer].r||0; document.getElementById('im-layer-hide').textContent=imLayerState[selectedImLayer].hidden?'Mostrar camada':'Ocultar camada'; } else { box.hidden=true; }
+        if(selectedImLayer){ box.hidden=false; var ilbl=document.getElementById('im-layer-controls-label'); if(ilbl) ilbl.textContent='Editando: '+(IM_LAYER_NAMES[selectedImLayer]||'camada'); document.getElementById('im-layer-scale').value=imLayerState[selectedImLayer].s||1; document.getElementById('im-layer-rot').value=imLayerState[selectedImLayer].r||0; document.getElementById('im-layer-hide').textContent=imLayerState[selectedImLayer].hidden?'Mostrar camada':'Ocultar camada'; } else { box.hidden=true; }
       }
       function selectImLayer(k){ selectedImLayer=k; syncImLayerUI(); }
       document.querySelectorAll('[data-select-im-layer]').forEach(function(chip){ chip.addEventListener('click', function(){ selectImLayer(chip.dataset.selectImLayer); if(!editLayers) setEditLayers(true); }); });
@@ -2379,6 +2493,8 @@ SEX 26 DEZ · Martinópole</textarea></label>
       if(imHide) imHide.addEventListener('click', function(){ if(!selectedImLayer) return; imLayerState[selectedImLayer].hidden=!imLayerState[selectedImLayer].hidden; applyImLayer(selectedImLayer); syncImLayerUI(); saveState(); });
       var imCenter=document.getElementById('im-layer-center');
       if(imCenter) imCenter.addEventListener('click', function(){ if(!selectedImLayer) return; imLayerState[selectedImLayer].dx=0; imLayerState[selectedImLayer].dy=0; applyImLayer(selectedImLayer); saveState(); });
+      var imDone=document.getElementById('im-layer-done');
+      if(imDone) imDone.addEventListener('click', function(){ selectImLayer(null); });
       var imDrag=null;
       if(imLockup){
         IM_LAYER_KEYS.forEach(function(k){
@@ -4090,9 +4206,50 @@ SEX 26 DEZ · Martinópole</textarea></label>
       var flyerPhoto = null; // HTMLImageElement da foto enviada (só em memória)
       var FLY_IDS = ['fly-artist', 'fly-kicker', 'fly-weekday', 'fly-date', 'fly-open', 'fly-start', 'fly-venue', 'fly-city', 'fly-price', 'fly-insta', 'fly-link', 'fly-agenda', 'fly-template'];
       function flyVal(id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; }
-      function flyerLines() { return flyVal('fly-agenda').split('\n').map(function (s) { return s.trim(); }).filter(Boolean); }
+      // Dia da semana calculado da data escolhida — sempre certo, pra qualquer data
+      var WD_FULL = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+      var WD_ABBR = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
+      var MONTH_FULL = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+      var MONTH_ABBR = { JAN: 1, FEV: 2, MAR: 3, ABR: 4, MAI: 5, JUN: 6, JUL: 7, AGO: 8, SET: 9, OUT: 10, NOV: 11, DEZ: 12 };
+      function pad2(n) { return (n < 10 ? '0' : '') + n; }
+      function validDate(y, mo, d) { var dt = new Date(y, mo - 1, d); return dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d ? dt : null; }
+      function flyerDateParts() {
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(flyVal('fly-date'));
+        if (!m) return null;
+        var dt = validDate(+m[1], +m[2], +m[3]);
+        if (!dt) return null;
+        return { weekday: WD_FULL[dt.getDay()], text: pad2(+m[3]) + ' de ' + MONTH_FULL[+m[2] - 1] + ' de ' + m[1], year: +m[1] };
+      }
+      function flyerYear() { var dp = flyerDateParts(); return dp ? dp.year : 2026; }
+      // Linha da agenda vira "DOM 06/12 · Cidade", com o dia da semana calculado da data
+      function normalizeAgendaLine(line, year) {
+        var m = /^(?:[A-ZÁÉÍÓÚÇ]{3,9}\s+)?(\d{1,2})\/(\d{1,2})(?:\s*·\s*|\s+-\s+|\s+)(.*)$/i.exec(line);
+        if (m) {
+          var dt = validDate(year, +m[2], +m[1]);
+          if (dt) return WD_ABBR[dt.getDay()] + ' ' + pad2(+m[1]) + '/' + pad2(+m[2]) + (m[3] ? ' · ' + m[3] : '');
+        }
+        m = /^(?:\S+\s+)?(\d{1,2})\s+(JAN|FEV|MAR|ABR|MAI|JUN|JUL|AGO|SET|OUT|NOV|DEZ)\b\.?\s*(?:·\s*|-\s*)?(.*)$/i.exec(line);
+        if (m) {
+          var mo = MONTH_ABBR[m[2].toUpperCase()];
+          var dt2 = validDate(year, mo, +m[1]);
+          if (dt2) return WD_ABBR[dt2.getDay()] + ' ' + pad2(+m[1]) + '/' + pad2(mo) + (m[3] ? ' · ' + m[3] : '');
+        }
+        return line;
+      }
+      function flyerLines() { var y = flyerYear(); return flyVal('fly-agenda').split('\n').map(function (s) { return s.trim(); }).filter(Boolean).map(function (s) { return normalizeAgendaLine(s, y); }); }
       function getFlyerSave() { var o = {}; FLY_IDS.forEach(function (id) { o[id] = flyVal(id); }); return o; }
-      function applyFlyerSave(o) { if (!o) return; FLY_IDS.forEach(function (id) { if (o[id] != null) { var e = document.getElementById(id); if (e) e.value = o[id]; } }); syncFlyerPreview(); }
+      function applyFlyerSave(o) {
+        if (!o) return;
+        FLY_IDS.forEach(function (id) {
+          if (o[id] == null) return;
+          var e = document.getElementById(id);
+          if (!e) return;
+          if (id === 'fly-date' && !/^\d{4}-\d{2}-\d{2}$/.test(o[id])) return; // salva antiga em texto: mantém a data padrão
+          if (id === 'fly-weekday') return; // o dia da semana é sempre calculado da data
+          e.value = o[id];
+        });
+        syncFlyerPreview();
+      }
       function qrUrl() { var l = flyVal('fly-link'); return l ? 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&data=' + encodeURIComponent(l) : ''; }
       function syncFlyerPreview() {
         var pv = document.getElementById('flyer-preview'); if (!pv) return;
@@ -4101,8 +4258,12 @@ SEX 26 DEZ · Martinópole</textarea></label>
         pv.style.backgroundImage = (flyerPhoto && tpl !== 'agenda') ? 'url(' + flyerPhoto.src + ')' : '';
         document.getElementById('fp-kicker').textContent = flyVal('fly-kicker');
         document.getElementById('fp-artist').textContent = (flyVal('fly-artist') || logoDisplayName()).toUpperCase();
+        var dp = flyerDateParts();
+        var wdInput = document.getElementById('fly-weekday');
+        if (wdInput && dp) wdInput.value = dp.weekday;
+        var dateLine = dp ? (dp.weekday + ' · ' + dp.text) : flyVal('fly-date');
         document.getElementById('fp-block').innerHTML = '';
-        document.getElementById('fp-block').appendChild(document.createTextNode((flyVal('fly-weekday') + ' · ' + flyVal('fly-date')).trim()));
+        document.getElementById('fp-block').appendChild(document.createTextNode(dateLine));
         document.getElementById('fp-block').appendChild(document.createElement('br'));
         document.getElementById('fp-block').appendChild(document.createTextNode('Abertura ' + flyVal('fly-open') + ' · Show ' + flyVal('fly-start')));
         document.getElementById('fp-block').appendChild(document.createElement('br'));
@@ -4117,6 +4278,12 @@ SEX 26 DEZ · Martinópole</textarea></label>
         document.getElementById('fp-foot-txt').appendChild(document.createTextNode(flyVal('fly-insta')));
         var q = qrUrl(), qw = document.getElementById('fp-qr'), qi = document.getElementById('fp-qr-img');
         qw.hidden = !q; if (q) qi.src = q;
+        // O cartão "Versão agenda" mostra as mesmas datas, já com o dia da semana certo
+        var mini = document.getElementById('agenda-mini-list');
+        if (mini) {
+          mini.innerHTML = '';
+          flyerLines().slice(0, 3).forEach(function (ln) { var li = document.createElement('li'); li.textContent = ln; mini.appendChild(li); });
+        }
         saveState();
       }
       FLY_IDS.forEach(function (id) { var e = document.getElementById(id); if (e) e.addEventListener('input', syncFlyerPreview); if (e) e.addEventListener('change', syncFlyerPreview); });
@@ -4160,7 +4327,8 @@ SEX 26 DEZ · Martinópole</textarea></label>
           y += H * 0.10 + 54 * u;
           ctx.fillStyle = accCol; ctx.fillRect(cx - 90 * u, y, 180 * u, 6 * u); y += 70 * u;
           ctx.fillStyle = mainCol; ctx.font = '700 ' + Math.round(52 * u) + 'px "Archivo", sans-serif';
-          ctx.fillText((flyVal('fly-weekday') + ' · ' + flyVal('fly-date')).trim(), cx, y); y += 62 * u;
+          var dpR = flyerDateParts();
+          ctx.fillText(dpR ? (dpR.weekday + ' · ' + dpR.text) : flyVal('fly-date'), cx, y); y += 62 * u;
           ctx.font = '600 ' + Math.round(46 * u) + 'px "Archivo", sans-serif';
           ctx.fillText('Abertura ' + flyVal('fly-open') + '  ·  Show ' + flyVal('fly-start'), cx, y); y += 62 * u;
           ctx.fillText((flyVal('fly-venue') + ' — ' + flyVal('fly-city')).trim(), cx, y);
@@ -4212,6 +4380,26 @@ SEX 26 DEZ · Martinópole</textarea></label>
           }).catch(function () { btn.disabled = false; });
         });
       });
+      // ---------- WhatsApp das encomendas (número editável, link montado sozinho) ----------
+      var currentWhatsapp = '';
+      var WA_MSG = 'Olá! Quero encomendar um flyer/logo de show. Pode me passar os pacotes?';
+      function applyWhatsapp() {
+        var input = document.getElementById('wa-number');
+        var btn = document.getElementById('wa-order');
+        var warn = document.getElementById('wa-warn');
+        var ok = document.getElementById('wa-ok');
+        var digits = String(currentWhatsapp || '').replace(/\D/g, '');
+        if (digits && digits.length <= 11) digits = '55' + digits; // sem código do país: assume Brasil
+        var has = digits.length >= 12;
+        if (input && document.activeElement !== input) input.value = currentWhatsapp || '';
+        if (btn) btn.href = 'https://wa.me/' + (has ? digits : '') + '?text=' + encodeURIComponent(WA_MSG);
+        if (warn) warn.hidden = has;
+        if (ok) ok.hidden = !has;
+        saveState();
+      }
+      var waInput = document.getElementById('wa-number');
+      if (waInput) waInput.addEventListener('input', function () { currentWhatsapp = waInput.value; applyWhatsapp(); });
+
       syncVarCards();
       syncFlyerPreview();
 
@@ -4299,13 +4487,14 @@ SEX 26 DEZ · Martinópole</textarea></label>
         applyLogoTab();
         if (s.visual && typeof applyVisualSave === 'function') applyVisualSave(s.visual);
         if (s.flyer && typeof applyFlyerSave === 'function') applyFlyerSave(s.flyer);
+        if (typeof s.whatsapp === 'string') { currentWhatsapp = s.whatsapp; applyWhatsapp(); }
         if (typeof syncVarCards === 'function') syncVarCards();
         highlightVarCards();
         saveState();
       })();
     </script>
-    <script>
-      // ---------- Organização geral: seções recolhíveis, numa ordem só ----------
+        <script>
+      // ---------- Estúdio: 4 áreas (Editor / Visual em loop / Materiais / Configurações) ----------
       (function organize() {
         var main = document.querySelector('main');
         if (!main) return;
@@ -4330,50 +4519,12 @@ SEX 26 DEZ · Martinópole</textarea></label>
           }
         });
 
-        var groups = [
-          { title: '1 · Nome e texto', lead: 'O nome que aparece na logo e como ele é escrito.', open: true,
-            nodes: [q('.name-tools'), q('#fmt-tools')] },
-          { title: '2 · Fontes', lead: 'O estilo das letras da logo.', open: false,
-            nodes: [q('.font-tools[data-only="principal"]'), q('#im-font-tools')] },
-          { title: '3 · Cores e fundo', lead: 'Cor das letras, do destaque e do fundo.', open: false,
-            nodes: [q('.color-tools'), byH2('Cores da marca')] },
-          { title: '4 · Tamanho', lead: 'O tamanho da logo inteira ou de cada parte.', open: false,
-            nodes: [q('#size-tools')] },
-          { title: '5 · Camadas', lead: 'Mova, gire, aumente ou oculte cada peça da logo.', open: false,
-            nodes: [q('.layer-tools')] },
-          { title: '6 · Animação e vídeo em loop', lead: 'Um movimento que repete sem parar — e o botão pra baixar em vídeo.', open: false,
-            nodes: [q('.anim-tools')] },
-          { title: '7 · Variações da logo', lead: 'Versões prontas pra cada uso, com download em PNG.', open: false,
-            nodes: [byH2('Variações da logo')] },
-          { title: '8 · Flyer de show', lead: 'Preencha as informações, escolha o modelo e baixe no formato que precisa.', open: false,
-            nodes: [q('#flyer-show')] },
-          { title: '9 · Visual em loop (telão)', lead: 'A logo animando sem parar em tela cheia, pro telão do show.', open: false,
-            nodes: [q('#visual-loop')] },
-          { title: '10 · Baixar arquivos', lead: 'A logo atual em PNG, pronta pra usar.', open: false,
-            nodes: [q('.downloads[data-only="principal"]'), q('#im-downloads')] },
-          { title: '11 · Encomende o seu', lead: 'Pacotes e preços pra vender logo, flyer e loop.', open: false,
-            nodes: [q('#encomende')] },
-          { title: 'Exemplo no anúncio', lead: 'Como a logo e o selo ficam num cartaz.', open: false,
-            nodes: [byH2('Como fica no anúncio')] }
-        ];
-        // Notas curtas que acompanham os downloads entram junto no grupo 10
-        qa('p.dl-note[data-only]').forEach(function (p) {
-          var g = groups[9];
-          if (g) g.nodes.push(p);
-        });
-
-        var box = document.createElement('div');
-        box.id = 'organized';
-        var flowLabel = document.createElement('p');
-        flowLabel.className = 'flow-label';
-        flowLabel.textContent = 'Editar a logo — toque numa parte pra abrir';
-        box.appendChild(flowLabel);
-
-        groups.forEach(function (g) {
-          var nodes = g.nodes.filter(Boolean);
-          if (!nodes.length) return;
+        function accGroup(g) {
+          var nodes = (g.nodes || []).filter(Boolean);
+          if (!nodes.length) return null;
           var acc = document.createElement('div');
           acc.className = 'acc' + (g.open ? ' open' : '');
+          if (g.key) acc.dataset.acc = g.key;
           var head = document.createElement('button');
           head.type = 'button';
           head.className = 'acc-head';
@@ -4392,15 +4543,244 @@ SEX 26 DEZ · Martinópole</textarea></label>
             head.setAttribute('aria-expanded', open ? 'true' : 'false');
           });
           acc.appendChild(head); acc.appendChild(body);
-          box.appendChild(acc);
+          return acc;
+        }
+        function openAccKey(key, scroll) {
+          var acc = document.querySelector('.acc[data-acc="' + key + '"]');
+          if (!acc) return;
+          if (!acc.classList.contains('open')) acc.querySelector('.acc-head').click();
+          if (scroll) setTimeout(function () { acc.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 80);
+        }
+
+        // Notas curtas dos downloads entram junto no grupo Baixar arquivos
+        var dlNotes = qa('p.dl-note[data-only]');
+
+        var areas = [
+          { id: 'editor', tab: 'Editor de logo', groups: [
+            { title: '1 · Nome e texto', lead: 'O nome que aparece na logo e como ele é escrito.', open: true, key: 'nome', nodes: [q('.name-tools'), q('#fmt-tools')] },
+            { title: '2 · Fontes', lead: 'O estilo das letras da logo.', open: false, key: 'fontes', nodes: [q('.font-tools[data-only="principal"]'), q('#im-font-tools')] },
+            { title: '3 · Cores e fundo', lead: 'Cor das letras, do destaque e do fundo.', open: false, key: 'cores', nodes: [q('.color-tools')] },
+            { title: '4 · Tamanho', lead: 'O tamanho da logo inteira ou de cada parte.', open: false, key: 'tamanho', nodes: [q('#size-tools')] },
+            { title: '5 · Camadas', lead: 'Toque numa camada pra editar só ela.', open: false, key: 'camadas', nodes: [q('.layer-tools')] }
+          ] },
+          { id: 'loop', tab: 'Visual em loop', groups: [
+            { title: 'Animação e vídeo em loop', lead: 'Um movimento que repete sem parar — e o botão pra baixar em vídeo.', open: true, key: 'animacao', nodes: [q('.anim-tools')] },
+            { title: 'Visual em loop (telão)', lead: 'A logo animando sem parar em tela cheia, pro telão do show.', open: false, key: 'telao', nodes: [q('#visual-loop')] }
+          ] },
+          { id: 'materiais', tab: 'Materiais', groups: [
+            { title: 'Variações da logo', lead: 'Versões prontas pra cada uso, com download em PNG.', open: true, key: 'variacoes', nodes: [byH2('Variações da logo')] },
+            { title: 'Flyer de show', lead: 'Preencha as informações, escolha o modelo e baixe no formato que precisa.', open: false, key: 'flyer', nodes: [q('#flyer-show')] },
+            { title: 'Baixar arquivos', lead: 'A logo atual em PNG, pronta pra usar.', open: false, key: 'baixar', nodes: [q('.downloads[data-only="principal"]'), q('#im-downloads')].concat(dlNotes) },
+            { title: 'Encomende o seu', lead: 'Pacotes e preços pra vender logo, flyer e loop.', open: false, key: 'encomende', nodes: [q('#encomende')] },
+            { title: 'Exemplo no anúncio', lead: 'Como a logo e o selo ficam num cartaz.', open: false, key: 'exemplo', nodes: [byH2('Como fica no anúncio')] }
+          ] },
+          { id: 'config', tab: 'Configurações', groups: [
+            { title: 'Preferências', lead: 'Fundo da prévia e restauração da logo original.', open: true, key: 'preferencias', nodes: [q('.stage-tools')] },
+            { title: 'Paleta da marca', lead: 'Toque numa cor pra copiar o código dela.', open: false, key: 'paleta', nodes: [byH2('Cores da marca')] }
+          ] }
+        ];
+
+        // ----- Abas das 4 áreas -----
+        var AREA_KEY = 'vem-ai-studio-area-v1';
+        var currentArea = 'editor';
+        var tabsNav = document.createElement('div');
+        tabsNav.className = 'studio-tabs';
+        tabsNav.setAttribute('role', 'tablist');
+        tabsNav.setAttribute('aria-label', 'Áreas do estúdio');
+        var panelsBox = document.createElement('div');
+        areas.forEach(function (a) {
+          var tab = document.createElement('button');
+          tab.type = 'button';
+          tab.className = 'studio-tab';
+          tab.dataset.area = a.id;
+          tab.setAttribute('role', 'tab');
+          tab.setAttribute('aria-selected', a.id === 'editor' ? 'true' : 'false');
+          tab.textContent = a.tab;
+          tab.addEventListener('click', function () { switchArea(a.id); });
+          tabsNav.appendChild(tab);
+          var panel = document.createElement('div');
+          panel.className = 'area-panel';
+          panel.dataset.area = a.id;
+          panel.setAttribute('role', 'tabpanel');
+          if (a.id === 'editor') panel.appendChild(buildEditorHead());
+          a.groups.forEach(function (g) {
+            var acc = accGroup(g);
+            if (acc) panel.appendChild(acc);
+          });
+          panelsBox.appendChild(panel);
         });
 
+        // ----- Barra inferior no celular: Editor / Loop / Materiais -----
+        var mobileNav = document.createElement('nav');
+        mobileNav.className = 'mobile-nav';
+        mobileNav.setAttribute('aria-label', 'Áreas do estúdio');
+        [['editor', 'Editor'], ['loop', 'Loop'], ['materiais', 'Materiais']].forEach(function (d) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.dataset.area = d[0];
+          b.setAttribute('aria-selected', d[0] === 'editor' ? 'true' : 'false');
+          b.textContent = d[1];
+          b.addEventListener('click', function () {
+            switchArea(d[0]);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+          mobileNav.appendChild(b);
+        });
+
+        function switchArea(id) {
+          currentArea = id;
+          document.querySelectorAll('.area-panel').forEach(function (p) { p.hidden = p.dataset.area !== id; });
+          document.querySelectorAll('.studio-tab').forEach(function (t) { t.setAttribute('aria-selected', t.dataset.area === id ? 'true' : 'false'); });
+          mobileNav.querySelectorAll('button').forEach(function (t) { t.setAttribute('aria-selected', t.dataset.area === id ? 'true' : 'false'); });
+          try { localStorage.setItem(AREA_KEY, id); } catch (e) {}
+        }
+
+        // ----- Topo do Editor: fluxo guiado de 5 passos + Exportar projeto -----
+        function buildEditorHead() {
+          var wrap = document.createElement('div');
+          var steps = document.createElement('div');
+          steps.className = 'steps';
+          steps.setAttribute('aria-label', 'Passo a passo');
+          var defs = [['1', 'Escolher a logo'], ['2', 'Cores e fontes'], ['3', 'Animação'], ['4', 'Material'], ['5', 'Exportar']];
+          defs.forEach(function (d, i) {
+            if (i) { var ar = document.createElement('span'); ar.className = 'step-arrow'; ar.setAttribute('aria-hidden', 'true'); ar.textContent = '→'; steps.appendChild(ar); }
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'step-chip';
+            b.dataset.step = d[0];
+            var bb = document.createElement('b'); bb.textContent = d[0];
+            b.appendChild(bb);
+            b.appendChild(document.createTextNode(d[1]));
+            b.addEventListener('click', function () { goStep(d[0], exportBtn); });
+            steps.appendChild(b);
+          });
+          wrap.appendChild(steps);
+          var ew = document.createElement('div');
+          ew.className = 'export-wrap';
+          var exportBtn = document.createElement('button');
+          exportBtn.type = 'button';
+          exportBtn.className = 'export-btn';
+          exportBtn.id = 'export-proj';
+          exportBtn.setAttribute('aria-expanded', 'false');
+          exportBtn.textContent = 'Exportar projeto';
+          var menu = document.createElement('div');
+          menu.className = 'export-menu';
+          menu.hidden = true;
+          var o1 = document.createElement('button');
+          o1.type = 'button';
+          o1.textContent = 'Baixar PNG da logo';
+          var o2 = document.createElement('button');
+          o2.type = 'button';
+          o2.textContent = 'Baixar vídeo em loop (WebM)';
+          menu.appendChild(o1); menu.appendChild(o2);
+          ew.appendChild(exportBtn); ew.appendChild(menu);
+          wrap.appendChild(ew);
+          function closeMenu() { menu.hidden = true; exportBtn.setAttribute('aria-expanded', 'false'); }
+          exportBtn.addEventListener('click', function () {
+            var open = menu.hidden;
+            menu.hidden = !open;
+            exportBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          });
+          o1.addEventListener('click', function () { closeMenu(); var sd = document.getElementById('sticky-dl'); if (sd) sd.click(); });
+          o2.addEventListener('click', function () { closeMenu(); var dv = document.getElementById('dl-video'); if (dv) dv.click(); });
+          document.addEventListener('click', function (e) { if (!ew.contains(e.target)) closeMenu(); });
+          return wrap;
+        }
+        function goStep(n, exportBtn) {
+          if (n === '1') { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+          else if (n === '2') { switchArea('editor'); openAccKey('fontes', false); openAccKey('cores', true); }
+          else if (n === '3') { switchArea('loop'); openAccKey('animacao', true); }
+          else if (n === '4') { switchArea('materiais'); openAccKey('variacoes', true); }
+          else if (n === '5') { switchArea('editor'); if (exportBtn) { exportBtn.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(function () { exportBtn.click(); }, 350); } }
+        }
+
         var footer = main.querySelector('footer');
-        if (footer) main.insertBefore(box, footer); else main.appendChild(box);
+        if (footer) { main.insertBefore(tabsNav, footer); main.insertBefore(panelsBox, footer); }
+        else { main.appendChild(tabsNav); main.appendChild(panelsBox); }
+        document.body.appendChild(mobileNav);
+
+        var savedArea = null;
+        try { savedArea = localStorage.getItem(AREA_KEY); } catch (e) {}
+        switchArea(['editor', 'loop', 'materiais', 'config'].indexOf(savedArea) >= 0 ? savedArea : 'editor');
 
         // Frase curta no lugar da explicação longa sob a barra fixa
         var hint = main.querySelector(':scope > p.name-hint');
         if (hint) hint.textContent = 'Duas logos, um projeto: escolha “Vem aí” ou “IM” na barra fixa aqui em cima e edite uma de cada vez. A prévia fica sempre visível enquanto você rola.';
+      })();
+    </script>
+    <script>
+      // ---------- Versão do site + painel Novidades ----------
+      // A CADA ATUALIZAÇÃO DO SITE: suba o SITE_VERSION e adicione a nova versão no TOPO do CHANGELOG.
+      var SITE_VERSION = '4.0';
+      var CHANGELOG = [
+        { v: '4.0', date: '5 de dezembro de 2026', items: [
+          'Estúdio com 4 áreas: Editor de logo, Visual em loop, Materiais e Configurações — e barra inferior no celular pra trocar de área',
+          'Fluxo guiado no Editor: 1 Escolher a logo → 2 Cores e fontes → 3 Animação → 4 Material → 5 Exportar, com o botão Exportar projeto (PNG e WebM)',
+          'Flyer corrigido: o dia da semana agora é calculado sozinho a partir da data escolhida — 06/12/2026 é domingo',
+          'Agenda do flyer marcada como “Agenda de exemplo — troque pelas suas datas”, com os dias da semana calculados de cada data',
+          'Campo de WhatsApp nas encomendas: o botão monta o link wa.me sozinho com o seu número, que fica salvo',
+          'Editando uma camada, só os controles dela aparecem',
+          'Textos de ajuda bem mais curtos e este rodapé de versão com o histórico de novidades'
+        ] },
+        { v: '3.0', date: '5 de dezembro de 2026', items: [
+          'Flyer de show: 3 modelos (Palco escuro, Retrô/Paredão e Agenda), foto do artista de fundo, QR Code de ingressos e exportação em stories, feed, paisagem e A5/A4',
+          'Variações novas: horizontal, vertical, símbolo “im” isolado, só o nome, marca d’água e versão agenda',
+          'Seção “Encomende o seu”, com pacotes e preços pra vender logo, flyer e loop',
+          'Página reorganizada em seções numeradas que abrem e fecham, com a barra fixa mostrando a logo enquanto você rola'
+        ] },
+        { v: '2.0', date: '5 de dezembro de 2026', items: [
+          'Segunda logo: “IM — Vem com Miranda”, recriada da foto, editada uma de cada vez com a principal',
+          'Camadas livres: mover, girar, aumentar e ocultar cada peça das duas logos',
+          'Animações em loop (Pulso, Flutuar, Holofote, Neon, Mergulho e a Formação, com as letras surgindo do nada) e exportação do loop em vídeo WebM',
+          'Visual em loop em tela cheia, com elementos de palco e a cena Loop Ícaro',
+          'Cores livres com código hexadecimal, combinações prontas e fundos em gradiente — tudo salvo no aparelho'
+        ] },
+        { v: '1.0', date: '5 de dezembro de 2026', items: [
+          'Primeira versão do Fazedor de Logo: a logo “Vem aí com Miranda” com nome e fontes editáveis',
+          'Download em PNG (fundo escuro, claro e transparente) e variações, incluindo o selo redondo pra foto de perfil'
+        ] }
+      ];
+      (function novidades() {
+        var btn = document.getElementById('version-btn');
+        var overlay = document.getElementById('news-overlay');
+        var list = document.getElementById('news-list');
+        if (btn) btn.textContent = 'v' + SITE_VERSION + ' — Fazedor de Logo · ver novidades';
+        if (list) {
+          CHANGELOG.forEach(function (entry, idx) {
+            var item = document.createElement('div');
+            item.className = 'news-item';
+            var head = document.createElement('div');
+            head.className = 'news-ver';
+            var strong = document.createElement('strong');
+            strong.textContent = 'v' + entry.v;
+            head.appendChild(strong);
+            var date = document.createElement('span');
+            date.textContent = entry.date;
+            head.appendChild(date);
+            if (idx === 0) {
+              var now = document.createElement('span');
+              now.className = 'news-now';
+              now.textContent = 'Versão atual';
+              head.appendChild(now);
+            }
+            item.appendChild(head);
+            var ul = document.createElement('ul');
+            entry.items.forEach(function (txt) {
+              var li = document.createElement('li');
+              li.textContent = txt;
+              ul.appendChild(li);
+            });
+            item.appendChild(ul);
+            list.appendChild(item);
+          });
+        }
+        function openNews() { if (overlay) overlay.hidden = false; }
+        function closeNews() { if (overlay) overlay.hidden = true; }
+        if (btn) btn.addEventListener('click', openNews);
+        var closeBtn = document.getElementById('news-close');
+        if (closeBtn) closeBtn.addEventListener('click', closeNews);
+        if (overlay) overlay.addEventListener('click', function (e) { if (e.target === overlay) closeNews(); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && overlay && !overlay.hidden) closeNews(); });
       })();
     </script>
   </body>
