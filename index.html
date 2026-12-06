@@ -463,6 +463,16 @@
         72% { opacity: 0.75; }
         73% { opacity: 1; }
       }
+
+      /* Mergulho: a logo avança pra dentro dela mesma, desfoca no fundo e volta nítida */
+      body[data-anim="mergulho"] .stage .lockup,
+      body[data-anim="mergulho"] .poster .lockup { animation: loopMergulho var(--anim-dur, 3s) ease-in-out infinite; }
+      body[data-anim="mergulho"] .loop-view .lockup { animation: loopMergulho var(--anim-dur, 3s) ease-in-out infinite; }
+      body[data-anim="mergulho"] .im-lockup { animation: loopMergulho var(--anim-dur, 3s) ease-in-out infinite; }
+      @keyframes loopMergulho {
+        0%, 100% { transform: scale(1); filter: blur(0); }
+        40%, 60% { transform: scale(2.3); filter: blur(6px); }
+      }
       body.anim-paused .stage .lockup,
       body.anim-paused .poster .lockup,
       body.anim-paused .stage::after,
@@ -728,6 +738,7 @@
         justify-content: center;
         gap: 8px;
         padding: 26px 14px;
+        overflow: hidden;
         text-align: center;
       }
       .poster .lockup { font-size: calc(clamp(52px, 13vw, 84px) * var(--logo-size)); }
@@ -948,6 +959,85 @@
       .pv-myedit .lockup { --ink: #eaf2ff; --accent: #ffc24b; }
       .pv-myedit .myedit-star { position: absolute; top: 12px; right: 14px; width: 26px; height: 26px; }
       .pv-myedit .myedit-star polygon { fill: #ffc24b; }
+
+      /* ---------- Novas variações ---------- */
+      .pv-horiz{background:radial-gradient(ellipse 90% 70% at 50% -10%, color-mix(in srgb, var(--logo-accent) 30%, transparent), transparent 60%), var(--logo-bg)}
+      .horiz-lockup{display:flex;align-items:center;gap:14px;color:var(--logo-ink)}
+      .horiz-lockup .h-sym{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:64px;line-height:.8;letter-spacing:-.06em}
+      .horiz-lockup .h-sym i{font-style:normal;color:var(--logo-accent)}
+      .horiz-lockup .h-txt{text-align:left;line-height:1}
+      .horiz-lockup .h-txt b{display:block;font-family:var(--font-display);font-weight:400;font-size:26px;letter-spacing:.08em}
+      .horiz-lockup .h-txt span{font-family:var(--font-script);color:var(--logo-accent);font-size:30px}
+      .vert-lockup{text-align:center;color:var(--logo-ink)}
+      .vert-lockup .v-sym{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:72px;line-height:.8}
+      .vert-lockup .v-sym i{font-style:normal;color:var(--logo-accent)}
+      .vert-lockup .v-name{font-family:var(--font-display);font-size:22px;letter-spacing:.14em;margin-top:6px}
+      .sym-only{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:110px;line-height:.8;color:var(--logo-ink)}
+      .sym-only i{font-style:normal;color:var(--logo-accent)}
+      .wm-only{font-family:var(--font-display);font-size:34px;letter-spacing:.1em;color:var(--logo-ink);text-align:center;line-height:1.05}
+      .wm-only span{display:block;font-family:var(--font-script);color:var(--logo-accent);font-size:40px;letter-spacing:0}
+      .pv-watermark{background:var(--logo-bg);position:relative;overflow:hidden}
+      .pv-watermark .wm-giant{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:190px;color:var(--logo-ink);opacity:.14;line-height:1}
+      .pv-watermark .wm-cap{position:relative;z-index:1;background:rgba(0,0,0,.45);color:#fff;border-radius:999px;padding:6px 14px;font-size:.82rem;font-weight:700}
+      .agenda-mini{background:var(--panel);border:1px solid var(--panel-line);border-radius:10px;padding:12px 14px;width:100%;max-width:280px;text-align:left}
+      .agenda-mini strong{font-family:var(--font-display);letter-spacing:.08em;font-size:1.05rem}
+      .agenda-mini ul{margin:8px 0 0;padding:0;list-style:none;font-size:.85rem;line-height:1.7;opacity:.85}
+      /* ---------- Flyer de show ---------- */
+      .flyer-layout{display:grid;grid-template-columns:1fr 340px;gap:18px;align-items:start}
+      @media(max-width:820px){.flyer-layout{grid-template-columns:1fr}}
+      .flyer-form{display:grid;gap:10px}
+      .flyer-form .frow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+      @media(max-width:520px){.flyer-form .frow{grid-template-columns:1fr}}
+      .flyer-form label{display:grid;gap:4px;font-size:.8rem;font-weight:600;opacity:.95}
+      .flyer-form label span{opacity:.7}
+      .flyer-form input,.flyer-form textarea,.flyer-form select{width:100%;background:var(--panel);border:1px solid var(--panel-line);color:var(--page-ink);border-radius:10px;padding:0 12px;font:600 .95rem "Archivo",sans-serif;min-height:2.75rem}
+      .flyer-form textarea{min-height:84px;padding:10px 12px;resize:vertical}
+      .flyer-preview-wrap{position:sticky;top:76px}
+      @media(max-width:820px){.flyer-preview-wrap{position:static}}
+      .flyer-preview{border-radius:14px;overflow:hidden;border:1px solid var(--panel-line);aspect-ratio:4/5;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px 16px;background-size:cover;background-position:center;color:#fff}
+      .flyer-preview::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.72));z-index:0}
+      .flyer-preview>*{position:relative;z-index:1}
+      .flyer-preview.tpl-retro{background:#f3c542;color:#2b1608}
+      .flyer-preview.tpl-retro::before{background:repeating-linear-gradient(0deg,rgba(120,40,0,.06) 0 3px,transparent 3px 6px)}
+      .flyer-preview.tpl-palco{background:radial-gradient(ellipse 90% 55% at 50% -6%, color-mix(in srgb, var(--logo-accent) 42%, transparent), transparent 60%), var(--logo-bg)}
+      .flyer-preview.tpl-agenda{background:var(--panel);color:var(--page-ink);justify-content:flex-start;padding-top:26px}
+      .flyer-preview.tpl-agenda::before{display:none}
+      .fp-artist{font-family:var(--font-display);font-size:clamp(2rem,7vw,3.2rem);line-height:.95;letter-spacing:.04em;text-transform:uppercase}
+      .fp-artist small{display:block;font-family:var(--font-script);text-transform:none;color:var(--logo-accent);font-size:.62em;letter-spacing:0}
+      .tpl-retro .fp-artist{font-family:"Alfa Slab One",serif;color:#7a1f0d}
+      .tpl-retro .fp-artist small{color:#b33a12;font-family:"Archivo",sans-serif;font-weight:800;letter-spacing:.2em;font-size:.32em;text-transform:uppercase}
+      .fp-block{margin-top:14px;font-weight:700;line-height:1.5;font-size:.95rem}
+      .fp-foot{margin-top:auto;display:flex;gap:12px;align-items:center;justify-content:space-between;width:100%;font-size:.82rem;font-weight:700;text-align:left}
+      .fp-qr{width:64px;height:64px;background:#fff;border-radius:8px;padding:4px;flex:none}
+      .fp-qr img{width:100%;height:100%;display:block}
+      .fp-agenda-list{width:100%;text-align:left;margin-top:14px;display:grid;gap:8px;font-size:.9rem}
+      .fp-agenda-list div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--panel-line);padding-bottom:6px}
+      .flyer-dls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+      /* ---------- Pacotes / vender ---------- */
+      .pack-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+      .pack{border:1px solid var(--panel-line);border-radius:16px;background:var(--panel);padding:18px 16px;display:flex;flex-direction:column;gap:8px}
+      .pack strong{font-size:1.02rem}
+      .pack .price{font-family:"Bebas Neue",sans-serif;font-size:1.7rem;color:var(--gold-deep);letter-spacing:.04em}
+      @media(prefers-color-scheme:dark){.pack .price{color:var(--gold)}}
+      .pack ul{margin:0;padding-left:18px;line-height:1.6;font-size:.9rem;opacity:.9}
+      .pack p{margin:0;font-size:.88rem;line-height:1.55;opacity:.75}
+
+      /* ---------- Organização em seções recolhíveis ---------- */
+      .acc{border:1px solid var(--panel-line);border-radius:16px;background:var(--panel);margin-top:14px;overflow:hidden}
+      .acc-head{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;background:none;border:0;color:var(--page-ink);font:700 1.08rem "Archivo",sans-serif;padding:14px 18px;cursor:pointer;min-height:3.5rem;text-align:left}
+      .acc-head:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+      .acc-head .chev{flex:none;font-size:1.1rem;opacity:.7;transition:transform .2s ease}
+      .acc.open .acc-head .chev{transform:rotate(180deg)}
+      .acc-body{display:none;padding:2px 16px 18px}
+      .acc.open .acc-body{display:block}
+      .acc-lead{margin:0 0 12px;opacity:.75;font-size:.93rem;line-height:1.5}
+      .acc-body .name-hint{display:none}
+      .acc-body>section{margin-top:0}
+      .acc-body>section>h2,.acc-body>section>p.lead{display:none}
+      .acc-body .font-tools,.acc-body .color-tools,.acc-body .anim-tools,.acc-body .layer-tools,.acc-body .name-tools{margin-top:6px}
+      .acc-body .downloads{margin-top:6px}
+      #organized{margin-top:20px}
+      .flow-label{font:700 .82rem "Archivo",sans-serif;letter-spacing:.1em;text-transform:uppercase;opacity:.65;margin:18px 0 0}
 
       footer {
         margin-top: 52px;
@@ -1198,6 +1288,7 @@
             <button type="button" class="anim-btn" data-anim="brilho" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Brilho dourado</button>
             <button type="button" class="anim-btn" data-anim="neon" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Neon de letreiro</button>
             <button type="button" class="anim-btn" data-anim="formacao" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Formação</button>
+            <button type="button" class="anim-btn" data-anim="mergulho" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Mergulho</button>
           </div>
         </div>
         <div class="anim-row">
@@ -1218,7 +1309,7 @@
             </button>
           </div>
         </div>
-        <p class="name-hint" id="anim-hint">Escolha uma animação e ela roda em loop sem parar na prévia e no cartaz abaixo — o ciclo fecha redondo, sem corte no fim. Na Formação, as letras surgem do absoluto nada uma a uma, o ponto aparece, a assinatura entra desfocada até focar e o sublinhado se desenha — e tudo continua se mexendo até o ciclo recomeçar. O botão de vídeo grava exatamente um ciclo completo com o nome, as fontes, as cores e as posições das camadas escolhidos, pronto pra repetir em loop em stories, status e telas de espera. Se nenhuma animação estiver escolhida, o vídeo sai com o Pulso de palco.</p>
+        <p class="name-hint" id="anim-hint">Escolha uma animação e ela roda em loop sem parar na prévia e no cartaz abaixo — o ciclo fecha redondo, sem corte no fim. Na Formação, as letras surgem do absoluto nada uma a uma, o ponto aparece, a assinatura entra desfocada até focar e o sublinhado se desenha — e tudo continua se mexendo até o ciclo recomeçar. O botão de vídeo grava exatamente um ciclo completo com o nome, as fontes, as cores e as posições das camadas escolhidos, pronto pra repetir em loop em stories, status e telas de espera. Se nenhuma animação estiver escolhida, o vídeo sai com o Pulso de palco. No Mergulho, a logo avança pra dentro dela mesma com desfoque progressivo — igual à câmera do loop do Ícaro — e volta nítida pro ciclo recomeçar.</p>
       </div>
 
       <div class="layer-tools">
@@ -1292,7 +1383,7 @@
       <!-- Visual em loop (tela cheia) -->
       <section class="section" id="visual-loop">
         <h2>Visual em loop</h2>
-        <p class="lead">Além de logo, a página vira um visual de palco: abra em tela cheia e a logo fica animando em loop sem parar, com os elementos que você ligar por baixo dela — pronto pra deixar rodando na TV, no telão ou no celular durante o show. O visual usa o nome, as fontes, as cores, o fundo, os tamanhos, as camadas e a animação escolhidos acima.</p>
+        <p class="lead">Além de logo, a página vira um visual de palco: abra em tela cheia e a logo fica animando em loop sem parar, com os elementos que você ligar por baixo dela — pronto pra deixar rodando na TV, no telão ou no celular durante o show. O visual usa o nome, as fontes, as cores, o fundo, os tamanhos, as camadas e a animação escolhidos acima. E a cena <strong>Loop Ícaro</strong> recria o visual oficial do Ícaro: a marca sobre a grade curvada com poeira bokeh, a câmera mergulhando nas letras até virarem formas metálicas desfocadas e as telas da palavra triplicada — em preto e branco como no vídeo, ou nas suas cores.</p>
         <div class="visual-tools">
           <div class="anim-row">
             <span class="label" id="visual-scene-label">Logo no visual</span>
@@ -1300,12 +1391,22 @@
               <button type="button" data-vscene="principal" aria-pressed="true">Principal</button>
               <button type="button" data-vscene="im" aria-pressed="false">Logo IM</button>
               <button type="button" data-vscene="alternando" aria-pressed="false">Alternando</button>
+              <button type="button" data-vscene="icaro" aria-pressed="false">Loop Ícaro</button>
             </div>
             <button class="btn primary" type="button" id="open-visual">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5"/><path d="M16 3h5v5"/><path d="M8 21H3v-5"/><path d="M16 21h5v-5"/></svg>
               Abrir visual em tela cheia
             </button>
           </div>
+          <div class="anim-row">
+            <span class="label" id="icaro-label">Cena Loop Ícaro</span>
+            <button type="button" class="anim-btn" id="icaro-mono" aria-pressed="true"><span class="dot" aria-hidden="true"></span>Preto e branco (como o vídeo)</button>
+            <button class="btn" type="button" id="dl-icaro-video">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20" fill="currentColor" stroke="none"/><path d="M4 20h16" opacity="0"/></svg>
+              Vídeo do Loop Ícaro (WebM)
+            </button>
+          </div>
+          <p class="name-hint" id="icaro-note">A cena “Loop Ícaro” recria o loop oficial do Ícaro: a marca “im + ICARO MIRANDA” prateada sobre a grade curvada e a poeira bokeh, a câmera mergulhando nas letras até virarem formas metálicas desfocadas, as telas com a palavra triplicada — contorno, branco sólido, contorno — sobre o papel de parede de nomes, e o ciclo fechando no mesmo quadro da abertura. Com o preto e branco desligado, a cena usa as suas cores, fontes e o seu nome; o botão de vídeo grava um ciclo completo da cena.</p>
           <div class="anim-row">
             <span class="label" id="fx-label">Elementos do visual</span>
             <button type="button" class="reset-btn" id="fx-reset">Restaurar elementos</button>
@@ -1327,6 +1428,14 @@
               <button type="button" class="anim-btn fx-toggle" data-fx-toggle="poeira" aria-pressed="true"><span class="dot" aria-hidden="true"></span>Poeira dourada</button>
               <label class="slider-field">Intensidade <input type="range" min="0" max="100" step="1" value="55" data-fx-level="poeira" aria-label="Intensidade da poeira dourada" /> <span class="size-val" data-fx-val="poeira">55%</span></label>
             </div>
+            <div class="fx-row" data-fx-row="grade">
+              <button type="button" class="anim-btn fx-toggle" data-fx-toggle="grade" aria-pressed="true"><span class="dot" aria-hidden="true"></span>Grade curvada</button>
+              <label class="slider-field">Intensidade <input type="range" min="0" max="100" step="1" value="60" data-fx-level="grade" aria-label="Intensidade da grade curvada" /> <span class="size-val" data-fx-val="grade">60%</span></label>
+            </div>
+            <div class="fx-row" data-fx-row="bokeh">
+              <button type="button" class="anim-btn fx-toggle" data-fx-toggle="bokeh" aria-pressed="true"><span class="dot" aria-hidden="true"></span>Poeira bokeh</button>
+              <label class="slider-field">Intensidade <input type="range" min="0" max="100" step="1" value="65" data-fx-level="bokeh" aria-label="Intensidade da poeira bokeh" /> <span class="size-val" data-fx-val="bokeh">65%</span></label>
+            </div>
             <div class="fx-row" data-fx-row="formas">
               <button type="button" class="anim-btn fx-toggle" data-fx-toggle="formas" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Formas geométricas</button>
               <label class="slider-field">Intensidade <input type="range" min="0" max="100" step="1" value="50" data-fx-level="formas" aria-label="Intensidade das formas geométricas" /> <span class="size-val" data-fx-val="formas">50%</span></label>
@@ -1335,15 +1444,19 @@
               <button type="button" class="anim-btn fx-toggle" data-fx-toggle="ondas" aria-pressed="true"><span class="dot" aria-hidden="true"></span>Ondas de som</button>
               <label class="slider-field">Intensidade <input type="range" min="0" max="100" step="1" value="65" data-fx-level="ondas" aria-label="Intensidade das ondas de som" /> <span class="size-val" data-fx-val="ondas">65%</span></label>
             </div>
+            <div class="fx-row" data-fx-row="palavra3">
+              <button type="button" class="anim-btn fx-toggle" data-fx-toggle="palavra3" aria-pressed="true"><span class="dot" aria-hidden="true"></span>Palavra triplicada</button>
+              <label class="slider-field">Intensidade <input type="range" min="0" max="100" step="1" value="55" data-fx-level="palavra3" aria-label="Intensidade da palavra triplicada" /> <span class="size-val" data-fx-val="palavra3">55%</span></label>
+            </div>
           </div>
-          <p class="name-hint">Cada elemento pode ser ligado ou desligado e combinado com os outros: os elementos aparecem por baixo da logo no visual em tela cheia, na cor de destaque e na cor das letras escolhidas. Dentro do visual, toque na tela pra mostrar os botões de pausar, trocar a logo e fechar — eles somem sozinhos depois de alguns segundos. A intensidade e o que está ligado ficam salvos junto com o resto das configurações.</p>
+          <p class="name-hint">Cada elemento pode ser ligado ou desligado e combinado com os outros: os elementos aparecem por baixo da logo no visual em tela cheia, na cor de destaque e na cor das letras escolhidas. Dentro do visual, toque na tela pra mostrar os botões de pausar, trocar a logo e fechar — eles somem sozinhos depois de alguns segundos. A intensidade e o que está ligado ficam salvos junto com o resto das configurações. A grade curvada, a poeira bokeh e a palavra triplicada são os elementos novos: eles aparecem no visual normal e formam o fundo da cena Loop Ícaro.</p>
         </div>
       </section>
 
       <!-- Variações -->
       <section class="section">
         <h2>Variações da logo</h2>
-        <p class="lead">A mesma assinatura em versões para cada situação: cartaz escuro, material claro, impressão em uma cor só e o selo redondo para foto de perfil e adesivos. Toque numa variação para aplicar ela na prévia — e cada uma tem o próprio botão de download.</p>
+        <p class="lead">A mesma assinatura em versões para cada situação: cartaz escuro, material claro, impressão em uma cor só, selo redondo, horizontal, vertical, símbolo isolado, só o nome, marca d'água e versão agenda. Toque numa variação para selecionar — e cada uma tem o próprio botão de download em PNG.</p>
         <div class="grid">
           <div class="card var-card" data-variation="minha" tabindex="0" role="button" aria-label="Aplicar a edição pronta Noite azul na prévia">
             <div class="preview pv-myedit">
@@ -1435,6 +1548,105 @@
             </div>
             <div class="meta"><strong>Selo redondo</strong><span>Foto de perfil, adesivo e capa de destaque.</span><button type="button" class="btn dl-var" data-dl-var="selo">Baixar o selo (PNG)</button></div>
           </div>
+
+          <div class="card var-card" data-variation="horizontal" tabindex="0" role="button" aria-label="Selecionar variação horizontal">
+            <div class="preview pv-horiz"><div class="horiz-lockup" aria-hidden="true"><span class="h-sym"><i>●</i>im</span><span class="h-txt"><b class="hv-top">VEM AÍ</b><span class="hv-main">com Miranda</span></span></div></div>
+            <div class="meta"><strong>Horizontal</strong><span>Símbolo “im” + nome lado a lado — cabeçalho, capa e assinatura de vídeo.</span><button type="button" class="btn dl-var" data-dl-var="horizontal">Baixar esta versão (PNG)</button></div>
+          </div>
+          <div class="card var-card" data-variation="vertical" tabindex="0" role="button" aria-label="Selecionar variação vertical">
+            <div class="preview pv-stage"><div class="vert-lockup" aria-hidden="true"><div class="v-sym"><i>●</i>im</div><div class="v-name hv-full">VEM AÍ COM MIRANDA</div></div></div>
+            <div class="meta"><strong>Vertical / empilhada</strong><span>Símbolo sobre o nome — stories, cartaz estreito e embalagem.</span><button type="button" class="btn dl-var" data-dl-var="vertical">Baixar esta versão (PNG)</button></div>
+          </div>
+          <div class="card var-card" data-variation="simbolo" tabindex="0" role="button" aria-label="Selecionar símbolo isolado">
+            <div class="preview pv-stage"><div class="sym-only" aria-hidden="true"><i>●</i>im</div></div>
+            <div class="meta"><strong>Símbolo isolado “im”</strong><span>Só o monograma — ícone de app, avatar e favicon.</span><button type="button" class="btn dl-var" data-dl-var="simbolo">Baixar esta versão (PNG)</button></div>
+          </div>
+          <div class="card var-card" data-variation="wordmark" tabindex="0" role="button" aria-label="Selecionar só o nome">
+            <div class="preview pv-stage"><div class="wm-only" aria-hidden="true"><span class="hv-top2">VEM AÍ</span><span class="hv-main2">com Miranda</span></div></div>
+            <div class="meta"><strong>Só o nome (wordmark)</strong><span>Sem símbolo — rodapé, crédito e assinatura discreta.</span><button type="button" class="btn dl-var" data-dl-var="wordmark">Baixar esta versão (PNG)</button></div>
+          </div>
+          <div class="card var-card" data-variation="watermark" tabindex="0" role="button" aria-label="Selecionar marca d'água">
+            <div class="preview pv-watermark"><span class="wm-giant" aria-hidden="true">im</span><span class="wm-cap">Marca d'água sobre foto/vídeo</span></div>
+            <div class="meta"><strong>Marca d'água</strong><span>Símbolo gigante com pouca opacidade, transparente — pra pôr sobre fotos e vídeos sem atrapalhar.</span><button type="button" class="btn dl-var" data-dl-var="watermark">Baixar esta versão (PNG)</button></div>
+          </div>
+          <div class="card var-card" data-variation="agenda-var" tabindex="0" role="button" aria-label="Selecionar versão agenda">
+            <div class="preview pv-cream"><div class="agenda-mini" aria-hidden="true"><strong class="hv-full2">VEM AÍ COM MIRANDA</strong><ul><li>SÁB 06 · Martinópole</li><li>QUI 11 · Tianguá</li><li>SEX 19 · Sobral</li></ul></div></div>
+            <div class="meta"><strong>Versão agenda</strong><span>Logo compacta + linha de datas — pra divulgar a agenda do mês.</span><button type="button" class="btn dl-var" data-dl-var="agenda-var">Baixar esta versão (PNG)</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Flyer de show -->
+      <section class="section" id="flyer-show">
+        <h2>Flyer de show</h2>
+        <p class="lead">Monte o flyer do próximo show sem sair da página: o nome do artista entra gigante no topo (usa o nome da logo), data, hora e local vêm em bloco logo abaixo, e preço + QR Code de ingressos fecham o rodapé. Troque o modelo, envie a foto do artista como fundo e baixe no formato que você precisa — stories, feed ou impressão.</p>
+        <div class="flyer-layout">
+          <div class="flyer-form">
+            <div class="frow">
+              <label><span>Artista</span><input id="fly-artist" type="text" value="Ícaro Miranda" maxlength="40" /></label>
+              <label><span>Chamada (acima do nome)</span><input id="fly-kicker" type="text" value="Vem aí" maxlength="30" /></label>
+            </div>
+            <div class="frow">
+              <label><span>Dia da semana</span><input id="fly-weekday" type="text" value="Sábado" maxlength="20" /></label>
+              <label><span>Data</span><input id="fly-date" type="text" value="06 de dezembro" maxlength="30" /></label>
+            </div>
+            <div class="frow">
+              <label><span>Abertura</span><input id="fly-open" type="text" value="21h" maxlength="12" /></label>
+              <label><span>Início do show</span><input id="fly-start" type="text" value="23h" maxlength="12" /></label>
+            </div>
+            <div class="frow">
+              <label><span>Local</span><input id="fly-venue" type="text" value="Clube do Parque" maxlength="40" /></label>
+              <label><span>Cidade / bairro</span><input id="fly-city" type="text" value="Martinópole · CE" maxlength="40" /></label>
+            </div>
+            <div class="frow">
+              <label><span>Preço / ingresso</span><input id="fly-price" type="text" value="A partir de R$ 30" maxlength="40" /></label>
+              <label><span>@ do Instagram</span><input id="fly-insta" type="text" value="@icaromiranda" maxlength="40" /></label>
+            </div>
+            <label><span>Link de ingressos (gera o QR Code)</span><input id="fly-link" type="url" placeholder="https://…" maxlength="300" /></label>
+            <label><span>Agenda — uma data por linha: DATA · CIDADE (só no modelo Agenda)</span><textarea id="fly-agenda">SÁB 06 DEZ · Martinópole
+QUI 11 DEZ · Tianguá
+SEX 19 DEZ · Sobral
+QUI 25 DEZ · Martinópole
+SEX 26 DEZ · Martinópole</textarea></label>
+            <div class="frow">
+              <label><span>Modelo do flyer</span><select id="fly-template"><option value="palco">Palco escuro</option><option value="retro">Retrô / Paredão</option><option value="agenda">Agenda de shows</option></select></label>
+              <label><span>Foto do artista (fundo)</span><input id="fly-photo" type="file" accept="image/*" /></label>
+            </div>
+            <div class="flyer-dls" role="group" aria-label="Baixar flyer em PNG">
+              <button type="button" class="btn primary" data-flyer-dl="1080x1920">Stories 1080×1920</button>
+              <button type="button" class="btn" data-flyer-dl="1080x1350">Feed 1080×1350</button>
+              <button type="button" class="btn" data-flyer-dl="1080x1080">Quadrado 1080×1080</button>
+              <button type="button" class="btn" data-flyer-dl="1200x630">Paisagem 1200×630</button>
+              <button type="button" class="btn" data-flyer-dl="1748x2480">Impressão A5</button>
+              <button type="button" class="btn" data-flyer-dl="2480x3508">Impressão A4</button>
+            </div>
+            <p class="name-hint">Stories é 9:16, feed vertical 4:5 e quadrado 1:1. Paisagem 1200×630 serve de capa e link no WhatsApp. A5 e A4 já saem em alta resolução pra gráfica. O QR Code é gerado do link que você colar; sem link, o rodapé mostra só preço e Instagram. A foto enviada fica só neste aparelho, como fundo do flyer.</p>
+          </div>
+          <div class="flyer-preview-wrap">
+            <div class="flyer-preview tpl-palco" id="flyer-preview" role="img" aria-label="Prévia do flyer de show">
+              <div class="fp-artist"><small id="fp-kicker">Vem aí</small><span id="fp-artist">ÍCARO MIRANDA</span></div>
+              <div class="fp-block" id="fp-block">Sábado · 06 de dezembro<br />Abertura 21h · Show 23h<br />Clube do Parque — Martinópole · CE</div>
+              <div class="fp-agenda-list" id="fp-agenda" hidden></div>
+              <div class="fp-foot"><span id="fp-foot-txt">A partir de R$ 30<br />@icaromiranda</span><span class="fp-qr" id="fp-qr" hidden><img id="fp-qr-img" alt="QR Code para ingressos" /></span></div>
+            </div>
+            <p class="dl-note">Prévia ao vivo — o PNG baixado usa as cores, as fontes e o nome escolhidos na logo.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Encomende o seu -->
+      <section class="section" id="encomende">
+        <h2>Encomende o seu — dá pra ganhar uma grana com isso</h2>
+        <p class="lead">Você já está nos bastidores dos shows: produtor, dono de bar e o próprio artista precisam de flyer toda semana. Use esta página pra montar na hora e cobre pelos pacotes abaixo — valores de referência praticados por designers freelancers para shows e eventos locais.</p>
+        <div class="pack-grid">
+          <div class="pack"><strong>Show único</strong><span class="price">R$ 80–150</span><ul><li>1 flyer de show</li><li>1 story no mesmo visual</li></ul><p>Pra divulgar uma data só, rápido.</p></div>
+          <div class="pack"><strong>Divulgação do show</strong><span class="price">R$ 200–400</span><ul><li>Logo do evento/artista</li><li>1 flyer + 2 stories</li><li>Capa pra WhatsApp</li></ul><p>O pacote que os produtores mais pedem.</p></div>
+          <div class="pack"><strong>Kit do artista</strong><span class="price">R$ 500–1.000</span><ul><li>Logo + todas as variações</li><li>3 flyers</li><li>Visual em loop (WebM) pro telão</li></ul><p>Identidade completa pra começar a temporada.</p></div>
+          <div class="pack"><strong>Mensal</strong><span class="price">R$ 600–1.200<span style="font-size:.55em">/mês</span></span><ul><li>Agenda do mês ilustrada</li><li>Flyers de todas as datas</li><li>Stories semanais</li></ul><p>Renda recorrente acompanhando a agenda de shows.</p></div>
+        </div>
+        <div class="downloads">
+          <a class="btn primary" id="wa-order" href="https://wa.me/?text=Ol%C3%A1!%20Quero%20encomendar%20um%20flyer%2Flogo%20de%20show.%20Pode%20me%20passar%20os%20pacotes%3F" target="_blank" rel="noopener">Pedir pelo WhatsApp</a>
+          <span class="name-hint" style="margin:0;align-self:center">O botão abre a conversa já com a mensagem pronta — é só trocar pelo seu número no link quando for divulgar (formato wa.me/55DDDNUMERO).</span>
         </div>
       </section>
 
@@ -1497,7 +1709,7 @@
       </section>
 
       <footer>
-        O nome, as fontes, os tamanhos, as cores, o fundo, as camadas e a animação em loop da logo são editáveis nos controles acima da prévia — e os downloads acompanham todas as escolhas. Tudo que você configurar fica salvo neste navegador e volta quando você reabrir a página; o botão “Restaurar padrão”, logo abaixo da prévia, volta à logo original. Fontes da logo: na linha de cima — Bebas Neue, Anton, Archivo Black, Oswald e Alfa Slab One; na assinatura — Yellowtail, Pacifico, Great Vibes, Dancing Script, Caveat e Allura; na logo IM — Barlow Condensed Bold Italic e Oswald Bold Italic para o “VEM COM”, Archivo Thin Italic, Barlow Light Italic e Oswald Light Italic para o “MIRANDA”, e Baloo 2 para o monograma “im”. O visual em loop em tela cheia e os elementos dele (partículas flutuando, feixes de luz, estrelas, poeira dourada, formas geométricas e ondas de som) também fazem parte das configurações salvas. Para outro formato ou tamanho, é só pedir.
+        O nome, as fontes, os tamanhos, as cores, o fundo, as camadas e a animação em loop da logo são editáveis nos controles acima da prévia — e os downloads acompanham todas as escolhas. Tudo que você configurar fica salvo neste navegador e volta quando você reabrir a página; o botão “Restaurar padrão”, logo abaixo da prévia, volta à logo original. Fontes da logo: na linha de cima — Bebas Neue, Anton, Archivo Black, Oswald e Alfa Slab One; na assinatura — Yellowtail, Pacifico, Great Vibes, Dancing Script, Caveat e Allura; na logo IM — Barlow Condensed Bold Italic e Oswald Bold Italic para o “VEM COM”, Archivo Thin Italic, Barlow Light Italic e Oswald Light Italic para o “MIRANDA”, e Baloo 2 para o monograma “im”. O visual em loop em tela cheia e os elementos dele (partículas flutuando, feixes de luz, estrelas, poeira dourada, grade curvada, poeira bokeh, formas geométricas, ondas de som e palavra triplicada), a cena Loop Ícaro (em preto e branco como o vídeo oficial, ou nas suas cores) e a animação Mergulho também fazem parte das configurações salvas. As variações novas (horizontal, vertical, símbolo isolado, só o nome, marca d'água e agenda), o gerador de flyer de show (modelos Palco escuro, Retrô/Paredão e Agenda, com foto do artista, QR Code de ingressos e exportação em stories, feed, paisagem e A5/A4 pra impressão) e os pacotes da seção “Encomende o seu” completam a página. Para outro formato ou tamanho, é só pedir.
       </footer>
     </main>
 
@@ -1931,7 +2143,8 @@
             imLayers: (typeof imLayerState !== 'undefined' && imLayerState) ? imLayerState : null,
             fmt: (typeof textFmt !== 'undefined') ? textFmt : null,
             sizes: (typeof sizeState !== 'undefined' && sizeState) ? sizeState : null,
-            visual: (typeof getVisualSave === 'function') ? getVisualSave() : null
+            visual: (typeof getVisualSave === 'function') ? getVisualSave() : null,
+            flyer: (typeof getFlyerSave === 'function') ? getFlyerSave() : null
           };
           localStorage.setItem(SAVE_KEY, JSON.stringify(data));
         } catch (e) {}
@@ -2295,6 +2508,11 @@
           applyColors();
           applyStageBg();
         }
+        else if (id === 'horizontal' || id === 'vertical' || id === 'simbolo' || id === 'wordmark' || id === 'watermark' || id === 'agenda-var' || id === 'selo') {
+          activeLogo = 'principal'; applyLogoTab();
+          stageMode = 'stage'; applyStageBg();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
         else if (id === 'im') {
           currentColors = { ink: '#FFFFFF', accent: '#FFC400', bg: '#000000' };
           bgStyle = { type: 'solid' };
@@ -2345,6 +2563,12 @@
           }).then(function () {
             var base = slugifyName(logoDisplayName());
             if (id === 'im') downloadCanvas(renderIMLogo(), base + '-vem-com-miranda-im.png');
+            else if (id === 'horizontal') downloadCanvas(renderHorizontal(), base + '-horizontal.png');
+            else if (id === 'vertical') downloadCanvas(renderVertical(), base + '-vertical.png');
+            else if (id === 'simbolo') downloadCanvas(renderSymbolOnly(), base + '-simbolo.png');
+            else if (id === 'wordmark') downloadCanvas(renderWordmark(), base + '-so-nome.png');
+            else if (id === 'watermark') downloadCanvas(renderWatermark(), base + '-marca-dagua.png');
+            else if (id === 'agenda-var') downloadCanvas(renderAgendaVar(), base + '-agenda.png');
             else if (id === 'selo') downloadCanvas(renderBadge(), base + '-selo.png');
             else if (id === 'clara') downloadCanvas(renderLogo('light'), base + '-clara.png');
             else if (id === 'mono-w') downloadCanvas(renderLogo('custom', { ink: '#FFFFFF', accent: '#FFFFFF', bg: '#101010' }), base + '-mono-branca.png');
@@ -2395,6 +2619,22 @@
 
       // ---------- Exportar o loop em vídeo (WebM) ----------
       function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+      // Transição suave entre a e b (0 antes de a, 1 depois de b)
+      function sstep(a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+      // Curva do Mergulho: sobe suave, segura no fundo e volta
+      function diveCurve(p) {
+        if (p < 0.42) return sstep(0, 1, p / 0.42);
+        if (p > 0.58) return sstep(0, 1, (1 - p) / 0.42);
+        return 1;
+      }
+      // Mistura duas cores hexadecimais (f = quanto da segunda)
+      function mixHex(a, b, f) {
+        function ch(h, i) { return parseInt(h.substr(i, 2), 16); }
+        var r = Math.round(ch(a, 1) + (ch(b, 1) - ch(a, 1)) * f);
+        var g = Math.round(ch(a, 3) + (ch(b, 3) - ch(a, 3)) * f);
+        var bl = Math.round(ch(a, 5) + (ch(b, 5) - ch(a, 5)) * f);
+        return 'rgb(' + r + ',' + g + ',' + bl + ')';
+      }
 
       // Aplica o deslocamento/escala/rotação de uma camada em volta de um ponto âncora
       function applyLayerTf(ctx, cx, cy, key, u) {
@@ -2457,11 +2697,12 @@
         }
 
         // Movimento global conforme a animação
-        var scale = 1, dy = 0, rot = 0, alpha = 1;
+        var scale = 1, dy = 0, rot = 0, alpha = 1, diveK = 0;
         if (anim === 'pulso') scale = 1 + 0.0225 * (1 - Math.cos(t));
         if (anim === 'zoom') scale = 1 + 0.04 * (1 - Math.cos(t));
         if (anim === 'flutuar' || anim === 'holofote') dy = (-16 * (0.5 - 0.5 * Math.cos(t)) + 8) * u;
         if (anim === 'balanco') rot = 0.024 * Math.sin(t);
+        if (anim === 'mergulho') { diveK = diveCurve(p); scale = 1 + 1.35 * diveK; }
         if (anim === 'neon') {
           var ph = p % 1;
           if ((ph > 0.07 && ph < 0.09) || (ph > 0.42 && ph < 0.44)) alpha = 0.5;
@@ -2479,7 +2720,12 @@
         ctx.scale(gScale, gScale);
         ctx.rotate(rot);
         ctx.translate(-W / 2, -H / 2 + dy);
+        ctx.save();
+        if (anim === 'mergulho' && diveK > 0.02) {
+          try { ctx.filter = 'blur(' + (10 * diveK * u).toFixed(1) + 'px)'; } catch (e) {}
+        }
         drawGroups(ctx, W, H, ink, accent, anim, p, u);
+        ctx.restore();
         ctx.restore();
       }
 
@@ -2878,18 +3124,22 @@
         });
       });
       // ---------- Visual em loop (tela cheia) + elementos do visual ----------
-      var FX_KEYS = ['particulas', 'feixes', 'estrelas', 'poeira', 'formas', 'ondas'];
+      var FX_KEYS = ['particulas', 'feixes', 'estrelas', 'poeira', 'grade', 'bokeh', 'formas', 'ondas', 'palavra3'];
       function defaultFxState() {
         return {
           particulas: { on: true, level: 60 },
           feixes: { on: true, level: 70 },
           estrelas: { on: false, level: 50 },
           poeira: { on: true, level: 55 },
+          grade: { on: true, level: 60 },
+          bokeh: { on: true, level: 65 },
           formas: { on: false, level: 50 },
-          ondas: { on: true, level: 65 }
+          ondas: { on: true, level: 65 },
+          palavra3: { on: true, level: 55 }
         };
       }
       var fxState = defaultFxState();
+      var icaroMono = true; // cena Loop Ícaro travada em preto e branco, como o vídeo oficial
       var visualScene = 'principal'; // 'principal' | 'im' | 'alternando'
       var loopView = document.getElementById('loop-view');
       var loopCanvas = document.getElementById('loop-canvas');
@@ -2902,7 +3152,7 @@
       function getVisualSave() {
         var fx = {};
         FX_KEYS.forEach(function (k) { fx[k] = { on: !!fxState[k].on, level: fxState[k].level }; });
-        return { scene: visualScene, fx: fx };
+        return { scene: visualScene, fx: fx, icaroMono: icaroMono };
       }
       function syncVisualUI() {
         document.querySelectorAll('[data-vscene]').forEach(function (b) {
@@ -2918,10 +3168,13 @@
           var val = document.querySelector('[data-fx-val="' + k + '"]');
           if (val) val.textContent = fxState[k].level + '%';
         });
+        var mb = document.getElementById('icaro-mono');
+        if (mb) mb.setAttribute('aria-pressed', icaroMono ? 'true' : 'false');
       }
       function applyVisualSave(sv) {
         if (!sv) return;
-        if (sv.scene === 'principal' || sv.scene === 'im' || sv.scene === 'alternando') visualScene = sv.scene;
+        if (sv.scene === 'principal' || sv.scene === 'im' || sv.scene === 'alternando' || sv.scene === 'icaro') visualScene = sv.scene;
+        if (typeof sv.icaroMono === 'boolean') icaroMono = sv.icaroMono;
         if (sv.fx) {
           FX_KEYS.forEach(function (k) {
             var f = sv.fx[k];
@@ -2936,6 +3189,7 @@
       function resetVisual() {
         fxState = defaultFxState();
         visualScene = 'principal';
+        icaroMono = true;
         syncVisualUI();
         saveState();
       }
@@ -2957,6 +3211,12 @@
       });
       var fxResetBtn = document.getElementById('fx-reset');
       if (fxResetBtn) fxResetBtn.addEventListener('click', resetVisual);
+      var icaroMonoBtn = document.getElementById('icaro-mono');
+      if (icaroMonoBtn) icaroMonoBtn.addEventListener('click', function () {
+        icaroMono = !icaroMono;
+        syncVisualUI();
+        saveState();
+      });
       syncVisualUI();
 
       // Campos dos elementos: posições em frações da tela, pra servirem em qualquer tamanho
@@ -2970,10 +3230,301 @@
         for (i = 0; i < 90; i++) P_STAR.push({ x: Math.random(), y: Math.random(), r: fxRnd(0.9, 2.3), ph: fxRnd(0, 6.283), sp: fxRnd(0.5, 1.7) });
         for (i = 0; i < 12; i++) P_SHAPE.push({ x: fxRnd(0.04, 0.96), y: fxRnd(0.06, 0.88), s: fxRnd(16, 62), ty: i % 4, rot: fxRnd(0, 6.283), vr: fxRnd(-0.22, 0.22), ph: fxRnd(0, 6.283) });
       })();
+      // Poeira bokeh do visual normal: bolhas suaves desfocadas subindo devagar
+      var P_BOKEH = [];
+      (function seedBokeh() {
+        for (var i = 0; i < 42; i++) P_BOKEH.push({ x: Math.random(), y: Math.random(), r: fxRnd(2, 16), s: fxRnd(0.004, 0.012), ph: fxRnd(0, 6.283), tw: fxRnd(0.5, 1.6), ac: i % 3 === 0 });
+      })();
+      // Poeira da cena Loop Ícaro: pontinhos finos + bokeh grande, todos flutuando devagar
+      var P_IDUST = [];
+      (function seedIDust() {
+        for (var i = 0; i < 120; i++) {
+          var bk = i % 5 === 0;
+          P_IDUST.push({ x: Math.random(), y: Math.random(), r: bk ? fxRnd(7, 17) : fxRnd(0.7, 2.6), bk: bk, k: 1 + Math.floor(Math.random() * 3), ph: fxRnd(0, 6.283), a: fxRnd(0.35, 1) });
+        }
+      })();
+
+      // Grade em perspectiva curvada (parede de cilindro/túnel): linhas finas, mais visíveis nas bordas
+      function drawCurvedGrid(ctx, W, H, colorHex, alphaScale, shift) {
+        var cx = W / 2, cy = H / 2, i, f, x, y, edge;
+        ctx.save();
+        ctx.lineWidth = 1;
+        var N = 14;
+        for (i = -N; i <= N; i++) {
+          if (i === 0) continue;
+          f = i / N;
+          x = cx + Math.sign(f) * Math.pow(Math.abs(f), 1.35) * W * 0.66 + shift * f;
+          edge = Math.abs(f);
+          ctx.strokeStyle = hexToRgbaAnim(colorHex, alphaScale * (0.25 + 0.75 * edge));
+          ctx.beginPath();
+          ctx.moveTo(x + (x - cx) * 0.05, -H * 0.06);
+          ctx.quadraticCurveTo(x + (x - cx) * 0.16, cy, x + (x - cx) * 0.05, H * 1.06);
+          ctx.stroke();
+        }
+        var M = 9;
+        for (i = -M; i <= M; i++) {
+          if (i === 0) continue;
+          f = i / M;
+          y = cy + Math.sign(f) * Math.pow(Math.abs(f), 1.5) * H * 0.62;
+          edge = Math.abs(f);
+          ctx.strokeStyle = hexToRgbaAnim(colorHex, alphaScale * (0.25 + 0.75 * edge));
+          ctx.beginPath();
+          ctx.moveTo(-W * 0.05, y + (y - cy) * 0.04);
+          ctx.quadraticCurveTo(cx, y + (y - cy) * 0.14, W * 1.05, y + (y - cy) * 0.04);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Palavra em três fileiras: contorno, sólido, contorno (as telas do loop do Ícaro)
+      function drawTripleWord(ctx, cx, cy, word, fontPx, color, alpha, fitW, family) {
+        ctx.save();
+        ctx.font = 'italic 700 ' + Math.round(fontPx) + 'px "' + family + '", sans-serif';
+        try { ctx.letterSpacing = '2px'; } catch (e) {}
+        var w = ctx.measureText(word).width;
+        var sc = w > fitW ? fitW / w : 1;
+        ctx.translate(cx, cy);
+        ctx.scale(sc, sc);
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        var dy = fontPx * 1.06;
+        ctx.lineWidth = Math.max(1.2, fontPx * 0.045);
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.strokeText(word, 0, -dy);
+        ctx.fillText(word, 0, 0);
+        ctx.strokeText(word, 0, dy);
+        ctx.restore();
+      }
+
+      // ---------- Cena Loop Ícaro: recriação do loop oficial do Ícaro ----------
+      var ICARO_CYCLE_S = 24; // segundos de um ciclo completo da cena
+      function icaroOpts() {
+        return {
+          mono: icaroMono,
+          ink: currentColors.ink,
+          accent: currentColors.accent,
+          bg: currentColors.bg,
+          gradeOn: !!(fxState.grade && fxState.grade.on),
+          gradeLevel: fxState.grade ? fxState.grade.level : 60,
+          bokehOn: !!(fxState.bokeh && fxState.bokeh.on),
+          bokehLevel: fxState.bokeh ? fxState.bokeh.level : 65,
+          palavra3On: !!(fxState.palavra3 && fxState.palavra3.on)
+        };
+      }
+      // Desenha um quadro da cena na fase p (0..1). Tudo é função de p, com ciclos
+      // inteiros por volta: o quadro de p=1 é igual ao de p=0, o loop fecha sem corte.
+      function drawIcaroScene(ctx, W, H, p, o) {
+        var mono = o.mono;
+        var ink = mono ? '#FFFFFF' : o.ink;
+        var accent = mono ? '#EDEDED' : o.accent;
+        ctx.fillStyle = mono ? '#000000' : o.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Envelopes do ciclo: mergulho, telas de palavra e presença da logo
+        var dive = sstep(0.26, 0.46, p) * (1 - sstep(0.54, 0.72, p));
+        var t1 = 0, t2 = 0;
+        if (o.palavra3On) {
+          t1 = sstep(0.745, 0.775, p) * (1 - sstep(0.835, 0.862, p));
+          t2 = sstep(0.878, 0.905, p) * (1 - sstep(0.945, 0.972, p));
+        }
+        var wp = Math.max(t1, t2);
+        var logoA = o.palavra3On ? Math.min(1, (1 - sstep(0.72, 0.755, p)) + sstep(0.955, 0.995, p)) : 1;
+
+        // Papel de parede: fileiras diagonais de ICARO MIRANDA em cinza bem escuro
+        if (wp > 0.01) {
+          ctx.save();
+          ctx.translate(W / 2, H / 2);
+          ctx.rotate(-0.30);
+          ctx.translate(-W / 2, -H / 2);
+          var fs = Math.max(11, H * 0.030);
+          ctx.font = '600 ' + Math.round(fs) + 'px "Archivo", sans-serif';
+          try { ctx.letterSpacing = '1px'; } catch (e) {}
+          ctx.fillStyle = mono ? 'rgba(150,150,150,' + (0.13 * wp).toFixed(3) + ')' : hexToRgbaAnim(o.ink, 0.10 * wp);
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'alphabetic';
+          var unit = 'ICARO MIRANDA    •    ';
+          var uw = ctx.measureText(unit).width || 200;
+          var rowH = fs * 2.6;
+          var driftY = (p * rowH * 4) % rowH;
+          var rows = Math.ceil((H * 1.7) / rowH) + 2;
+          var cols = Math.ceil((W * 1.7) / uw) + 1;
+          for (var ry = 0; ry < rows; ry++) {
+            var yy = -H * 0.35 + ry * rowH + driftY;
+            var off = (ry % 2) * uw * 0.5 - ((p * uw * 2) % uw);
+            for (var cx2 = 0; cx2 < cols; cx2++) ctx.fillText(unit, -W * 0.35 + off + cx2 * uw, yy);
+          }
+          ctx.restore();
+        }
+
+        // Grade curvada (some sob o papel de parede e enfraquece no fundo do mergulho)
+        if (o.gradeOn) {
+          var gA = (0.05 + 0.17 * (o.gradeLevel / 100)) * (1 - wp) * (1 - 0.55 * dive);
+          if (gA > 0.004) drawCurvedGrid(ctx, W, H, mono ? '#CFCFCF' : o.ink, gA, Math.sin(p * Math.PI * 2) * W * 0.004);
+        }
+
+        // Luz cinza suave à esquerda
+        var lx = W * 0.14, ly = H * 0.40, lr = Math.max(W, H) * 0.52;
+        var lg2 = ctx.createRadialGradient(lx, ly, 0, lx, ly, lr);
+        lg2.addColorStop(0, mono ? 'rgba(255,255,255,0.10)' : hexToRgbaAnim(o.accent, 0.10));
+        lg2.addColorStop(1, mono ? 'rgba(255,255,255,0)' : hexToRgbaAnim(o.accent, 0));
+        ctx.fillStyle = lg2;
+        ctx.fillRect(0, 0, W, H);
+
+        // Poeira o tempo todo: pontinhos finos e bokeh desfocado flutuando devagar
+        if (o.bokehOn) {
+          var lvB = o.bokehLevel / 100;
+          var nB = Math.floor(P_IDUST.length * (0.25 + 0.75 * lvB));
+          for (var di = 0; di < nB; di++) {
+            var dd2 = P_IDUST[di];
+            var dxp = fxWrap(dd2.x + Math.sin(p * Math.PI * 2 + dd2.ph) * 0.012) * W;
+            var dyp = fxWrap(dd2.y + Math.cos(p * Math.PI * 2 + dd2.ph * 1.7) * 0.010) * H;
+            var twA = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(p * Math.PI * 2 * dd2.k + dd2.ph));
+            var aB = (mono ? (0.10 + 0.50 * lvB) : (0.08 + 0.40 * lvB)) * twA * dd2.a;
+            if (dd2.bk) {
+              var rr = dd2.r * (H / 900) * (0.8 + 0.5 * lvB);
+              var bkc = mono ? '255,255,255' : null;
+              var rg = ctx.createRadialGradient(dxp, dyp, 0, dxp, dyp, rr);
+              if (bkc) {
+                rg.addColorStop(0, 'rgba(' + bkc + ',' + (aB * 0.8).toFixed(3) + ')');
+                rg.addColorStop(1, 'rgba(' + bkc + ',0)');
+              } else {
+                var bcol = di % 3 === 0 ? o.accent : o.ink;
+                rg.addColorStop(0, hexToRgbaAnim(bcol, aB * 0.8));
+                rg.addColorStop(1, hexToRgbaAnim(bcol, 0));
+              }
+              ctx.fillStyle = rg;
+              ctx.beginPath(); ctx.arc(dxp, dyp, rr, 0, Math.PI * 2); ctx.fill();
+            } else {
+              ctx.fillStyle = mono ? 'rgba(255,255,255,' + aB.toFixed(3) + ')' : hexToRgbaAnim(o.ink, aB);
+              ctx.beginPath(); ctx.arc(dxp, dyp, dd2.r * (H / 900), 0, Math.PI * 2); ctx.fill();
+            }
+          }
+        }
+
+        // Medidas da marca: monograma im + ICARO / nome, nas fontes escolhidas
+        var S = H * 0.36;
+        var monoFont = '800 ' + Math.round(S) + 'px "Baloo 2", sans-serif';
+        var vemPx = S * 0.46, mirPx = S * 0.485;
+        var vemFont = 'italic ' + currentImBold.weight + ' ' + Math.round(vemPx) + 'px "' + currentImBold.family + '", sans-serif';
+        var mirFont = 'italic ' + currentImLight.weight + ' ' + Math.round(mirPx) + 'px "' + currentImLight.family + '", sans-serif';
+        var line1 = 'ICARO';
+        var line2 = currentMain.trim() ? caseTextIM(currentMain.trim()) : 'MIRANDA';
+        ctx.textBaseline = 'alphabetic';
+        ctx.font = monoFont;
+        try { ctx.letterSpacing = Math.round(-S * 0.085) + 'px'; } catch (e) {}
+        var monoW = ctx.measureText('im').width;
+        ctx.font = vemFont;
+        try { ctx.letterSpacing = '1px'; } catch (e) {}
+        var w1 = ctx.measureText(line1).width;
+        ctx.font = mirFont;
+        try { ctx.letterSpacing = '2px'; } catch (e) {}
+        var w2 = ctx.measureText(line2).width;
+        var gap = S * 0.17;
+        var groupW = monoW + gap + Math.max(w1, w2);
+        var fit = Math.min(1, (W * 0.88) / groupW, (H * 0.66) / S);
+        var monoCx = -groupW / 2 + monoW / 2;
+        var monoBase = S * 0.30;
+        var textX = -groupW / 2 + monoW + gap;
+        var line1Base = -S * 0.04;
+        var line2Base = line1Base + mirPx * 1.02;
+
+        // Gradiente metálico do monograma (prata no modo vídeo; tons da cor das letras no modo colorido)
+        var mg = ctx.createLinearGradient(0, monoBase - S * 0.88, 0, monoBase + S * 0.12);
+        if (mono) {
+          mg.addColorStop(0, '#FAFAFA');
+          mg.addColorStop(0.35, '#D9D9D9');
+          mg.addColorStop(0.62, '#9A9A9A');
+          mg.addColorStop(1, '#5F5F5F');
+        } else {
+          mg.addColorStop(0, mixHex(o.ink, '#FFFFFF', 0.62));
+          mg.addColorStop(0.35, mixHex(o.ink, '#FFFFFF', 0.22));
+          mg.addColorStop(0.62, o.ink);
+          mg.addColorStop(1, mixHex(o.ink, '#000000', 0.45));
+        }
+
+        // Câmera: aproximação lenta, mergulho nas letras com desfoque e retorno nítido
+        var push = 0.10 * sstep(0, 0.26, p) * (1 - sstep(0.72, 1, p));
+        var zz = (1 + push) * (1 + 3.3 * dive) * fit;
+        var panX = Math.sin(p * Math.PI * 4) * W * 0.018 * dive;
+        var panY = Math.sin(p * Math.PI * 4 + 1.3) * H * 0.014 * dive;
+        var blurT = 15 * dive * (H / 900);
+        var monoHidden = !!(typeof imLayerState !== 'undefined' && imLayerState && imLayerState.mono && imLayerState.mono.hidden);
+        var dotHidden = !!(typeof imLayerState !== 'undefined' && imLayerState && imLayerState.dot && imLayerState.dot.hidden);
+
+        if (logoA > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = logoA;
+          ctx.translate(W / 2 + panX, H / 2 + panY);
+          ctx.scale(zz, zz);
+          ctx.translate(0, -S * 0.03);
+          // Fantasma gigante e desfocado no fundo do mergulho (o túnel abstrato)
+          if (dive > 0.45 && !monoHidden) {
+            ctx.save();
+            ctx.globalAlpha = logoA * ((dive - 0.45) / 0.55) * 0.38;
+            try { ctx.filter = 'blur(' + (30 * (H / 900) / Math.max(zz, 1)).toFixed(1) + 'px)'; } catch (e) {}
+            ctx.translate(Math.sin(p * Math.PI * 4 + 0.7) * S * 0.22, Math.cos(p * Math.PI * 4) * S * 0.16);
+            ctx.scale(2.15, 2.15);
+            ctx.font = monoFont;
+            try { ctx.letterSpacing = Math.round(-S * 0.085) + 'px'; } catch (e) {}
+            ctx.textAlign = 'center';
+            ctx.fillStyle = mg;
+            ctx.fillText('im', monoCx, monoBase);
+            ctx.restore();
+          }
+          if (blurT > 0.3) {
+            try { ctx.filter = 'blur(' + (blurT / Math.max(zz, 1)).toFixed(1) + 'px)'; } catch (e) {}
+          }
+          if (!monoHidden) {
+            ctx.save();
+            ctx.shadowColor = 'rgba(0,0,0,0.55)';
+            ctx.shadowBlur = S * 0.15;
+            ctx.shadowOffsetY = S * 0.03;
+            ctx.font = monoFont;
+            try { ctx.letterSpacing = Math.round(-S * 0.085) + 'px'; } catch (e) {}
+            ctx.textAlign = 'center';
+            ctx.fillStyle = mg;
+            ctx.fillText('im', monoCx, monoBase);
+            ctx.restore();
+            if (!dotHidden) {
+              ctx.fillStyle = accent;
+              ctx.beginPath();
+              ctx.ellipse(monoCx - S * 0.31, monoBase - S * 0.88, S * 0.145, S * 0.105, -0.32, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.textAlign = 'left';
+          ctx.fillStyle = ink;
+          ctx.font = vemFont;
+          try { ctx.letterSpacing = '1px'; } catch (e) {}
+          ctx.fillText(line1, textX, line1Base);
+          ctx.font = mirFont;
+          try { ctx.letterSpacing = '2px'; } catch (e) {}
+          ctx.fillText(line2, textX, line2Base);
+          ctx.restore();
+        }
+
+        // Telas da palavra triplicada, alternando o nome e ICARO
+        if (t1 > 0.01) drawTripleWord(ctx, W / 2, H / 2, line2, Math.min(H * 0.30, W * 0.19), ink, t1 * 0.97, W * 0.9, currentImBold.family);
+        if (t2 > 0.01) drawTripleWord(ctx, W / 2, H / 2, 'ICARO', Math.min(H * 0.30, W * 0.19), ink, t2 * 0.97, W * 0.9, currentImBold.family);
+
+        // Vinheta escurecendo os cantos
+        var vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.40, W / 2, H / 2, Math.max(W, H) * 0.76);
+        vg.addColorStop(0, 'rgba(0,0,0,0)');
+        vg.addColorStop(1, 'rgba(0,0,0,' + (mono ? '0.62' : '0.45') + ')');
+        ctx.fillStyle = vg;
+        ctx.fillRect(0, 0, W, H);
+      }
 
       function drawFxFrame() {
         if (!loopCtx || !loopW || !loopH) return;
         var ctx = loopCtx, W = loopW, H = loopH, t = fxTime;
+        // Cena Loop Ícaro: o canvas desenha a cena inteira (fundo, grade, poeira, marca e palavras)
+        if (visualScene === 'icaro') {
+          drawIcaroScene(ctx, W, H, (t % ICARO_CYCLE_S) / ICARO_CYCLE_S, icaroOpts());
+          return;
+        }
         var spd = 3000 / (animDuration || 3000);
         var accent = currentColors.accent, ink = currentColors.ink;
         var i, n, lv, a;
@@ -2993,6 +3544,10 @@
         ctx.fillStyle = glow;
         ctx.fillRect(0, 0, W, H);
 
+        // Grade curvada em perspectiva, respirando devagar atrás da logo
+        if (fxState.grade.on) {
+          drawCurvedGrid(ctx, W, H, ink, 0.06 + 0.22 * (fxState.grade.level / 100), Math.sin(t * 0.35 * spd) * W * 0.004);
+        }
         // Estrelas cintilando
         if (fxState.estrelas.on) {
           lv = fxState.estrelas.level / 100;
@@ -3085,6 +3640,30 @@
             ctx.fill();
           }
         }
+        // Poeira bokeh: bolhas suaves desfocadas subindo e cintilando
+        if (fxState.bokeh.on) {
+          lv = fxState.bokeh.level / 100;
+          n = Math.floor(P_BOKEH.length * lv);
+          for (i = 0; i < n; i++) {
+            var bk2 = P_BOKEH[i];
+            var bx2 = fxWrap(bk2.x + Math.sin(t * 0.24 * spd + bk2.ph) * 0.008) * W;
+            var by2 = fxWrap(bk2.y - t * bk2.s * spd) * H;
+            var twB = 0.55 + 0.45 * Math.sin(t * bk2.tw * spd + bk2.ph);
+            var ba2 = (0.05 + 0.15 * lv) * twB;
+            var brad = bk2.r * (0.8 + 0.5 * lv);
+            var bcol2 = bk2.ac ? accent : ink;
+            if (brad < 4) {
+              ctx.fillStyle = hexToRgbaAnim(bcol2, Math.min(1, ba2 * 2.2));
+              ctx.beginPath(); ctx.arc(bx2, by2, brad, 0, Math.PI * 2); ctx.fill();
+            } else {
+              var bg2 = ctx.createRadialGradient(bx2, by2, 0, bx2, by2, brad);
+              bg2.addColorStop(0, hexToRgbaAnim(bcol2, ba2));
+              bg2.addColorStop(1, hexToRgbaAnim(bcol2, 0));
+              ctx.fillStyle = bg2;
+              ctx.beginPath(); ctx.arc(bx2, by2, brad, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+        }
         // Ondas de som: barras de equalizador na base da tela
         if (fxState.ondas.on) {
           lv = fxState.ondas.level / 100;
@@ -3094,6 +3673,16 @@
             var h = (0.10 + 0.90 * v) * maxH;
             ctx.fillStyle = hexToRgbaAnim(accent, 0.16 + 0.34 * lv);
             ctx.fillRect(i * bw + bw * 0.18, H - h, bw * 0.64, h);
+          }
+        }
+        // Palavra triplicada ao fundo: contorno, sólido, contorno — alternando o nome e ICARO
+        if (fxState.palavra3.on) {
+          var lv3 = fxState.palavra3.level / 100;
+          var cyc3 = 11, lt3 = t % cyc3, idx3 = Math.floor(t / cyc3);
+          var env3 = sstep(0, 1, lt3) * (1 - sstep(4.4, 5.4, lt3));
+          if (env3 > 0.01) {
+            var word3 = idx3 % 2 === 0 ? (currentMain.trim() ? caseTextIM(currentMain.trim()) : 'MIRANDA') : 'ICARO';
+            drawTripleWord(ctx, W / 2, H * 0.46, word3, Math.min(H * 0.24, W * 0.16), ink, env3 * (0.25 + 0.55 * lv3), W * 0.92, currentImBold.family);
           }
         }
       }
@@ -3242,13 +3831,84 @@
       var loopSwitchBtn = document.getElementById('loop-switch');
       if (loopSwitchBtn) loopSwitchBtn.addEventListener('click', function (e) {
         e.stopPropagation();
-        visualScene = visualScene === 'principal' ? 'im' : (visualScene === 'im' ? 'alternando' : 'principal');
+        visualScene = visualScene === 'principal' ? 'im' : (visualScene === 'im' ? 'alternando' : (visualScene === 'alternando' ? 'icaro' : 'principal'));
         syncVisualUI();
         saveState();
         buildLoopScenes();
         requestAnimationFrame(function () { fixAllCloneLayers(); });
         pokeLoopControls();
       });
+      // ---------- Gravar a cena Loop Ícaro em vídeo (WebM, um ciclo completo) ----------
+      var dlIcaroBtn = document.getElementById('dl-icaro-video');
+      var icaroNote = document.getElementById('icaro-note');
+      var icaroNoteOriginal = icaroNote ? icaroNote.textContent : '';
+      if (dlIcaroBtn) dlIcaroBtn.addEventListener('click', function () {
+        if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
+          if (icaroNote) icaroNote.textContent = 'Este navegador não grava vídeo por aqui. Abra o visual em tela cheia na cena Loop Ícaro e grave a tela do celular com ele rodando.';
+          return;
+        }
+        var label = dlIcaroBtn.innerHTML;
+        dlIcaroBtn.disabled = true;
+        dlIcaroBtn.textContent = 'Gravando o Loop Ícaro…';
+        document.fonts.ready.then(function () {
+          return Promise.all([
+            document.fonts.load('800 100px "Baloo 2"'),
+            document.fonts.load('italic ' + currentImBold.weight + ' 100px "' + currentImBold.family + '"'),
+            document.fonts.load('italic ' + currentImLight.weight + ' 100px "' + currentImLight.family + '"')
+          ]);
+        }).then(function () {
+          var W = 1600, H = 900, DUR = ICARO_CYCLE_S * 1000;
+          var canvas = document.createElement('canvas');
+          canvas.width = W; canvas.height = H;
+          var ctx = canvas.getContext('2d');
+          var opts = icaroOpts();
+          drawIcaroScene(ctx, W, H, 0, opts);
+          var stream = canvas.captureStream(30);
+          var mime = '';
+          ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].forEach(function (m) {
+            if (!mime && window.MediaRecorder.isTypeSupported(m)) mime = m;
+          });
+          var rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 6000000 } : { videoBitsPerSecond: 6000000 });
+          var chunks = [];
+          rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+          rec.onstop = function () {
+            var blob = new Blob(chunks, { type: 'video/webm' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = slugifyName(logoDisplayName()) + '-loop-icaro.webm';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+            dlIcaroBtn.disabled = false;
+            dlIcaroBtn.innerHTML = label;
+            if (icaroNote) {
+              icaroNote.textContent = 'Vídeo do Loop Ícaro baixado: um ciclo completo de ' + ICARO_CYCLE_S + ' segundos que termina no mesmo quadro em que começa — no player ou editor, ative a repetição (loop) pra ele tocar sem parar.';
+              setTimeout(function () { icaroNote.textContent = icaroNoteOriginal; }, 9000);
+            }
+          };
+          var start = null;
+          function frame(ts) {
+            if (start === null) start = ts;
+            var elapsed = ts - start;
+            var pr = Math.min(elapsed / DUR, 1);
+            drawIcaroScene(ctx, W, H, pr % 1, opts);
+            if (elapsed < DUR) {
+              requestAnimationFrame(frame);
+            } else {
+              drawIcaroScene(ctx, W, H, 0, opts);
+              setTimeout(function () { if (rec.state !== 'inactive') rec.stop(); }, 120);
+            }
+          }
+          rec.start(200);
+          requestAnimationFrame(frame);
+        }).catch(function () {
+          dlIcaroBtn.disabled = false;
+          dlIcaroBtn.innerHTML = label;
+        });
+      });
+
       if (loopView) {
         loopView.addEventListener('pointermove', pokeLoopControls);
         loopView.addEventListener('pointerdown', pokeLoopControls);
@@ -3335,6 +3995,226 @@
       var myEditBtn = document.getElementById('apply-myedit');
       if (myEditBtn) myEditBtn.addEventListener('click', function (e) { e.stopPropagation(); applyMyEdit(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
 
+      // ---------- Novas variações em PNG ----------
+      function fitFont(ctx, text, family, weight, maxW, startPx, italic) {
+        var px = startPx;
+        while (px > 18) { ctx.font = (italic ? 'italic ' : '') + weight + ' ' + px + 'px "' + family + '", sans-serif'; if (ctx.measureText(text).width <= maxW || !text) break; px -= 6; }
+        return px;
+      }
+      function baseCanvas(W, H, bg) { var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d'); if (bg) { x.fillStyle = bg; x.fillRect(0, 0, W, H); } return [c, x]; }
+      function renderHorizontal() {
+        var r = baseCanvas(2400, 900, currentColors.bg), c = r[0], x = r[1];
+        x.textBaseline = 'middle';
+        x.fillStyle = currentColors.accent; x.beginPath(); x.ellipse(330, 300, 95, 70, -0.32, 0, Math.PI * 2); x.fill();
+        x.fillStyle = currentColors.ink; x.textAlign = 'center'; x.font = '800 430px "Baloo 2", sans-serif';
+        try { x.letterSpacing = '-26px'; } catch (e) {}
+        x.fillText('im', 430, 500);
+        x.textAlign = 'left'; try { x.letterSpacing = '6px'; } catch (e) {}
+        var top = caseText(currentTop.trim() || 'VEM AÍ');
+        fitFont(x, top, currentDisplay.family, effDisplayWeight(), 1500, 210, textFmt.topItalic);
+        x.fillStyle = currentColors.ink; x.fillText(top, 760, 360);
+        var nm = (currentPrefix.trim() ? currentPrefix.trim() + ' ' : '') + (currentMain.trim() || 'Miranda');
+        x.font = (textFmt.mainItalic ? 'italic ' : '') + effScriptWeight() + ' 190px "' + currentScript.family + '", cursive';
+        x.fillStyle = currentColors.accent; x.fillText(caseText(nm), 760, 580);
+        return c;
+      }
+      function renderVertical() {
+        var r = baseCanvas(1400, 1600, currentColors.bg), c = r[0], x = r[1];
+        x.textAlign = 'center'; x.textBaseline = 'middle';
+        x.fillStyle = currentColors.accent; x.beginPath(); x.ellipse(560, 250, 110, 80, -0.32, 0, Math.PI * 2); x.fill();
+        x.fillStyle = currentColors.ink; x.font = '800 560px "Baloo 2", sans-serif';
+        try { x.letterSpacing = '-34px'; } catch (e) {}
+        x.fillText('im', 700, 560);
+        try { x.letterSpacing = '10px'; } catch (e) {}
+        var full = caseText(logoDisplayName().toUpperCase());
+        fitFont(x, full, currentDisplay.family, effDisplayWeight(), 1180, 120, textFmt.topItalic);
+        x.fillText(full, 700, 1020);
+        x.strokeStyle = currentColors.accent; x.lineWidth = 8; x.beginPath(); x.moveTo(420, 1140); x.lineTo(980, 1140); x.stroke();
+        x.font = '400 64px "Archivo", sans-serif'; x.fillStyle = currentColors.accent; x.fillText('★', 700, 1260);
+        return c;
+      }
+      function renderSymbolOnly() {
+        var r = baseCanvas(1200, 1200, currentColors.bg), c = r[0], x = r[1];
+        x.textAlign = 'center'; x.textBaseline = 'middle';
+        x.fillStyle = currentColors.accent; x.beginPath(); x.ellipse(400, 330, 130, 95, -0.32, 0, Math.PI * 2); x.fill();
+        x.fillStyle = currentColors.ink; x.font = '800 680px "Baloo 2", sans-serif';
+        try { x.letterSpacing = '-40px'; } catch (e) {}
+        x.fillText('im', 600, 640);
+        return c;
+      }
+      function renderWordmark() {
+        var r = baseCanvas(2400, 900, null), c = r[0], x = r[1];
+        x.textAlign = 'center'; x.textBaseline = 'middle';
+        var top = caseText(currentTop.trim() || 'VEM AÍ');
+        fitFont(x, top, currentDisplay.family, effDisplayWeight(), 2100, 300, textFmt.topItalic);
+        x.fillStyle = currentColors.ink; x.fillText(top, 1200, 300);
+        var nm = (currentPrefix.trim() ? currentPrefix.trim() + ' ' : '') + (currentMain.trim() || 'Miranda');
+        x.font = (textFmt.mainItalic ? 'italic ' : '') + effScriptWeight() + ' 260px "' + currentScript.family + '", cursive';
+        x.fillStyle = currentColors.accent; x.fillText(caseText(nm), 1200, 620);
+        return c;
+      }
+      function renderWatermark() {
+        var r = baseCanvas(1600, 1600, null), c = r[0], x = r[1];
+        x.textAlign = 'center'; x.textBaseline = 'middle'; x.globalAlpha = 0.16;
+        x.fillStyle = '#FFFFFF'; x.beginPath(); x.ellipse(560, 430, 170, 125, -0.32, 0, Math.PI * 2); x.fill();
+        x.font = '800 900px "Baloo 2", sans-serif';
+        try { x.letterSpacing = '-54px'; } catch (e) {}
+        x.fillText('im', 800, 860);
+        x.globalAlpha = 1;
+        return c;
+      }
+      function renderAgendaVar() {
+        var r = baseCanvas(1600, 1200, '#F6EAD2'), c = r[0], x = r[1];
+        x.textAlign = 'center'; x.fillStyle = '#16110B';
+        x.font = '400 110px "' + currentDisplay.family + '", sans-serif';
+        x.fillText(caseText(logoDisplayName().toUpperCase()), 800, 170);
+        x.strokeStyle = currentColors.accent; x.lineWidth = 10; x.beginPath(); x.moveTo(300, 250); x.lineTo(1300, 250); x.stroke();
+        var lines = flyerLines();
+        x.textAlign = 'left'; x.font = '600 72px "Archivo", sans-serif';
+        lines.slice(0, 6).forEach(function (ln, i) { x.fillText(ln, 180, 400 + i * 120); });
+        if (!lines.length) x.fillText('Agenda em breve', 180, 400);
+        return c;
+      }
+      function syncVarCards() {
+        var top = caseText(currentTop.trim() || 'VEM AÍ'), nm = (currentPrefix.trim() ? currentPrefix.trim() + ' ' : '') + (currentMain.trim() || 'Miranda'), full = caseText(logoDisplayName().toUpperCase());
+        document.querySelectorAll('.hv-top').forEach(function (e) { e.textContent = top; });
+        document.querySelectorAll('.hv-top2').forEach(function (e) { e.textContent = top; });
+        document.querySelectorAll('.hv-main').forEach(function (e) { e.textContent = caseText(nm); });
+        document.querySelectorAll('.hv-main2').forEach(function (e) { e.textContent = caseText(nm); });
+        document.querySelectorAll('.hv-full').forEach(function (e) { e.textContent = full; });
+        document.querySelectorAll('.hv-full2').forEach(function (e) { e.textContent = full; });
+      }
+      [nameTopInput, namePrefixInput, nameMainInput].forEach(function (inp) { if (inp) inp.addEventListener('input', syncVarCards); });
+
+      // ---------- Flyer de show ----------
+      var flyerPhoto = null; // HTMLImageElement da foto enviada (só em memória)
+      var FLY_IDS = ['fly-artist', 'fly-kicker', 'fly-weekday', 'fly-date', 'fly-open', 'fly-start', 'fly-venue', 'fly-city', 'fly-price', 'fly-insta', 'fly-link', 'fly-agenda', 'fly-template'];
+      function flyVal(id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; }
+      function flyerLines() { return flyVal('fly-agenda').split('\n').map(function (s) { return s.trim(); }).filter(Boolean); }
+      function getFlyerSave() { var o = {}; FLY_IDS.forEach(function (id) { o[id] = flyVal(id); }); return o; }
+      function applyFlyerSave(o) { if (!o) return; FLY_IDS.forEach(function (id) { if (o[id] != null) { var e = document.getElementById(id); if (e) e.value = o[id]; } }); syncFlyerPreview(); }
+      function qrUrl() { var l = flyVal('fly-link'); return l ? 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&data=' + encodeURIComponent(l) : ''; }
+      function syncFlyerPreview() {
+        var pv = document.getElementById('flyer-preview'); if (!pv) return;
+        var tpl = flyVal('fly-template') || 'palco';
+        pv.classList.toggle('tpl-retro', tpl === 'retro'); pv.classList.toggle('tpl-palco', tpl === 'palco'); pv.classList.toggle('tpl-agenda', tpl === 'agenda');
+        pv.style.backgroundImage = (flyerPhoto && tpl !== 'agenda') ? 'url(' + flyerPhoto.src + ')' : '';
+        document.getElementById('fp-kicker').textContent = flyVal('fly-kicker');
+        document.getElementById('fp-artist').textContent = (flyVal('fly-artist') || logoDisplayName()).toUpperCase();
+        document.getElementById('fp-block').innerHTML = '';
+        document.getElementById('fp-block').appendChild(document.createTextNode((flyVal('fly-weekday') + ' · ' + flyVal('fly-date')).trim()));
+        document.getElementById('fp-block').appendChild(document.createElement('br'));
+        document.getElementById('fp-block').appendChild(document.createTextNode('Abertura ' + flyVal('fly-open') + ' · Show ' + flyVal('fly-start')));
+        document.getElementById('fp-block').appendChild(document.createElement('br'));
+        document.getElementById('fp-block').appendChild(document.createTextNode((flyVal('fly-venue') + ' — ' + flyVal('fly-city')).trim()));
+        var ag = document.getElementById('fp-agenda'); ag.innerHTML = '';
+        var isAg = tpl === 'agenda'; ag.hidden = !isAg;
+        document.getElementById('fp-block').style.display = isAg ? 'none' : '';
+        if (isAg) flyerLines().slice(0, 7).forEach(function (ln) { var parts = ln.split('·'); var d = document.createElement('div'); var s1 = document.createElement('span'); s1.textContent = (parts[0] || '').trim(); var s2 = document.createElement('span'); s2.textContent = (parts.slice(1).join('·') || '').trim(); d.appendChild(s1); d.appendChild(s2); ag.appendChild(d); });
+        document.getElementById('fp-foot-txt').innerHTML = '';
+        document.getElementById('fp-foot-txt').appendChild(document.createTextNode(flyVal('fly-price')));
+        document.getElementById('fp-foot-txt').appendChild(document.createElement('br'));
+        document.getElementById('fp-foot-txt').appendChild(document.createTextNode(flyVal('fly-insta')));
+        var q = qrUrl(), qw = document.getElementById('fp-qr'), qi = document.getElementById('fp-qr-img');
+        qw.hidden = !q; if (q) qi.src = q;
+        saveState();
+      }
+      FLY_IDS.forEach(function (id) { var e = document.getElementById(id); if (e) e.addEventListener('input', syncFlyerPreview); if (e) e.addEventListener('change', syncFlyerPreview); });
+      var flyPhotoInput = document.getElementById('fly-photo');
+      if (flyPhotoInput) flyPhotoInput.addEventListener('change', function () {
+        var f = flyPhotoInput.files && flyPhotoInput.files[0]; if (!f) return;
+        var rd = new FileReader(); rd.onload = function () { var im = new Image(); im.onload = function () { flyerPhoto = im; syncFlyerPreview(); }; im.src = rd.result; }; rd.readAsDataURL(f);
+      });
+      function drawCover(ctx, img, W, H) {
+        var s = Math.max(W / img.width, H / img.height), w = img.width * s, h = img.height * s;
+        ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+      }
+      function drawQrFallback(ctx, x0, y0, size, link) {
+        ctx.fillStyle = '#FFFFFF'; ctx.fillRect(x0, y0, size, size); ctx.fillStyle = '#111111';
+        var n = 21, cell = size / n, h = 0; for (var i = 0; i < link.length; i++) h = (h * 31 + link.charCodeAt(i)) >>> 0;
+        function rnd() { h = (h * 1103515245 + 12345) >>> 0; return (h >> 16) & 1; }
+        for (var yy = 0; yy < n; yy++) for (var xx = 0; xx < n; xx++) { var finder = (xx < 8 && yy < 8) || (xx > n - 9 && yy < 8) || (xx < 8 && yy > n - 9); if (!finder && rnd()) ctx.fillRect(x0 + xx * cell, y0 + yy * cell, cell, cell); }
+        [[0, 0], [n - 7, 0], [0, n - 7]].forEach(function (p) { ctx.fillStyle = '#111'; ctx.fillRect(x0 + p[0] * cell, y0 + p[1] * cell, cell * 7, cell * 7); ctx.fillStyle = '#FFF'; ctx.fillRect(x0 + (p[0] + 1) * cell, y0 + (p[1] + 1) * cell, cell * 5, cell * 5); ctx.fillStyle = '#111'; ctx.fillRect(x0 + (p[0] + 2) * cell, y0 + (p[1] + 2) * cell, cell * 3, cell * 3); });
+      }
+      function renderFlyer(W, H) {
+        var c = document.createElement('canvas'); c.width = W; c.height = H; var ctx = c.getContext('2d');
+        var tpl = flyVal('fly-template') || 'palco', u = Math.min(W, H) / 1080;
+        var ink = currentColors.ink, accent = currentColors.accent, bg = currentColors.bg;
+        var retro = tpl === 'retro', agenda = tpl === 'agenda';
+        if (agenda) { ctx.fillStyle = '#FFF8E8'; ctx.fillRect(0, 0, W, H); }
+        else if (retro) { ctx.fillStyle = '#F3C542'; ctx.fillRect(0, 0, W, H); }
+        else { ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H); if (flyerPhoto) { drawCover(ctx, flyerPhoto, W, H); var ov = ctx.createLinearGradient(0, 0, 0, H); ov.addColorStop(0, 'rgba(0,0,0,0.30)'); ov.addColorStop(1, 'rgba(0,0,0,0.78)'); ctx.fillStyle = ov; ctx.fillRect(0, 0, W, H); } var g = ctx.createRadialGradient(W / 2, -H * 0.05, 40, W / 2, -H * 0.05, H * 0.7); g.addColorStop(0, hexToRgbaAnim(accent, 0.38)); g.addColorStop(1, hexToRgbaAnim(accent, 0)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+        if (retro && flyerPhoto) { ctx.save(); ctx.globalAlpha = 0.22; drawCover(ctx, flyerPhoto, W, H); ctx.restore(); }
+        if (retro) { ctx.strokeStyle = '#7A1F0D'; ctx.lineWidth = 10 * u; ctx.strokeRect(36 * u, 36 * u, W - 72 * u, H - 72 * u); }
+        ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+        var cx = W / 2, y = H * (agenda ? 0.10 : 0.16);
+        var mainCol = retro ? '#7A1F0D' : (agenda ? '#1D1710' : ink);
+        var accCol = retro ? '#B33A12' : accent;
+        if (!agenda) {
+          ctx.fillStyle = accCol; ctx.font = '700 ' + Math.round(44 * u) + 'px "Archivo", sans-serif';
+          ctx.fillText((flyVal('fly-kicker') || '').toUpperCase(), cx, y); y += 30 * u;
+          var artist = (flyVal('fly-artist') || logoDisplayName()).toUpperCase();
+          var fam = retro ? 'Alfa Slab One' : currentDisplay.family;
+          fitFont(ctx, artist, fam, retro ? '400' : effDisplayWeight(), W * 0.88, Math.round(H * 0.11), false);
+          ctx.fillStyle = mainCol; ctx.fillText(artist, cx, y + H * 0.10);
+          y += H * 0.10 + 54 * u;
+          ctx.fillStyle = accCol; ctx.fillRect(cx - 90 * u, y, 180 * u, 6 * u); y += 70 * u;
+          ctx.fillStyle = mainCol; ctx.font = '700 ' + Math.round(52 * u) + 'px "Archivo", sans-serif';
+          ctx.fillText((flyVal('fly-weekday') + ' · ' + flyVal('fly-date')).trim(), cx, y); y += 62 * u;
+          ctx.font = '600 ' + Math.round(46 * u) + 'px "Archivo", sans-serif';
+          ctx.fillText('Abertura ' + flyVal('fly-open') + '  ·  Show ' + flyVal('fly-start'), cx, y); y += 62 * u;
+          ctx.fillText((flyVal('fly-venue') + ' — ' + flyVal('fly-city')).trim(), cx, y);
+          // Rodapé: preço + Instagram à esquerda, QR à direita
+          var fy = H - 90 * u;
+          ctx.textAlign = 'left'; ctx.fillStyle = mainCol; ctx.font = '700 ' + Math.round(46 * u) + 'px "Archivo", sans-serif';
+          ctx.fillText(flyVal('fly-price'), 70 * u, fy - 50 * u);
+          ctx.font = '600 ' + Math.round(40 * u) + 'px "Archivo", sans-serif'; ctx.fillText(flyVal('fly-insta'), 70 * u, fy);
+          var link = flyVal('fly-link');
+          if (link) {
+            var qs = Math.round(190 * u), qx = W - qs - 70 * u, qy = H - qs - 60 * u;
+            var qi = document.getElementById('fp-qr-img');
+            if (qi && qi.complete && qi.naturalWidth > 0) { ctx.fillStyle = '#FFF'; ctx.fillRect(qx - 10, qy - 10, qs + 20, qs + 20); try { ctx.drawImage(qi, qx, qy, qs, qs); } catch (e) { drawQrFallback(ctx, qx, qy, qs, link); } }
+            else drawQrFallback(ctx, qx, qy, qs, link);
+            ctx.textAlign = 'center'; ctx.fillStyle = mainCol; ctx.font = '600 ' + Math.round(26 * u) + 'px "Archivo", sans-serif';
+            ctx.fillText('INGRESSOS', qx + qs / 2, qy - 22 * u);
+          }
+        } else {
+          ctx.fillStyle = '#1D1710'; var artist2 = (flyVal('fly-artist') || logoDisplayName()).toUpperCase();
+          fitFont(ctx, artist2, currentDisplay.family, effDisplayWeight(), W * 0.88, Math.round(120 * u), false);
+          ctx.fillText(artist2, cx, y + 90 * u);
+          ctx.fillStyle = accCol; ctx.font = '700 ' + Math.round(40 * u) + 'px "Archivo", sans-serif';
+          ctx.fillText('AGENDA DE SHOWS', cx, y + 170 * u);
+          ctx.strokeStyle = accCol; ctx.lineWidth = 5 * u; ctx.beginPath(); ctx.moveTo(W * 0.12, y + 210 * u); ctx.lineTo(W * 0.88, y + 210 * u); ctx.stroke();
+          var lines = flyerLines(), ly = y + 330 * u;
+          ctx.textAlign = 'left';
+          lines.slice(0, 10).forEach(function (ln) {
+            var parts = ln.split('·'); ctx.fillStyle = '#1D1710'; ctx.font = '700 ' + Math.round(48 * u) + 'px "Archivo", sans-serif';
+            ctx.fillText((parts[0] || '').trim(), W * 0.12, ly);
+            ctx.textAlign = 'right'; ctx.font = '600 ' + Math.round(48 * u) + 'px "Archivo", sans-serif';
+            ctx.fillText((parts.slice(1).join('·') || '').trim(), W * 0.88, ly); ctx.textAlign = 'left';
+            ctx.strokeStyle = 'rgba(0,0,0,0.18)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(W * 0.12, ly + 22 * u); ctx.lineTo(W * 0.88, ly + 22 * u); ctx.stroke();
+            ly += 105 * u;
+          });
+          ctx.textAlign = 'center'; ctx.fillStyle = '#1D1710'; ctx.font = '600 ' + Math.round(38 * u) + 'px "Archivo", sans-serif';
+          ctx.fillText(flyVal('fly-insta') + (flyVal('fly-price') ? '  ·  ' + flyVal('fly-price') : ''), cx, H - 70 * u);
+        }
+        return c;
+      }
+      document.querySelectorAll('[data-flyer-dl]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var parts = btn.dataset.flyerDl.split('x'), W = parseInt(parts[0], 10), H = parseInt(parts[1], 10);
+          btn.disabled = true;
+          document.fonts.ready.then(function () {
+            return Promise.all([document.fonts.load('100px "' + currentDisplay.family + '"'), document.fonts.load('400 100px "Alfa Slab One"'), document.fonts.load('700 100px "Archivo"')]);
+          }).then(function () {
+            downloadCanvas(renderFlyer(W, H), slugifyName(flyVal('fly-artist') || logoDisplayName()) + '-flyer-' + W + 'x' + H + '.png');
+            btn.disabled = false;
+          }).catch(function () { btn.disabled = false; });
+        });
+      });
+      syncVarCards();
+      syncFlyerPreview();
+
       // ---------- Ao abrir: carrega tudo que ficou salvo ----------
       (function initFromSave() {
         stateReady = true;
@@ -3418,8 +4298,109 @@
         if (s.logo === 'im' || s.logo === 'principal') activeLogo = s.logo;
         applyLogoTab();
         if (s.visual && typeof applyVisualSave === 'function') applyVisualSave(s.visual);
+        if (s.flyer && typeof applyFlyerSave === 'function') applyFlyerSave(s.flyer);
+        if (typeof syncVarCards === 'function') syncVarCards();
         highlightVarCards();
         saveState();
+      })();
+    </script>
+    <script>
+      // ---------- Organização geral: seções recolhíveis, numa ordem só ----------
+      (function organize() {
+        var main = document.querySelector('main');
+        if (!main) return;
+        function byH2(txt) {
+          var found = null;
+          document.querySelectorAll('section.section').forEach(function (s) {
+            var h = s.querySelector('h2');
+            if (h && h.textContent.trim().indexOf(txt) === 0) found = s;
+          });
+          return found;
+        }
+        function q(sel) { return document.querySelector(sel); }
+        function qa(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+
+        // Remove duplicações: segundo botão do ponto e segundo botão de mover camadas
+        ['ponto-toggle-2', 'layer-mode'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) {
+            var row = el.closest ? el.closest('.anim-row') : null;
+            el.remove();
+            if (row && row.querySelectorAll('button').length === 0 && !row.querySelector('input')) row.remove();
+          }
+        });
+
+        var groups = [
+          { title: '1 · Nome e texto', lead: 'O nome que aparece na logo e como ele é escrito.', open: true,
+            nodes: [q('.name-tools'), q('#fmt-tools')] },
+          { title: '2 · Fontes', lead: 'O estilo das letras da logo.', open: false,
+            nodes: [q('.font-tools[data-only="principal"]'), q('#im-font-tools')] },
+          { title: '3 · Cores e fundo', lead: 'Cor das letras, do destaque e do fundo.', open: false,
+            nodes: [q('.color-tools'), byH2('Cores da marca')] },
+          { title: '4 · Tamanho', lead: 'O tamanho da logo inteira ou de cada parte.', open: false,
+            nodes: [q('#size-tools')] },
+          { title: '5 · Camadas', lead: 'Mova, gire, aumente ou oculte cada peça da logo.', open: false,
+            nodes: [q('.layer-tools')] },
+          { title: '6 · Animação e vídeo em loop', lead: 'Um movimento que repete sem parar — e o botão pra baixar em vídeo.', open: false,
+            nodes: [q('.anim-tools')] },
+          { title: '7 · Variações da logo', lead: 'Versões prontas pra cada uso, com download em PNG.', open: false,
+            nodes: [byH2('Variações da logo')] },
+          { title: '8 · Flyer de show', lead: 'Preencha as informações, escolha o modelo e baixe no formato que precisa.', open: false,
+            nodes: [q('#flyer-show')] },
+          { title: '9 · Visual em loop (telão)', lead: 'A logo animando sem parar em tela cheia, pro telão do show.', open: false,
+            nodes: [q('#visual-loop')] },
+          { title: '10 · Baixar arquivos', lead: 'A logo atual em PNG, pronta pra usar.', open: false,
+            nodes: [q('.downloads[data-only="principal"]'), q('#im-downloads')] },
+          { title: '11 · Encomende o seu', lead: 'Pacotes e preços pra vender logo, flyer e loop.', open: false,
+            nodes: [q('#encomende')] },
+          { title: 'Exemplo no anúncio', lead: 'Como a logo e o selo ficam num cartaz.', open: false,
+            nodes: [byH2('Como fica no anúncio')] }
+        ];
+        // Notas curtas que acompanham os downloads entram junto no grupo 10
+        qa('p.dl-note[data-only]').forEach(function (p) {
+          var g = groups[9];
+          if (g) g.nodes.push(p);
+        });
+
+        var box = document.createElement('div');
+        box.id = 'organized';
+        var flowLabel = document.createElement('p');
+        flowLabel.className = 'flow-label';
+        flowLabel.textContent = 'Editar a logo — toque numa parte pra abrir';
+        box.appendChild(flowLabel);
+
+        groups.forEach(function (g) {
+          var nodes = g.nodes.filter(Boolean);
+          if (!nodes.length) return;
+          var acc = document.createElement('div');
+          acc.className = 'acc' + (g.open ? ' open' : '');
+          var head = document.createElement('button');
+          head.type = 'button';
+          head.className = 'acc-head';
+          head.setAttribute('aria-expanded', g.open ? 'true' : 'false');
+          var t = document.createElement('span'); t.textContent = g.title;
+          var chev = document.createElement('span'); chev.className = 'chev'; chev.setAttribute('aria-hidden', 'true'); chev.textContent = '▾';
+          head.appendChild(t); head.appendChild(chev);
+          var body = document.createElement('div');
+          body.className = 'acc-body';
+          var lead = document.createElement('p');
+          lead.className = 'acc-lead'; lead.textContent = g.lead;
+          body.appendChild(lead);
+          nodes.forEach(function (n) { body.appendChild(n); });
+          head.addEventListener('click', function () {
+            var open = acc.classList.toggle('open');
+            head.setAttribute('aria-expanded', open ? 'true' : 'false');
+          });
+          acc.appendChild(head); acc.appendChild(body);
+          box.appendChild(acc);
+        });
+
+        var footer = main.querySelector('footer');
+        if (footer) main.insertBefore(box, footer); else main.appendChild(box);
+
+        // Frase curta no lugar da explicação longa sob a barra fixa
+        var hint = main.querySelector(':scope > p.name-hint');
+        if (hint) hint.textContent = 'Duas logos, um projeto: escolha “Vem aí” ou “IM” na barra fixa aqui em cima e edite uma de cada vez. A prévia fica sempre visível enquanto você rola.';
       })();
     </script>
   </body>
