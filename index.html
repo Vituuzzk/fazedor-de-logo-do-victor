@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>Vem aí com Miranda</title>
+    <title>Fazedor de Logo</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -1008,12 +1008,13 @@
       .tpl-retro .fp-artist small{color:#b33a12;font-family:"Archivo",sans-serif;font-weight:800;letter-spacing:.2em;font-size:.32em;text-transform:uppercase}
       .fp-block{margin-top:14px;font-weight:700;line-height:1.5;font-size:.95rem}
       .fp-foot{margin-top:auto;display:flex;gap:12px;align-items:center;justify-content:space-between;width:100%;font-size:.82rem;font-weight:700;text-align:left}
-      .fp-qr{width:64px;height:64px;background:#fff;border-radius:8px;padding:4px;flex:none}
+      .fp-qr{width:64px;height:64px;background:#fff;border-radius:8px;padding:4px;flex:none;display:flex;align-items:center;justify-content:center;text-align:center}
+      .fp-qr [hidden]{display:none}
+      #fp-qr-empty{font:600 .52rem "Archivo",sans-serif;color:#5a4a2a;line-height:1.3}
       .fp-qr img{width:100%;height:100%;display:block}
       .fp-agenda-list{width:100%;text-align:left;margin-top:14px;display:grid;gap:8px;font-size:.9rem}
       .fp-agenda-list div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--panel-line);padding-bottom:6px}
       .flyer-dls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-      /* ---------- Pacotes / vender ---------- */
       .pack-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
       .pack{border:1px solid var(--panel-line);border-radius:16px;background:var(--panel);padding:18px 16px;display:flex;flex-direction:column;gap:8px}
       .pack strong{font-size:1.02rem}
@@ -1105,6 +1106,14 @@
         .sticky-preview{min-height:40px}
         .export-btn{min-height:3rem}
         .acc-head{min-height:3.1rem;padding:11px 16px}
+        /* Barra de artistas compacta no celular: uma linha só, pra não empurrar o Exportar pra baixo da barra inferior */
+        .artist-bar{padding:6px 8px;gap:6px;margin-bottom:10px}
+        .artist-bar .artist-label{display:none}
+        .artist-bar select{flex:1 1 130px;min-height:2.6rem}
+        .artist-bar .reset-btn{padding:0 12px;font-size:.85rem;min-height:2.6rem}
+        /* No celular, o Exportar vem antes dos chips de passos: fica sempre acima da barra inferior */
+        .editor-head{display:flex;flex-direction:column;padding-bottom:34px}
+        .editor-head .export-wrap{order:-1;margin:6px 0 2px}
         .mobile-nav{display:flex;position:fixed;left:10px;right:10px;bottom:max(10px, env(safe-area-inset-bottom));z-index:70;background:var(--logo-bg);border:1px solid var(--panel-line);border-radius:16px;padding:6px;gap:6px;box-shadow:0 14px 30px rgba(0,0,0,.45)}
         .mobile-nav button{flex:1;border:0;background:transparent;color:#f6ead2;border-radius:11px;font:700 .92rem "Archivo",sans-serif;cursor:pointer;min-height:3rem}
         .mobile-nav button{opacity:.65}
@@ -1112,11 +1121,13 @@
         .export-status{bottom:calc(100px + env(safe-area-inset-bottom))}
         .mobile-nav button:focus-visible{outline:2px solid var(--page-ink);outline-offset:1px}
       }
-      /* Agenda de exemplo + WhatsApp */
+      /* Agenda de exemplo */
       .example-tag{display:inline-block;background:var(--gold);color:#221503;border-radius:999px;padding:5px 12px;font:700 .78rem "Archivo",sans-serif;letter-spacing:.02em;margin:2px 0 8px}
-      .wa-warn{display:inline-block;background:#8f1020;color:#fff;border-radius:999px;padding:6px 13px;font:700 .8rem "Archivo",sans-serif}
-      .wa-warn[hidden],#wa-ok[hidden]{display:none}
-      #wa-ok{font-size:.85rem;opacity:.65}
+      .stage-grid{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to right,transparent calc(50% - 1px),rgba(233,161,59,.55) 50%,transparent calc(50% + 1px)),linear-gradient(to bottom,transparent calc(50% - 1px),rgba(233,161,59,.55) 50%,transparent calc(50% + 1px)),repeating-linear-gradient(to right,rgba(246,234,210,.13) 0 1px,transparent 1px 36px),repeating-linear-gradient(to bottom,rgba(246,234,210,.13) 0 1px,transparent 1px 36px)}
+      .stage-grid[hidden]{display:none}
+      #stage .lockup,#im-stage .im-lockup{position:relative;z-index:2}
+      #stage .loop-badge{z-index:3}
+      .nudge-btn{min-width:38px;font-size:1rem;line-height:1;padding:6px 0}
       .wa-field{display:grid;gap:5px;max-width:340px;margin:0 0 12px}
       .wa-field>span{font-size:.8rem;font-weight:600;opacity:.75}
       .wa-field input{background:var(--panel);border:1px solid var(--panel-line);color:var(--page-ink);border-radius:10px;padding:0 12px;font:600 .95rem "Archivo",sans-serif;width:100%}
@@ -1152,6 +1163,95 @@
       .news-item ul{margin:8px 0 10px;padding-left:19px;line-height:1.55;font-size:.92rem}
       .news-item li{margin:3px 0}
 
+      /* ---------- v5.0: artistas, projetos, efeitos, mockups ---------- */
+      .layer-icon{position:absolute;width:.52em;height:.52em;left:calc(50% - 1.92em);top:-.05em;z-index:3;overflow:visible}
+      .layer-icon path{fill:var(--accent)}
+      body.txt-shadow .lockup .vem,body.txt-shadow .lockup .miranda,body.txt-shadow .im-lockup{text-shadow:.035em .05em 0 rgba(0,0,0,.45)}
+      body.txt-outline .lockup .vem{-webkit-text-stroke:.02em rgba(0,0,0,.55)}
+      body.txt-gradient .lockup .vem{background-image:linear-gradient(180deg,#fff6de,var(--logo-accent) 58%,#8a5a12);-webkit-background-clip:text;background-clip:text;color:transparent}
+      body.txt-gradient .lockup .vem .ponto{color:var(--logo-accent)}
+      .artist-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px;background:var(--panel);border:1px solid var(--gold-deep);border-radius:14px;padding:10px 12px}
+      .artist-bar .artist-label{font:700 .82rem "Archivo",sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+      .artist-bar select{flex:1 1 180px;background:var(--panel);border:1px solid var(--panel-line);color:var(--page-ink);border-radius:10px;padding:0 12px;font:700 1rem "Archivo",sans-serif}
+      .artist-bar select:focus{outline:2px solid var(--gold);outline-offset:1px}
+      .artist-panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:14px;padding:14px 16px 18px;margin:0 0 16px}
+      .artist-panel[hidden]{display:none}
+      .artist-new{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end;margin:10px 0 14px}
+      .artist-new label{display:grid;gap:5px;font-size:.8rem;font-weight:600}
+      .artist-new label span{opacity:.7}
+      .artist-new input{background:var(--panel);border:1px solid var(--panel-line);color:var(--page-ink);border-radius:10px;padding:0 12px;font:600 .95rem "Archivo",sans-serif;width:100%}
+      .artist-new input:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+      .artist-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+      .artist-item{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:1px solid var(--panel-line);border-radius:12px;padding:8px 10px}
+      .artist-item.active{border-color:var(--gold-deep);background:color-mix(in srgb, var(--gold) 8%, transparent)}
+      .artist-mono{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.25rem;background:var(--logo-bg);color:var(--logo-ink);border-radius:8px;padding:2px 10px;min-width:52px;text-align:center}
+      .artist-item input[type="text"]{flex:1 1 150px;background:transparent;border:1px solid transparent;color:var(--page-ink);border-radius:8px;padding:0 10px;font:700 .95rem "Archivo",sans-serif}
+      .artist-item input[type="text"]:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+      .artist-now{font:700 .78rem "Archivo",sans-serif;color:var(--gold-deep);letter-spacing:.04em}
+      @media(prefers-color-scheme:dark){.artist-now{color:var(--gold)}}
+      .restore-wrap{display:inline-block}
+      .restore-menu{margin-top:8px;background:var(--panel);border:1px solid var(--panel-line);border-radius:14px;padding:8px;display:grid;gap:6px;width:min(430px,86vw);box-shadow:0 16px 34px rgba(0,0,0,.35)}
+      .restore-menu[hidden]{display:none}
+      .restore-menu .restore-opt{border:1px solid var(--panel-line);background:none;color:var(--page-ink);border-radius:10px;padding:9px 14px;font:600 .92rem "Archivo",sans-serif;cursor:pointer;min-height:3rem;text-align:left;width:100%;white-space:normal}
+      .restore-menu .restore-opt strong{display:block;font-size:.95rem}
+      .restore-menu .restore-opt small{display:block;opacity:.65;font-weight:500;font-size:.8rem;margin-top:2px;line-height:1.4}
+      .restore-menu .restore-opt:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+      .sales-band{margin-top:46px;border:1px solid var(--gold-deep);border-radius:18px;padding:20px 18px 8px;background:color-mix(in srgb, var(--gold) 6%, var(--panel))}
+      .sales-band>h2{margin:0 0 4px}
+      .sales-band>.lead{margin:0 0 6px;opacity:.75;font-size:.95rem;line-height:1.5;max-width:62ch}
+      .sales-band .section{margin-top:8px}
+      .sales-band [contenteditable="true"]{outline:1px dashed var(--gold-deep);outline-offset:2px;border-radius:4px}
+      .pal-chips{display:flex;flex-wrap:wrap;gap:8px}
+      .pal-chip{width:40px;height:40px;min-height:40px;border-radius:50%;border:2px solid var(--panel-line);cursor:pointer;padding:0}
+      .pal-chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+      .harm-list{display:grid;gap:8px}
+      .harm-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+      .harm-name{font:600 .88rem "Archivo",sans-serif;min-width:118px;opacity:.85}
+      .harm-dot{width:24px;height:24px;border-radius:50%;border:1px solid rgba(128,128,128,.5);display:block}
+      .proj-save{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:12px}
+      .proj-list{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+      .proj-item{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:1px solid var(--panel-line);border-radius:12px;padding:8px 10px}
+      .proj-name{flex:1 1 140px;font-weight:700}
+      .proj-name-input{flex:1 1 140px;background:var(--panel);border:1px solid var(--gold);color:var(--page-ink);border-radius:8px;padding:0 10px;font:700 .95rem "Archivo",sans-serif}
+      .backup-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+      .backup-row label.btn{margin:0}
+      details.saiba{margin-top:12px;font-size:.9rem;line-height:1.55}
+      details.saiba summary{cursor:pointer;font-weight:700;min-height:2.2rem}
+      details.saiba p{opacity:.8;margin:6px 0 4px;max-width:64ch}
+      .skip-btn{border:0;background:none;color:var(--gold-deep);font:700 .85rem "Archivo",sans-serif;cursor:pointer;padding:6px 4px;text-decoration:underline;text-underline-offset:3px;min-height:2.2rem}
+      @media(prefers-color-scheme:dark){.skip-btn{color:var(--gold)}}
+      .skip-btn:disabled{opacity:.6;text-decoration:none;cursor:default}
+      .fp-count{position:absolute;top:12px;right:12px;z-index:2;background:var(--gold);color:#221503;border-radius:999px;padding:6px 13px;font:800 .78rem "Archivo",sans-serif;letter-spacing:.05em;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+      .fp-count[hidden]{display:none}
+      .flyer-preview.tpl-neon{background:#05060f;color:#fff}
+      .flyer-preview.tpl-neon::before{background:radial-gradient(ellipse 70% 45% at 18% 0%,rgba(25,240,255,.35),transparent 60%),radial-gradient(ellipse 70% 50% at 85% 100%,rgba(255,47,179,.35),transparent 60%),linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.6))}
+      .flyer-preview.tpl-neon .fp-artist{color:#fff;text-shadow:0 0 18px rgba(255,47,179,.85),0 0 42px rgba(255,47,179,.5)}
+      .flyer-preview.tpl-neon .fp-artist small{color:#19f0ff;text-shadow:0 0 14px rgba(25,240,255,.8)}
+      .flyer-preview.tpl-minimal{background:#faf7f0;color:#191919;justify-content:center}
+      .flyer-preview.tpl-minimal::before{display:none}
+      .flyer-preview.tpl-minimal .fp-artist{font-family:"Archivo",sans-serif;font-weight:800;letter-spacing:.12em;color:#191919}
+      .flyer-preview.tpl-minimal .fp-artist small{font-family:"Archivo",sans-serif;font-weight:700;letter-spacing:.34em;font-size:.3em;color:#191919;text-transform:uppercase}
+      .flyer-preview.tpl-minimal .fp-count{background:#191919;color:#faf7f0}
+      .flyer-preview.tpl-luxo{background:#0b0b0d;color:#f3e5c3;box-shadow:inset 0 0 0 3px #d4af37,inset 0 0 0 7px #0b0b0d,inset 0 0 0 8px rgba(212,175,55,.55)}
+      .flyer-preview.tpl-luxo::before{background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.55))}
+      .flyer-preview.tpl-luxo .fp-artist{color:#f3e5c3}
+      .flyer-preview.tpl-luxo .fp-artist small{color:#d4af37}
+      .flyer-preview.tpl-luxo .fp-count{background:#d4af37}
+      .icon-btn svg{width:20px;height:20px;fill:currentColor;display:block}
+      .mock-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;align-items:start}
+      .mock{border:1px solid var(--panel-line);border-radius:16px;background:var(--panel);padding:16px 14px;display:grid;gap:12px;justify-items:center;text-align:center}
+      .mock-tag{font:700 .75rem "Archivo",sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
+      .mock-screen{width:100%;aspect-ratio:16/9;border-radius:8px;background:radial-gradient(ellipse 90% 70% at 50% -10%, color-mix(in srgb, var(--logo-accent) 34%, transparent), transparent 60%), var(--logo-bg);display:flex;align-items:center;justify-content:center;overflow:hidden}
+      .mock-screen .lockup{font-size:27px}
+      .mock-shirt-wrap{position:relative;width:172px}
+      .mock-shirt-wrap>svg{width:100%;display:block}
+      .mock-shirt-wrap .lockup{position:absolute;top:33%;left:50%;transform:translateX(-50%);font-size:14.5px;width:74%}
+      .mock-poster{width:158px}
+      .mock-poster .lockup{font-size:25px}
+      .mock-poster .soon{margin-top:8px;font-size:.6rem}
+      .ex-mark{font-weight:700;color:var(--gold-deep)}
+      @media(prefers-color-scheme:dark){.ex-mark{color:var(--gold)}}
+
       footer {
         margin-top: 52px;
         font-size: 0.85rem;
@@ -1174,7 +1274,7 @@
           </div>
           <div class="im-lockup mini-im" id="mini-im">
             <span class="im-mono"><span class="im-i-wrap"><span class="im-dot"></span><span class="im-i">i</span></span><span class="im-m">m</span></span>
-            <span class="im-texts"><span class="im-vemcom">VEM COM</span><span class="im-miranda">MIRANDA</span></span>
+            <span class="im-texts"><span class="im-vemcom">VEM COM</span> <span class="im-miranda">MIRANDA</span></span>
           </div>
         </div>
         <div class="seg" role="group" aria-label="Qual logo você quer editar">
@@ -1183,20 +1283,40 @@
         </div>
         <button type="button" class="sticky-dl" id="sticky-dl">Baixar PNG</button>
       </div>
+
+      <!-- Artistas: um perfil por artista, cada um com suas logos, cores e flyer -->
+      <div class="artist-bar">
+        <label class="artist-label" for="artist-select">Artista</label>
+        <select id="artist-select" aria-label="Artista atual — trocar de artista troca a logo, as cores, o flyer e os projetos"></select>
+        <button type="button" class="reset-btn" id="artist-manage-btn" aria-expanded="false" aria-controls="artist-panel">Gerenciar artistas</button>
+      </div>
+      <div class="artist-panel" id="artist-panel" hidden>
+        <p class="acc-lead" style="margin:0">A ferramenta atende <strong>vários artistas</strong>: cada perfil guarda nome, sigla (monograma), cores, fontes, flyer, paleta e projetos separados. Trocar de artista troca tudo na hora.</p>
+        <div class="artist-new">
+          <label><span>Nome do artista</span><input id="artist-new-name" type="text" placeholder="Ex.: Banda Forró do Muído" maxlength="40" autocomplete="off" /></label>
+          <label><span>Nome na logo (assinatura)</span><input id="artist-new-main" type="text" placeholder="Ex.: Muído" maxlength="24" autocomplete="off" /></label>
+          <label><span>Sigla (monograma)</span><input id="artist-new-mono" type="text" placeholder="Ex.: FM" maxlength="3" autocomplete="off" /></label>
+          <button type="button" class="btn primary" id="artist-create">Criar artista</button>
+        </div>
+        <ul class="artist-list" id="artist-list"></ul>
+      </div>
       <p class="name-hint" style="margin:0 0 14px">São <strong>duas logos do mesmo projeto</strong>: a assinatura “Vem aí” e a logo “IM — Vem com Miranda” da foto que você mandou. Use os botões <strong>Vem aí</strong> / <strong>IM</strong> aqui em cima pra editar <strong>uma de cada vez</strong> — a barrinha fica fixa no topo, então a logo continua visível enquanto você rola a página e mexe nos controles.</p>
 
       <!-- Palco principal -->
       <div class="move-bar" aria-label="Mover camadas e ponto da logo">
         <button type="button" class="move-btn" id="layer-mode-top" aria-pressed="false">Mover camadas</button>
         <button type="button" class="move-btn secondary" id="ponto-toggle" aria-pressed="true">Ponto: mostrar / ocultar — visível</button>
+        <button type="button" class="move-btn secondary" id="grid-toggle" aria-pressed="false">Grade de ajuda</button>
         <span class="move-hint">Toque em <strong>Mover camadas</strong> e arraste as peças da logo. O outro botão mostra ou oculta o ponto dourado.</span>
       </div>
       <div class="stage" id="stage">
+        <div class="stage-grid" id="stage-grid" hidden aria-hidden="true"></div>
         <span class="loop-badge" aria-hidden="true"><i></i>EM LOOP</span>
         <div class="lockup lockup-editor" id="hero-lockup" role="img" aria-label="Logo Vem aí com Miranda">
           <svg class="layer-star" data-layer="estrela" viewBox="0 0 100 100" aria-hidden="true" style="display:none">
             <polygon points="50,3 63.5,37.5 98,38.5 69.5,59.5 79.5,93.5 50,72 20.5,93.5 30.5,59.5 2,38.5 36.5,37.5" />
           </svg>
+          <svg class="layer-icon" data-layer="icone" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path id="hero-icon-path" d="" /></svg>
           <div class="vem"><span class="vem-txt" data-layer="vem">VEM AÍ</span><span class="ponto" data-layer="ponto">.</span></div>
           <div class="miranda-wrap">
             <div class="miranda" data-layer="miranda"><span class="com">com</span>Miranda</div>
@@ -1217,13 +1337,14 @@
         <button type="button" class="reset-btn" id="reset-all">Restaurar padrão</button>
       </div>
       <div class="im-stage" id="im-stage">
+        <div class="stage-grid" id="im-grid" hidden aria-hidden="true"></div>
         <span class="im-bg-label">LOGO DO ÍCARO · VEM COM MIRANDA</span>
         <div class="im-lockup" id="im-lockup" role="img" aria-label="Logo Vem com Miranda, monograma i m">
           <span class="im-mono" data-im-layer="mono"><span class="im-i-wrap"><span class="im-dot" data-im-layer="dot" aria-hidden="true"></span><span class="im-i">i</span></span><span class="im-m">m</span></span>
-          <span class="im-texts"><span class="im-vemcom" data-im-layer="vemcom">VEM COM</span><span class="im-miranda" data-im-layer="mirandaim">MIRANDA</span></span>
+          <span class="im-texts"><span class="im-vemcom" data-im-layer="vemcom">VEM COM</span> <span class="im-miranda" data-im-layer="mirandaim">MIRANDA</span></span>
         </div>
       </div>
-      <p class="name-hint" style="margin-top:10px" data-only="im">A logo da foto: monograma “im”, ponto amarelo e os dois textos em itálico. Nome, cores e tamanhos abaixo valem pra ela também.</p>
+      <p class="name-hint" style="margin-top:10px" data-only="im">A logo da foto: monograma, Ponto dourado e textos em itálico. Os controles abaixo valem pra ela também.</p>
 
 
       <div class="name-tools">
@@ -1272,6 +1393,18 @@
           </div>
         </div>
         <p class="name-hint">Vale em tudo: prévia, variações, PNGs e vídeo — e fica salvo.</p>
+      </div>
+
+      <div class="font-tools" id="txtfx-tools">
+        <div class="font-row">
+          <span class="label" id="txtfx-label">Efeitos no texto</span>
+          <div class="font-group" role="group" aria-labelledby="txtfx-label">
+            <button type="button" class="anim-btn" data-txtfx="shadow" aria-pressed="false">Sombra</button>
+            <button type="button" class="anim-btn" data-txtfx="outline" aria-pressed="false">Contorno</button>
+            <button type="button" class="anim-btn" data-txtfx="gradient" aria-pressed="false">Gradiente dourado</button>
+          </div>
+        </div>
+        <p class="name-hint">Valem na prévia e nos PNGs. Ficam salvos por artista.</p>
       </div>
 
       <div class="font-tools" id="size-tools">
@@ -1385,6 +1518,15 @@
           <span class="label" id="bg-grads-label">Fundos em gradiente</span>
           <div class="bg-grads" id="bg-grads" role="group" aria-labelledby="bg-grads-label"></div>
         </div>
+        <div class="color-row">
+          <span class="label" id="palette-label">Paleta do artista</span>
+          <div class="pal-chips" id="pal-chips" role="group" aria-labelledby="palette-label"></div>
+          <button type="button" class="reset-btn" id="pal-add">Salvar destaque na paleta</button>
+        </div>
+        <div class="color-row">
+          <span class="label" id="harmony-label">Harmonias do destaque</span>
+          <div class="harm-list" id="harm-list" role="group" aria-labelledby="harmony-label"></div>
+        </div>
         <p class="name-hint">Cor livre, pronta ou em gradiente — muda tudo na hora. As versões de uma cor só não mudam.</p>
       </div>
 
@@ -1411,18 +1553,17 @@
             <button type="button" data-speed="3000" aria-pressed="true">Normal</button>
             <button type="button" data-speed="1600" aria-pressed="false">Rápido</button>
           </div>
-          <button type="button" class="reset-btn" id="anim-toggle" aria-pressed="false">Pausar</button>
+          <button type="button" class="reset-btn" id="anim-toggle" aria-pressed="false">Pausar prévia</button>
         </div>
         <div class="anim-row">
-          <span class="label">Baixar o loop</span>
           <div>
             <button class="btn primary" type="button" id="dl-video">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20" fill="currentColor" stroke="none"/><path d="M4 20h16" opacity="0"/></svg>
-              Vídeo em loop (WebM)
+              Baixar o loop (WebM)
             </button>
           </div>
         </div>
-        <p class="name-hint" id="anim-hint">A animação roda em loop na prévia e no cartaz. O botão de vídeo grava um ciclo completo com tudo que você escolheu; sem animação escolhida, o vídeo sai com o Pulso de palco.</p>
+        <p class="name-hint" id="anim-hint">A animação roda em loop na prévia e no cartaz. Sem animação escolhida, o vídeo sai com o Pulso de palco.</p>
       </div>
 
       <div class="layer-tools">
@@ -1434,8 +1575,8 @@
             <button type="button" class="anim-btn layer-chip" data-select-layer="miranda" aria-pressed="false">Assinatura</button>
             <button type="button" class="anim-btn layer-chip" data-select-layer="swoosh" aria-pressed="false">Sublinhado</button>
             <button type="button" class="anim-btn layer-chip" data-select-layer="estrela" aria-pressed="false">Estrela</button>
+            <button type="button" class="anim-btn layer-chip" data-select-layer="icone" aria-pressed="false">Ícone</button>
           </div>
-          <button type="button" class="anim-btn" id="layer-mode" aria-pressed="false">Mover camadas</button>
         </div>
         <div class="anim-row" id="layer-controls" hidden data-only="principal">
           <span class="label" id="layer-controls-label">Ajuste da camada</span>
@@ -1445,11 +1586,26 @@
           <button type="button" class="reset-btn" id="layer-center">Centralizar</button>
           <button type="button" class="reset-btn" id="layer-reset-all">Restaurar posições</button>
           <button type="button" class="reset-btn" id="layer-done">Todas as camadas</button>
+          <span class="nudge-group" role="group" aria-label="Ajuste fino da posição da camada">
+            <button type="button" class="reset-btn nudge-btn" data-nudge="-0.02,0" aria-label="Mover camada para a esquerda">←</button>
+            <button type="button" class="reset-btn nudge-btn" data-nudge="0,-0.02" aria-label="Mover camada para cima">↑</button>
+            <button type="button" class="reset-btn nudge-btn" data-nudge="0,0.02" aria-label="Mover camada para baixo">↓</button>
+            <button type="button" class="reset-btn nudge-btn" data-nudge="0.02,0" aria-label="Mover camada para a direita">→</button>
+          </span>
+          <span class="name-hint" style="margin:0">Ajuste fino nas setinhas ou no teclado (Shift = passo maior).</span>
         </div>
         <div class="anim-row" data-only="principal">
-          <span class="label">Ponto da logo</span>
-          <button type="button" class="anim-btn" id="ponto-toggle-2" aria-pressed="true">Ponto: mostrar / ocultar — visível</button>
-          <span class="name-hint" style="margin:0">Um toque tira o ponto dourado depois do “VEM AÍ”; outro toque traz de volta. Fica salvo.</span>
+          <span class="label" id="icon-label">Ícone da logo</span>
+          <div class="font-group" role="group" aria-labelledby="icon-label" id="icon-picker">
+            <button type="button" class="anim-btn" data-icon="" aria-pressed="true">Nenhum</button>
+            <button type="button" class="anim-btn icon-btn" data-icon="mic" aria-pressed="false" aria-label="Ícone de microfone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15A1.006 1.006 0 0 0 6.09 11c-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/></svg>Microfone</button>
+            <button type="button" class="anim-btn icon-btn" data-icon="nota" aria-pressed="false" aria-label="Ícone de nota musical"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>Nota musical</button>
+            <button type="button" class="anim-btn icon-btn" data-icon="estrela" aria-pressed="false" aria-label="Ícone de estrela"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>Estrela</button>
+            <button type="button" class="anim-btn icon-btn" data-icon="coroa" aria-pressed="false" aria-label="Ícone de coroa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.2 3.6L12 6l4.8 5.6L21 8l-1.7 9.5H4.7L3 8zm1.9 11h14.2v2H4.9v-2z"/></svg>Coroa</button>
+            <button type="button" class="anim-btn icon-btn" data-icon="raio" aria-pressed="false" aria-label="Ícone de raio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>Raio</button>
+            <button type="button" class="anim-btn icon-btn" data-icon="coracao" aria-pressed="false" aria-label="Ícone de coração"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>Coração</button>
+          </div>
+          <span class="name-hint" style="margin:0">O ícone vira uma camada da logo: dá pra mover, girar e redimensionar como as outras.</span>
         </div>
         <div class="anim-row">
           <span class="label">Histórico das camadas</span>
@@ -1461,7 +1617,7 @@
           <span class="label" id="im-layer-label">Camadas da logo IM</span>
           <div class="font-group" role="group" aria-labelledby="im-layer-label">
             <button type="button" class="anim-btn im-layer-chip" data-select-im-layer="mono" aria-pressed="false">Monograma im</button>
-            <button type="button" class="anim-btn im-layer-chip" data-select-im-layer="dot" aria-pressed="false">Ponto amarelo</button>
+            <button type="button" class="anim-btn im-layer-chip" data-select-im-layer="dot" aria-pressed="false">Ponto dourado</button>
             <button type="button" class="anim-btn im-layer-chip" data-select-im-layer="vemcom" aria-pressed="false">VEM COM</button>
             <button type="button" class="anim-btn im-layer-chip" data-select-im-layer="mirandaim" aria-pressed="false">MIRANDA</button>
           </div>
@@ -1474,6 +1630,12 @@
           <button type="button" class="reset-btn" id="im-layer-hide">Ocultar camada</button>
           <button type="button" class="reset-btn" id="im-layer-center">Centralizar</button>
           <button type="button" class="reset-btn" id="im-layer-done">Todas as camadas</button>
+          <span class="nudge-group" role="group" aria-label="Ajuste fino da posição da camada IM">
+            <button type="button" class="reset-btn nudge-btn" data-nudge-im="-0.02,0" aria-label="Mover camada IM para a esquerda">←</button>
+            <button type="button" class="reset-btn nudge-btn" data-nudge-im="0,-0.02" aria-label="Mover camada IM para cima">↑</button>
+            <button type="button" class="reset-btn nudge-btn" data-nudge-im="0,0.02" aria-label="Mover camada IM para baixo">↓</button>
+            <button type="button" class="reset-btn nudge-btn" data-nudge-im="0.02,0" aria-label="Mover camada IM para a direita">→</button>
+          </span>
         </div>
         <p class="name-hint">Toque numa camada pra editar só ela; ligue o “Mover camadas” e arraste direto na logo. A estrela começa oculta.</p>
       </div>
@@ -1493,6 +1655,13 @@
         </button>
       </div>
       <p class="dl-note" data-only="principal">PNG em 2400 × 1500 px com o nome, as fontes e as cores escolhidos. A transparente sai sem fundo, ideal sobre fotos.</p>
+      <div class="downloads" id="export-presets" data-only="principal" role="group" aria-label="Exportar a logo em tamanhos prontos">
+        <button class="btn" type="button" data-preset-dl="perfil">Foto de perfil · 1080×1080</button>
+        <button class="btn" type="button" data-preset-dl="capa">Capa · 1920×1080</button>
+        <button class="btn" type="button" data-preset-dl="story">Story · 1080×1920</button>
+        <button class="btn" type="button" data-preset-dl="post">Post · 1080×1350</button>
+        <button class="btn" type="button" data-preset-dl="a4">A4 · 2480×3508</button>
+      </div>
       <div class="downloads" id="im-downloads" data-only="im">
         <button class="btn primary" type="button" id="dl-im">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
@@ -1504,7 +1673,7 @@
       <!-- Visual em loop (tela cheia) -->
       <section class="section" id="visual-loop">
         <h2>Visual em loop</h2>
-        <p class="lead">A logo animando sem parar em tela cheia, com os elementos que você ligar — pra TV, telão ou celular durante o show. A cena Loop Ícaro recria o visual oficial do Ícaro.</p>
+        <p class="lead">A logo animando sem parar em tela cheia — pra TV, telão ou celular durante o show.</p>
         <div class="visual-tools">
           <div class="anim-row">
             <span class="label" id="visual-scene-label">Logo no visual</span>
@@ -1524,10 +1693,10 @@
             <button type="button" class="anim-btn" id="icaro-mono" aria-pressed="true"><span class="dot" aria-hidden="true"></span>Preto e branco (como o vídeo)</button>
             <button class="btn" type="button" id="dl-icaro-video">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20" fill="currentColor" stroke="none"/><path d="M4 20h16" opacity="0"/></svg>
-              Vídeo do Loop Ícaro (WebM)
+              Gravar o Loop Ícaro (WebM)
             </button>
           </div>
-          <p class="name-hint" id="icaro-note">A cena recria o loop oficial do Ícaro: marca sobre a grade curvada com poeira bokeh, mergulho nas letras e a palavra triplicada. Preto e branco como o vídeo, ou nas suas cores; o botão grava um ciclo completo.</p>
+          <p class="name-hint" id="icaro-note">A cena recria o loop oficial do Ícaro: grade curvada, poeira, mergulho nas letras e a palavra triplicada. O botão grava um ciclo completo.</p>
           <div class="anim-row">
             <span class="label" id="fx-label">Elementos do visual</span>
             <button type="button" class="reset-btn" id="fx-reset">Restaurar elementos</button>
@@ -1647,9 +1816,9 @@
 
           <div class="card var-card" data-variation="im" tabindex="0" role="button" aria-label="Aplicar a variação Vem com Miranda do Ícaro na prévia">
             <div class="preview pv-im">
-              <div class="im-lockup" aria-hidden="true"><span class="im-mono"><span class="im-i-wrap"><span class="im-dot"></span><span class="im-i">i</span></span><span class="im-m">m</span></span><span class="im-texts"><span class="im-vemcom">VEM COM</span><span class="im-miranda">MIRANDA</span></span></div>
+              <div class="im-lockup" aria-hidden="true"><span class="im-mono"><span class="im-i-wrap"><span class="im-dot"></span><span class="im-i">i</span></span><span class="im-m">m</span></span><span class="im-texts"><span class="im-vemcom">VEM COM</span> <span class="im-miranda">MIRANDA</span></span></div>
             </div>
-            <div class="meta"><strong>Vem com Miranda — Ícaro (IM)</strong><span>A logo da foto: monograma “im”, ponto amarelo, branco sobre preto.</span><button type="button" class="btn dl-var" data-dl-var="im">Baixar esta versão (PNG)</button></div>
+            <div class="meta"><strong>Vem com Miranda — Ícaro (IM)</strong><span>A logo da foto: monograma “im”, Ponto dourado, branco sobre preto.</span><button type="button" class="btn dl-var" data-dl-var="im">Baixar esta versão (PNG)</button></div>
           </div>
 
           <div class="card var-card" data-variation="selo" tabindex="0" role="button" aria-label="Selecionar o selo redondo">
@@ -1671,7 +1840,7 @@
           </div>
 
           <div class="card var-card" data-variation="horizontal" tabindex="0" role="button" aria-label="Selecionar variação horizontal">
-            <div class="preview pv-horiz"><div class="horiz-lockup" aria-hidden="true"><span class="h-sym"><i>●</i>im</span><span class="h-txt"><b class="hv-top">VEM AÍ</b><span class="hv-main">com Miranda</span></span></div></div>
+            <div class="preview pv-horiz"><div class="horiz-lockup" aria-hidden="true"><span class="h-sym"><i>●</i>im</span><span class="h-txt"><b class="hv-top">VEM AÍ</b> <span class="hv-main">com Miranda</span></span></div></div>
             <div class="meta"><strong>Horizontal</strong><span>Símbolo “im” + nome lado a lado — cabeçalho, capa e assinatura de vídeo.</span><button type="button" class="btn dl-var" data-dl-var="horizontal">Baixar esta versão (PNG)</button></div>
           </div>
           <div class="card var-card" data-variation="vertical" tabindex="0" role="button" aria-label="Selecionar variação vertical">
@@ -1683,7 +1852,7 @@
             <div class="meta"><strong>Símbolo isolado “im”</strong><span>Só o monograma — ícone de app, avatar e favicon.</span><button type="button" class="btn dl-var" data-dl-var="simbolo">Baixar esta versão (PNG)</button></div>
           </div>
           <div class="card var-card" data-variation="wordmark" tabindex="0" role="button" aria-label="Selecionar só o nome">
-            <div class="preview pv-stage"><div class="wm-only" aria-hidden="true"><span class="hv-top2">VEM AÍ</span><span class="hv-main2">com Miranda</span></div></div>
+            <div class="preview pv-stage"><div class="wm-only" aria-hidden="true"><span class="hv-top2">VEM AÍ</span> <span class="hv-main2">com Miranda</span></div></div>
             <div class="meta"><strong>Só o nome (wordmark)</strong><span>Sem símbolo — rodapé, crédito e assinatura discreta.</span><button type="button" class="btn dl-var" data-dl-var="wordmark">Baixar esta versão (PNG)</button></div>
           </div>
           <div class="card var-card" data-variation="watermark" tabindex="0" role="button" aria-label="Selecionar marca d'água">
@@ -1700,9 +1869,10 @@
       <!-- Flyer de show -->
       <section class="section" id="flyer-show">
         <h2>Flyer de show</h2>
-        <p class="lead">Preencha os dados do show, escolha o modelo e baixe em stories, feed ou impressão. O dia da semana é calculado sozinho a partir da data.</p>
+        <p class="lead">Preencha os dados do show, escolha o modelo e baixe no tamanho que precisa. O dia da semana é calculado sozinho.</p>
         <div class="flyer-layout">
           <div class="flyer-form">
+            <span class="example-tag">Dados de exemplo — troque pelos dados reais do show antes de baixar</span>
             <div class="frow">
               <label><span>Artista</span><input id="fly-artist" type="text" value="Ícaro Miranda" maxlength="40" /></label>
               <label><span>Chamada (acima do nome)</span><input id="fly-kicker" type="text" value="Vem aí" maxlength="30" /></label>
@@ -1716,11 +1886,11 @@
               <label><span>Início do show</span><input id="fly-start" type="text" value="23h" maxlength="12" /></label>
             </div>
             <div class="frow">
-              <label><span>Local</span><input id="fly-venue" type="text" value="Clube do Parque" maxlength="40" /></label>
+              <label><span>Local <span class="ex-mark">(exemplo — troque)</span></span><input id="fly-venue" type="text" value="Clube do Parque" maxlength="40" /></label>
               <label><span>Cidade / bairro</span><input id="fly-city" type="text" value="Martinópole · CE" maxlength="40" /></label>
             </div>
             <div class="frow">
-              <label><span>Preço / ingresso</span><input id="fly-price" type="text" value="A partir de R$ 30" maxlength="40" /></label>
+              <label><span>Preço / ingresso <span class="ex-mark">(exemplo — troque)</span></span><input id="fly-price" type="text" value="A partir de R$ 30" maxlength="40" /></label>
               <label><span>@ do Instagram</span><input id="fly-insta" type="text" value="@icaromiranda" maxlength="40" /></label>
             </div>
             <label><span>Link de ingressos (gera o QR Code)</span><input id="fly-link" type="url" placeholder="https://…" maxlength="300" /></label>
@@ -1733,7 +1903,7 @@
 26/12 · Martinópole</textarea></label>
             </div>
             <div class="frow">
-              <label><span>Modelo do flyer</span><select id="fly-template"><option value="palco">Palco escuro</option><option value="retro">Retrô / Paredão</option><option value="agenda">Agenda de shows</option></select></label>
+              <label><span>Modelo do flyer</span><select id="fly-template"><option value="palco">Palco escuro</option><option value="retro">Retrô / Paredão</option><option value="agenda">Agenda de shows</option><option value="neon">Neon</option><option value="minimal">Minimalista</option><option value="luxo">Luxo</option></select></label>
               <label><span>Foto do artista (fundo)</span><input id="fly-photo" type="file" accept="image/*" /></label>
             </div>
             <div class="flyer-dls" role="group" aria-label="Baixar flyer em PNG">
@@ -1744,40 +1914,47 @@
               <button type="button" class="btn" data-flyer-dl="1748x2480">Impressão A5</button>
               <button type="button" class="btn" data-flyer-dl="2480x3508">Impressão A4</button>
             </div>
-            <p class="name-hint">Stories 9:16, feed 4:5, quadrado 1:1, paisagem pra capa de link e A5/A4 pra gráfica. O QR Code sai do link colado; a foto fica só neste aparelho.</p>
+            <div class="frow">
+              <label><span>Agenda visual — mês</span><input id="agenda-month" type="month" value="2026-12" /></label>
+              <label><span>Agenda visual — imagem do mês com os shows</span><span><button type="button" class="btn" id="agenda-dl">Baixar agenda do mês (PNG)</button></span></label>
+            </div>
+            <p class="name-hint">Stories 9:16, feed 4:5, quadrado 1:1, paisagem pra capa de link e A5/A4 pra gráfica. O QR Code é gerado de verdade a partir do link colado.</p>
           </div>
           <div class="flyer-preview-wrap">
             <div class="flyer-preview tpl-palco" id="flyer-preview" role="img" aria-label="Prévia do flyer de show">
-              <div class="fp-artist"><small id="fp-kicker">Vem aí</small><span id="fp-artist">ÍCARO MIRANDA</span></div>
+              <span class="fp-count" id="fp-count" hidden></span>
+              <div class="fp-artist"><small id="fp-kicker">Vem aí</small> <span id="fp-artist">ÍCARO MIRANDA</span></div>
               <div class="fp-block" id="fp-block">Domingo · 06 de dezembro de 2026<br />Abertura 21h · Show 23h<br />Clube do Parque — Martinópole · CE</div>
               <div class="fp-agenda-list" id="fp-agenda" hidden></div>
-              <div class="fp-foot"><span id="fp-foot-txt">A partir de R$ 30<br />@icaromiranda</span><span class="fp-qr" id="fp-qr" hidden><img id="fp-qr-img" alt="QR Code para ingressos" /></span></div>
+              <div class="fp-foot"><span id="fp-foot-txt">A partir de R$ 30<br />@icaromiranda</span><span class="fp-qr" id="fp-qr"><img id="fp-qr-img" alt="QR Code para ingressos" hidden /><span id="fp-qr-empty">Cole o link para gerar o QR Code</span></span></div>
             </div>
             <p class="dl-note">Prévia ao vivo — o PNG baixado usa as cores, as fontes e o nome escolhidos na logo.</p>
           </div>
         </div>
       </section>
 
-      <!-- Encomende o seu -->
-      <section class="section" id="encomende">
-        <h2>Encomende o seu — dá pra ganhar uma grana com isso</h2>
-        <p class="lead">Monte logo e flyer pros artistas e produtores da região e cobre pelos pacotes abaixo.</p>
-        <div class="pack-grid">
-          <div class="pack"><strong>Show único</strong><span class="price">R$ 80–150</span><ul><li>1 flyer de show</li><li>1 story no mesmo visual</li></ul><p>Pra divulgar uma data só, rápido.</p></div>
-          <div class="pack"><strong>Divulgação do show</strong><span class="price">R$ 200–400</span><ul><li>Logo do evento/artista</li><li>1 flyer + 2 stories</li><li>Capa pra WhatsApp</li></ul><p>O pacote que os produtores mais pedem.</p></div>
-          <div class="pack"><strong>Kit do artista</strong><span class="price">R$ 500–1.000</span><ul><li>Logo + todas as variações</li><li>3 flyers</li><li>Visual em loop (WebM) pro telão</li></ul><p>Identidade completa pra começar a temporada.</p></div>
-          <div class="pack"><strong>Mensal</strong><span class="price">R$ 600–1.200<span style="font-size:.55em">/mês</span></span><ul><li>Agenda do mês ilustrada</li><li>Flyers de todas as datas</li><li>Stories semanais</li></ul><p>Renda recorrente acompanhando a agenda de shows.</p></div>
+      <!-- Projetos salvos + backup em arquivo (movido pra Configurações pelo estúdio) -->
+      <div id="projects-box">
+        <div class="proj-save">
+          <label class="wa-field" style="margin:0">
+            <span>Nome do projeto</span>
+            <input id="proj-name" type="text" placeholder="Ex.: Logo do São João" maxlength="40" autocomplete="off" />
+          </label>
+          <button type="button" class="btn primary" id="proj-save-btn">Salvar projeto atual</button>
         </div>
-        <label class="wa-field">
-          <span>Seu WhatsApp (DDD + número) — o botão abaixo usa ele sozinho</span>
-          <input id="wa-number" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ex.: 88 99999-0000" maxlength="20" />
-        </label>
-        <div class="downloads">
-          <a class="btn primary" id="wa-order" href="https://wa.me/?text=Ol%C3%A1!%20Quero%20encomendar%20um%20flyer%2Flogo%20de%20show.%20Pode%20me%20passar%20os%20pacotes%3F" target="_blank" rel="noopener">Pedir pelo WhatsApp</a>
-          <span class="wa-warn" id="wa-warn">Adicione seu número</span>
-          <span id="wa-ok" style="margin:0;align-self:center" hidden>O botão abre a conversa no seu número, já com a mensagem pronta.</span>
+        <ul class="proj-list" id="proj-list"></ul>
+        <p class="name-hint" id="proj-empty">Nenhum projeto salvo ainda. Salve a logo atual pra reabrir depois com um toque — dá pra abrir, duplicar, renomear e excluir.</p>
+        <div class="backup-row" role="group" aria-label="Backup em arquivo JSON">
+          <button type="button" class="btn" id="backup-export-all">Exportar tudo (JSON)</button>
+          <button type="button" class="btn" id="backup-export-one">Exportar artista atual (JSON)</button>
+          <label class="btn" for="backup-file">Importar JSON</label>
+          <input id="backup-file" type="file" accept="application/json,.json" hidden />
         </div>
-      </section>
+        <details class="saiba">
+          <summary>Saiba mais: por que exportar o backup?</summary>
+          <p>Tudo fica salvo só neste aparelho e neste navegador. Se trocar de celular ou limpar o navegador, o trabalho some. O arquivo JSON é a cópia de segurança: guarde no e-mail ou no Drive e importe aqui quando precisar — artistas, projetos, logos e flyers voltam como estavam.</p>
+        </details>
+      </div>
 
       <!-- Paleta -->
       <section class="section">
@@ -1837,11 +2014,58 @@
         </div>
       </section>
 
+      <!-- Mockups: a logo aplicada -->
+      <section class="section" id="mockups">
+        <h2>Mockups — a logo aplicada</h2>
+        <p class="lead">Como a logo do artista fica no telão, na camiseta e no cartaz.</p>
+        <div class="mock-grid">
+          <div class="mock" role="img" aria-label="Mockup da logo aplicada num telão de show">
+            <span class="mock-tag" aria-hidden="true">Telão</span>
+            <div class="mock-screen" aria-hidden="true">
+              <div class="lockup">
+                <div class="vem">VEM AÍ<span class="ponto">.</span></div>
+                <div class="miranda-wrap">
+                  <div class="miranda"><span class="com">com</span> Miranda</div>
+                  <svg class="swoosh" viewBox="0 0 300 14" preserveAspectRatio="none"><path d="M4 9 C 80 2, 210 2, 296 7" /></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="mock" role="img" aria-label="Mockup da logo aplicada numa camiseta preta">
+            <span class="mock-tag" aria-hidden="true">Camiseta</span>
+            <div class="mock-shirt-wrap" aria-hidden="true">
+              <svg viewBox="0 0 130 122"><path d="M38 14 L58 4 Q65 11 72 4 L92 14 L112 34 L97 42 L97 118 L33 118 L33 42 L18 34 Z" fill="#26221e" stroke="#3a2d1a" stroke-width="2" /></svg>
+              <div class="lockup">
+                <div class="vem">VEM AÍ<span class="ponto">.</span></div>
+                <div class="miranda-wrap">
+                  <div class="miranda"><span class="com">com</span> Miranda</div>
+                  <svg class="swoosh" viewBox="0 0 300 14" preserveAspectRatio="none"><path d="M4 9 C 80 2, 210 2, 296 7" /></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="mock" role="img" aria-label="Mockup da logo aplicada num cartaz de divulgação">
+            <span class="mock-tag" aria-hidden="true">Cartaz</span>
+            <div class="poster mock-poster" aria-hidden="true">
+              <div class="lockup">
+                <div class="vem">VEM AÍ<span class="ponto">.</span></div>
+                <div class="miranda-wrap">
+                  <div class="miranda"><span class="com">com</span> Miranda</div>
+                  <svg class="swoosh" viewBox="0 0 300 14" preserveAspectRatio="none"><path d="M4 9 C 80 2, 210 2, 296 7" /></svg>
+                </div>
+              </div>
+              <div class="rule"></div>
+              <div class="soon">EM BREVE</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <footer>
-        Tudo que você configurar fica salvo neste aparelho e volta quando você reabrir a página. O botão “Restaurar padrão”, em Configurações, volta à logo original.
+        Tudo fica salvo <strong>só neste aparelho e neste navegador</strong>: se trocar de celular ou limpar o navegador, o trabalho some. Pra não perder nada, exporte o backup em JSON (Configurações → Projetos e backup). O menu “Restaurar…”, em Configurações, volta às configurações originais do artista atual.
       </footer>
       <div class="version-bar">
-        <button type="button" class="version-btn" id="version-btn" aria-haspopup="dialog">v4.1 — Fazedor de Logo · ver novidades</button>
+        <button type="button" class="version-btn" id="version-btn" aria-haspopup="dialog">v5.0 — Fazedor de Logo · ver novidades</button>
       </div>
     </main>
 
@@ -1868,12 +2092,13 @@
       <div class="loop-slot" id="loop-slot"></div>
       <span class="loop-live" aria-hidden="true"><i></i>EM LOOP</span>
       <div class="loop-controls" id="loop-controls">
-        <button type="button" class="loop-ctl-btn" id="loop-pause" aria-pressed="false">Pausar</button>
+        <button type="button" class="loop-ctl-btn" id="loop-pause" aria-pressed="false">Pausar visual</button>
         <button type="button" class="loop-ctl-btn" id="loop-switch">Trocar logo</button>
         <button type="button" class="loop-ctl-btn" id="loop-close">Fechar</button>
       </div>
     </div>
 
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
     <script>
       // ---------- Fundo da prévia e estilo de fundo ----------
       var stage = document.getElementById('stage');
@@ -1975,7 +2200,7 @@
             com.textContent = prefix;
             com.style.display = prefix ? '' : 'none';
           }
-          el.appendChild(document.createTextNode(main.trim() ? main : '\u00A0'));
+          el.appendChild(document.createTextNode((prefix ? ' ' : '') + (main.trim() ? main : '\u00A0')));
         });
 
         document.querySelectorAll('.im-vemcom').forEach(function(el){ el.textContent = 'VEM ' + (prefix ? prefix.toUpperCase() : 'COM'); });
@@ -2250,7 +2475,7 @@
           currentAnim = btn.dataset.anim;
           document.body.classList.remove('anim-paused');
           var toggle = document.getElementById('anim-toggle');
-          toggle.textContent = 'Pausar';
+          toggle.textContent = 'Pausar prévia';
           toggle.setAttribute('aria-pressed', 'false');
           applyAnim();
         });
@@ -2265,7 +2490,7 @@
       });
       document.getElementById('anim-toggle').addEventListener('click', function () {
         var paused = document.body.classList.toggle('anim-paused');
-        this.textContent = paused ? 'Retomar' : 'Pausar';
+        this.textContent = paused ? 'Retomar prévia' : 'Pausar prévia';
         this.setAttribute('aria-pressed', paused ? 'true' : 'false');
       });
       applyAnim();
@@ -2293,8 +2518,7 @@
             fmt: (typeof textFmt !== 'undefined') ? textFmt : null,
             sizes: (typeof sizeState !== 'undefined' && sizeState) ? sizeState : null,
             visual: (typeof getVisualSave === 'function') ? getVisualSave() : null,
-            flyer: (typeof getFlyerSave === 'function') ? getFlyerSave() : null,
-            whatsapp: (typeof currentWhatsapp !== 'undefined') ? currentWhatsapp : ''
+            flyer: (typeof getFlyerSave === 'function') ? getFlyerSave() : null
           };
           localStorage.setItem(SAVE_KEY, JSON.stringify(data));
         } catch (e) {}
@@ -2308,14 +2532,15 @@
       }
 
       // ---------- Camadas da logo ----------
-      var LAYER_KEYS = ['vem', 'ponto', 'miranda', 'swoosh', 'estrela'];
+      var LAYER_KEYS = ['vem', 'ponto', 'miranda', 'swoosh', 'estrela', 'icone'];
       function defaultLayers() {
         return {
           vem: { dx: 0, dy: 0, s: 1, r: 0, hidden: false },
           ponto: { dx: 0, dy: 0, s: 1, r: 0, hidden: false },
           miranda: { dx: 0, dy: 0, s: 1, r: 0, hidden: false },
           swoosh: { dx: 0, dy: 0, s: 1, r: 0, hidden: false },
-          estrela: { dx: 0, dy: 0, s: 1, r: 0, hidden: true }
+          estrela: { dx: 0, dy: 0, s: 1, r: 0, hidden: true },
+          icone: { dx: 0, dy: 0, s: 1, r: 0, hidden: true }
         };
       }
       var layerState = defaultLayers();
@@ -2341,7 +2566,7 @@
         if (key === 'ponto') document.body.classList.toggle('ponto-off', hide);
       }
       function applyAllLayers() { LAYER_KEYS.forEach(applyLayer); syncLayerUI(); }
-      var LAYER_NAMES = { vem: 'Linha de cima', ponto: 'Ponto', miranda: 'Assinatura', swoosh: 'Sublinhado', estrela: 'Estrela' };
+      var LAYER_NAMES = { vem: 'Linha de cima', ponto: 'Ponto', miranda: 'Assinatura', swoosh: 'Sublinhado', estrela: 'Estrela', icone: 'Ícone' };
       function syncLayerUI() { if (typeof updatePontoUI === 'function') updatePontoUI();
         document.querySelectorAll('[data-select-layer]').forEach(function (chip) {
           var k = chip.dataset.selectLayer;
@@ -2372,8 +2597,10 @@
       function setEditLayers(on) {
         editLayers = on;
         stage.classList.toggle('editing', on);
-        layerModeBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-        layerModeBtn.textContent = on ? 'Mover camadas: ligado' : 'Mover camadas';
+        if (layerModeBtn) {
+          layerModeBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+          layerModeBtn.textContent = on ? 'Mover camadas: ligado' : 'Mover camadas';
+        }
         var topBtn = document.getElementById('layer-mode-top');
         if (topBtn) { topBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); topBtn.textContent = on ? 'Mover camadas: ligado — arraste as peças' : 'Mover camadas'; }
         var imStageEl = document.getElementById('im-stage');
@@ -2381,7 +2608,7 @@
         var imModeBtn = document.getElementById('im-layer-mode');
         if (imModeBtn) { imModeBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); imModeBtn.textContent = on ? 'Mover camadas da IM: ligado' : 'Mover camadas da IM'; }
       }
-      layerModeBtn.addEventListener('click', function () { setEditLayers(!editLayers); });
+      if (layerModeBtn) layerModeBtn.addEventListener('click', function () { setEditLayers(!editLayers); });
       var layerModeTop = document.getElementById('layer-mode-top');
       if (layerModeTop) layerModeTop.addEventListener('click', function () { setEditLayers(!editLayers); if (editLayers) stage.scrollIntoView({block:'center', behavior:'smooth'}); });
       var imModeBtn2 = document.getElementById('im-layer-mode');
@@ -2520,7 +2747,7 @@
         if(key==='dot') el.style.display=L.hidden?'none':'block';
       }
       function applyAllImLayers(){ IM_LAYER_KEYS.forEach(applyImLayer); syncImLayerUI(); }
-      var IM_LAYER_NAMES = { mono: 'Monograma im', dot: 'Ponto amarelo', vemcom: 'VEM COM', mirandaim: 'MIRANDA' };
+      var IM_LAYER_NAMES = { mono: 'Monograma', dot: 'Ponto dourado', vemcom: 'VEM COM', mirandaim: 'MIRANDA' };
       function syncImLayerUI(){
         document.querySelectorAll('[data-select-im-layer]').forEach(function(chip){ var k=chip.dataset.selectImLayer; chip.setAttribute('aria-pressed', k===selectedImLayer?'true':'false'); chip.classList.toggle('layer-off', !!imLayerState[k].hidden); chip.style.display = (selectedImLayer && k!==selectedImLayer) ? 'none' : ''; });
         IM_LAYER_KEYS.forEach(function(k){ if(imLayerEls[k]) imLayerEls[k].classList.toggle('selected', k===selectedImLayer); });
@@ -2635,7 +2862,7 @@
         ['Branco', '#FFFFFF'], ['Creme', '#F6EAD2'], ['Cinza', '#6E6E6E'],
         ['Azul noite', '#0A1A33'], ['Azul vivo', '#1450B4'], ['Vermelho', '#8F1020'], ['Vinho', '#2B0A10'],
         ['Verde', '#0C2318'], ['Verde vivo', '#1E7A46'], ['Roxo', '#2A0A3D'], ['Rosa', '#40102C'],
-        ['Laranja', '#7A3A08'], ['Amarelo', '#6E5600']
+        ['Laranja', '#7A3A08'], ['Mostarda', '#6E5600']
       ];
       var BG_GRADS = [
         ['Azul noite', '#0A1A33', '#1D4E9E'], ['Vinho', '#2B0A10', '#8F1020'],
@@ -3005,6 +3232,7 @@
         if (anim === 'mergulho' && diveK > 0.02) {
           try { ctx.filter = 'blur(' + (10 * diveK * u).toFixed(1) + 'px)'; } catch (e) {}
         }
+        if (window.__txtFx && window.__txtFx.shadow) { ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 16 * u; ctx.shadowOffsetY = 5 * u; }
         drawGroups(ctx, W, H, ink, accent, anim, p, u);
         ctx.restore();
         ctx.restore();
@@ -3034,12 +3262,14 @@
           ctx.save();
           applyLayerTf(ctx, W / 2, 235 * u, 'vem', u);
           ctx.fillStyle = ink;
+          if (window.__txtFx && window.__txtFx.gradient) { var grV = ctx.createLinearGradient(0, 150 * u, 0, 320 * u); grV.addColorStop(0, '#FFF6DE'); grV.addColorStop(0.55, accent); grV.addColorStop(1, '#8A5A12'); ctx.fillStyle = grV; }
           ctx.textAlign = 'center';
           if (anim === 'formacao') {
             drawVemLetters(ctx, W, u, vem, p, tracking);
           } else {
             try { ctx.letterSpacing = Math.round(tracking) + 'px'; } catch (e) {}
             ctx.fillText(vem, W / 2, 300 * u);
+            if (window.__txtFx && window.__txtFx.outline) { ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 2.5 * u; ctx.strokeText(vem, W / 2, 300 * u); }
           }
           ctx.restore();
         }
@@ -3092,6 +3322,7 @@
         ctx.rotate(-0.035);
         if (!L.miranda.hidden) {
           ctx.fillStyle = accent;
+          if (window.__txtFx && window.__txtFx.gradient) { var grM = ctx.createLinearGradient(0, 400 * u, 0, 520 * u); grM.addColorStop(0, '#FFF6DE'); grM.addColorStop(0.5, accent); grM.addColorStop(1, '#8A5A12'); ctx.fillStyle = grM; }
           ctx.textAlign = 'left';
           if (prefix) { ctx.font = sFont(sCom); ctx.fillText(prefix, startX, 475 * u); }
           if (name) { ctx.font = sFont(sMain); ctx.fillText(name, startX + comW, 492 * u); }
@@ -3136,6 +3367,20 @@
             drawStar(ctx, sx, sy, 54 * u, accent);
             ctx.restore();
           }
+        }
+
+        // Ícone da logo (camada própria, vindo da biblioteca de ícones)
+        if (L.icone && !L.icone.hidden && window.__iconName && window.ICON_PATHS && window.ICON_PATHS[window.__iconName]) {
+          var icx = W / 2 - 364 * u, icy = 180 * u;
+          ctx.save();
+          applyLayerTf(ctx, icx, icy, 'icone', u);
+          ctx.translate(icx, icy);
+          var isc = (120 * u) / 24;
+          ctx.scale(isc, isc);
+          ctx.translate(-12, -12);
+          ctx.fillStyle = accent;
+          try { ctx.fill(new Path2D(window.ICON_PATHS[window.__iconName])); } catch (e) {}
+          ctx.restore();
         }
       }
 
@@ -3319,7 +3564,7 @@
           ctx.fillStyle = ink; ctx.textAlign = 'center';
           ctx.font = '800 ' + Math.round(560 * sizeState.imMono) + 'px "Baloo 2", sans-serif';
           try { ctx.letterSpacing = '-' + Math.round(46 * sizeState.imMono) + 'px'; } catch(e) {}
-          ctx.fillText('im', 430, 760);
+          ctx.fillText((window.MONO || 'im'), 430, 760);
           ctx.restore();
         }
         if (!L || !L.dot.hidden) {
@@ -4083,7 +4328,7 @@
         visualPaused = false;
         loopView.classList.remove('fx-paused');
         var pb = document.getElementById('loop-pause');
-        if (pb) { pb.textContent = 'Pausar'; pb.setAttribute('aria-pressed', 'false'); }
+        if (pb) { pb.textContent = 'Pausar visual'; pb.setAttribute('aria-pressed', 'false'); }
         loopView.hidden = false;
         document.body.classList.add('visual-open');
         buildLoopScenes();
@@ -4124,7 +4369,7 @@
         e.stopPropagation();
         visualPaused = !visualPaused;
         loopView.classList.toggle('fx-paused', visualPaused);
-        loopPauseBtn.textContent = visualPaused ? 'Retomar' : 'Pausar';
+        loopPauseBtn.textContent = visualPaused ? 'Retomar visual' : 'Pausar visual';
         loopPauseBtn.setAttribute('aria-pressed', visualPaused ? 'true' : 'false');
         pokeLoopControls();
       });
@@ -4326,7 +4571,7 @@
         x.fillStyle = currentColors.accent; x.beginPath(); x.ellipse(330, 300, 95, 70, -0.32, 0, Math.PI * 2); x.fill();
         x.fillStyle = currentColors.ink; x.textAlign = 'center'; x.font = '800 430px "Baloo 2", sans-serif';
         try { x.letterSpacing = '-26px'; } catch (e) {}
-        x.fillText('im', 430, 500);
+        x.fillText((window.MONO || 'im'), 430, 500);
         x.textAlign = 'left'; try { x.letterSpacing = '6px'; } catch (e) {}
         var top = caseText(currentTop.trim() || 'VEM AÍ');
         fitFont(x, top, currentDisplay.family, effDisplayWeight(), 1500, 210, textFmt.topItalic);
@@ -4342,7 +4587,7 @@
         x.fillStyle = currentColors.accent; x.beginPath(); x.ellipse(560, 250, 110, 80, -0.32, 0, Math.PI * 2); x.fill();
         x.fillStyle = currentColors.ink; x.font = '800 560px "Baloo 2", sans-serif';
         try { x.letterSpacing = '-34px'; } catch (e) {}
-        x.fillText('im', 700, 560);
+        x.fillText((window.MONO || 'im'), 700, 560);
         try { x.letterSpacing = '10px'; } catch (e) {}
         var full = caseText(logoDisplayName().toUpperCase());
         fitFont(x, full, currentDisplay.family, effDisplayWeight(), 1180, 120, textFmt.topItalic);
@@ -4357,7 +4602,7 @@
         x.fillStyle = currentColors.accent; x.beginPath(); x.ellipse(400, 330, 130, 95, -0.32, 0, Math.PI * 2); x.fill();
         x.fillStyle = currentColors.ink; x.font = '800 680px "Baloo 2", sans-serif';
         try { x.letterSpacing = '-40px'; } catch (e) {}
-        x.fillText('im', 600, 640);
+        x.fillText((window.MONO || 'im'), 600, 640);
         return c;
       }
       function renderWordmark() {
@@ -4377,7 +4622,7 @@
         x.fillStyle = '#FFFFFF'; x.beginPath(); x.ellipse(560, 430, 170, 125, -0.32, 0, Math.PI * 2); x.fill();
         x.font = '800 900px "Baloo 2", sans-serif';
         try { x.letterSpacing = '-54px'; } catch (e) {}
-        x.fillText('im', 800, 860);
+        x.fillText((window.MONO || 'im'), 800, 860);
         x.globalAlpha = 1;
         return c;
       }
@@ -4420,7 +4665,7 @@
         if (!m) return null;
         var dt = validDate(+m[1], +m[2], +m[3]);
         if (!dt) return null;
-        return { weekday: WD_FULL[dt.getDay()], text: pad2(+m[3]) + ' de ' + MONTH_FULL[+m[2] - 1] + ' de ' + m[1], year: +m[1] };
+        return { weekday: WD_FULL[dt.getDay()], text: pad2(+m[3]) + ' de ' + MONTH_FULL[+m[2] - 1] + ' de ' + m[1], year: +m[1], month: +m[2], day: +m[3] };
       }
       function flyerYear() { var dp = flyerDateParts(); return dp ? dp.year : 2026; }
       // Linha da agenda vira "DOM 06/12 · Cidade", com o dia da semana calculado da data
@@ -4452,11 +4697,25 @@
         });
         syncFlyerPreview();
       }
-      function qrUrl() { var l = flyVal('fly-link'); return l ? 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&data=' + encodeURIComponent(l) : ''; }
+      // QR Code de verdade, gerado no aparelho a partir do link (sem depender de site externo)
+      function qrUrl() {
+        var l = flyVal('fly-link');
+        if (!l) return '';
+        try {
+          if (typeof qrcode === 'function') {
+            var qr = qrcode(0, 'M');
+            qr.addData(l);
+            qr.make();
+            return qr.createDataURL(5, 10);
+          }
+        } catch (e) {}
+        return '';
+      }
       function syncFlyerPreview() {
         var pv = document.getElementById('flyer-preview'); if (!pv) return;
         var tpl = flyVal('fly-template') || 'palco';
         pv.classList.toggle('tpl-retro', tpl === 'retro'); pv.classList.toggle('tpl-palco', tpl === 'palco'); pv.classList.toggle('tpl-agenda', tpl === 'agenda');
+        pv.classList.toggle('tpl-neon', tpl === 'neon'); pv.classList.toggle('tpl-minimal', tpl === 'minimal'); pv.classList.toggle('tpl-luxo', tpl === 'luxo');
         pv.style.backgroundImage = (flyerPhoto && tpl !== 'agenda') ? 'url(' + flyerPhoto.src + ')' : '';
         document.getElementById('fp-kicker').textContent = flyVal('fly-kicker');
         document.getElementById('fp-artist').textContent = (flyVal('fly-artist') || logoDisplayName()).toUpperCase();
@@ -4478,8 +4737,20 @@
         document.getElementById('fp-foot-txt').appendChild(document.createTextNode(flyVal('fly-price')));
         document.getElementById('fp-foot-txt').appendChild(document.createElement('br'));
         document.getElementById('fp-foot-txt').appendChild(document.createTextNode(flyVal('fly-insta')));
-        var q = qrUrl(), qw = document.getElementById('fp-qr'), qi = document.getElementById('fp-qr-img');
-        qw.hidden = !q; if (q) qi.src = q;
+        var q = qrUrl(), qw = document.getElementById('fp-qr'), qi = document.getElementById('fp-qr-img'), qe = document.getElementById('fp-qr-empty');
+        if (q) { qi.src = q; qi.hidden = false; if (qe) qe.hidden = true; }
+        else { qi.removeAttribute('src'); qi.hidden = true; if (qe) qe.hidden = false; }
+        // Selo de contagem regressiva: quantos dias faltam pro show
+        var cnt = document.getElementById('fp-count');
+        if (cnt) {
+          var showCnt = false;
+          if (dp && !isAg) {
+            var tdN = new Date();
+            var ddN = Math.round((new Date(dp.year, dp.month - 1, dp.day) - new Date(tdN.getFullYear(), tdN.getMonth(), tdN.getDate())) / 86400000);
+            if (ddN >= 0) { showCnt = true; cnt.textContent = ddN === 0 ? 'É HOJE!' : (ddN === 1 ? 'FALTA 1 DIA' : 'FALTAM ' + ddN + ' DIAS'); }
+          }
+          cnt.hidden = !showCnt;
+        }
         // O cartão "Versão agenda" mostra as mesmas datas, já com o dia da semana certo
         var mini = document.getElementById('agenda-mini-list');
         if (mini) {
@@ -4498,34 +4769,43 @@
         var s = Math.max(W / img.width, H / img.height), w = img.width * s, h = img.height * s;
         ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
       }
-      function drawQrFallback(ctx, x0, y0, size, link) {
-        ctx.fillStyle = '#FFFFFF'; ctx.fillRect(x0, y0, size, size); ctx.fillStyle = '#111111';
-        var n = 21, cell = size / n, h = 0; for (var i = 0; i < link.length; i++) h = (h * 31 + link.charCodeAt(i)) >>> 0;
-        function rnd() { h = (h * 1103515245 + 12345) >>> 0; return (h >> 16) & 1; }
-        for (var yy = 0; yy < n; yy++) for (var xx = 0; xx < n; xx++) { var finder = (xx < 8 && yy < 8) || (xx > n - 9 && yy < 8) || (xx < 8 && yy > n - 9); if (!finder && rnd()) ctx.fillRect(x0 + xx * cell, y0 + yy * cell, cell, cell); }
-        [[0, 0], [n - 7, 0], [0, n - 7]].forEach(function (p) { ctx.fillStyle = '#111'; ctx.fillRect(x0 + p[0] * cell, y0 + p[1] * cell, cell * 7, cell * 7); ctx.fillStyle = '#FFF'; ctx.fillRect(x0 + (p[0] + 1) * cell, y0 + (p[1] + 1) * cell, cell * 5, cell * 5); ctx.fillStyle = '#111'; ctx.fillRect(x0 + (p[0] + 2) * cell, y0 + (p[1] + 2) * cell, cell * 3, cell * 3); });
-      }
       function renderFlyer(W, H) {
         var c = document.createElement('canvas'); c.width = W; c.height = H; var ctx = c.getContext('2d');
         var tpl = flyVal('fly-template') || 'palco', u = Math.min(W, H) / 1080;
         var ink = currentColors.ink, accent = currentColors.accent, bg = currentColors.bg;
         var retro = tpl === 'retro', agenda = tpl === 'agenda';
+        var neon = tpl === 'neon', minimal = tpl === 'minimal', luxo = tpl === 'luxo';
         if (agenda) { ctx.fillStyle = '#FFF8E8'; ctx.fillRect(0, 0, W, H); }
         else if (retro) { ctx.fillStyle = '#F3C542'; ctx.fillRect(0, 0, W, H); }
         else { ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H); if (flyerPhoto) { drawCover(ctx, flyerPhoto, W, H); var ov = ctx.createLinearGradient(0, 0, 0, H); ov.addColorStop(0, 'rgba(0,0,0,0.30)'); ov.addColorStop(1, 'rgba(0,0,0,0.78)'); ctx.fillStyle = ov; ctx.fillRect(0, 0, W, H); } var g = ctx.createRadialGradient(W / 2, -H * 0.05, 40, W / 2, -H * 0.05, H * 0.7); g.addColorStop(0, hexToRgbaAnim(accent, 0.38)); g.addColorStop(1, hexToRgbaAnim(accent, 0)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
         if (retro && flyerPhoto) { ctx.save(); ctx.globalAlpha = 0.22; drawCover(ctx, flyerPhoto, W, H); ctx.restore(); }
         if (retro) { ctx.strokeStyle = '#7A1F0D'; ctx.lineWidth = 10 * u; ctx.strokeRect(36 * u, 36 * u, W - 72 * u, H - 72 * u); }
+        if (neon) {
+          ctx.fillStyle = '#05060F'; ctx.fillRect(0, 0, W, H);
+          var ng1 = ctx.createRadialGradient(W * 0.18, H * 0.05, 30, W * 0.18, H * 0.05, H * 0.85);
+          ng1.addColorStop(0, 'rgba(25,240,255,0.30)'); ng1.addColorStop(1, 'rgba(25,240,255,0)');
+          ctx.fillStyle = ng1; ctx.fillRect(0, 0, W, H);
+          var ng2 = ctx.createRadialGradient(W * 0.85, H * 0.95, 30, W * 0.85, H * 0.95, H * 0.85);
+          ng2.addColorStop(0, 'rgba(255,47,179,0.32)'); ng2.addColorStop(1, 'rgba(255,47,179,0)');
+          ctx.fillStyle = ng2; ctx.fillRect(0, 0, W, H);
+        }
+        if (minimal) { ctx.fillStyle = '#FAF7F0'; ctx.fillRect(0, 0, W, H); }
+        if (luxo) {
+          ctx.fillStyle = '#0B0B0D'; ctx.fillRect(0, 0, W, H);
+          ctx.strokeStyle = '#D4AF37'; ctx.lineWidth = 4 * u; ctx.strokeRect(30 * u, 30 * u, W - 60 * u, H - 60 * u);
+          ctx.lineWidth = 1.5 * u; ctx.strokeRect(46 * u, 46 * u, W - 92 * u, H - 92 * u);
+        }
         ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
         var cx = W / 2, y = H * (agenda ? 0.10 : 0.16);
-        var mainCol = retro ? '#7A1F0D' : (agenda ? '#1D1710' : ink);
-        var accCol = retro ? '#B33A12' : accent;
+        var mainCol = retro ? '#7A1F0D' : (agenda ? '#1D1710' : (minimal ? '#191919' : (luxo ? '#F3E5C3' : (neon ? '#FFFFFF' : ink))));
+        var accCol = retro ? '#B33A12' : (neon ? '#FF2FB3' : (luxo ? '#D4AF37' : (minimal ? '#191919' : accent)));
         if (!agenda) {
           ctx.fillStyle = accCol; ctx.font = '700 ' + Math.round(44 * u) + 'px "Archivo", sans-serif';
           ctx.fillText((flyVal('fly-kicker') || '').toUpperCase(), cx, y); y += 30 * u;
           var artist = (flyVal('fly-artist') || logoDisplayName()).toUpperCase();
           var fam = retro ? 'Alfa Slab One' : currentDisplay.family;
           fitFont(ctx, artist, fam, retro ? '400' : effDisplayWeight(), W * 0.88, Math.round(H * 0.11), false);
-          ctx.fillStyle = mainCol; ctx.fillText(artist, cx, y + H * 0.10);
+          ctx.fillStyle = mainCol; if (neon) { ctx.shadowColor = accCol; ctx.shadowBlur = 34 * u; } ctx.fillText(artist, cx, y + H * 0.10); ctx.shadowBlur = 0;
           y += H * 0.10 + 54 * u;
           ctx.fillStyle = accCol; ctx.fillRect(cx - 90 * u, y, 180 * u, 6 * u); y += 70 * u;
           ctx.fillStyle = mainCol; ctx.font = '700 ' + Math.round(52 * u) + 'px "Archivo", sans-serif';
@@ -4534,6 +4814,24 @@
           ctx.font = '600 ' + Math.round(46 * u) + 'px "Archivo", sans-serif';
           ctx.fillText('Abertura ' + flyVal('fly-open') + '  ·  Show ' + flyVal('fly-start'), cx, y); y += 62 * u;
           ctx.fillText((flyVal('fly-venue') + ' — ' + flyVal('fly-city')).trim(), cx, y);
+          // Selo de contagem regressiva no canto do flyer
+          var cdp = flyerDateParts();
+          if (cdp) {
+            var nowD = new Date();
+            var diffD = Math.round((new Date(cdp.year, cdp.month - 1, cdp.day) - new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate())) / 86400000);
+            if (diffD >= 0) {
+              var cTxt = diffD === 0 ? 'É HOJE!' : (diffD === 1 ? 'FALTA 1 DIA' : 'FALTAM ' + diffD + ' DIAS');
+              ctx.font = '800 ' + Math.round(34 * u) + 'px "Archivo", sans-serif';
+              var bwD = ctx.measureText(cTxt).width + 48 * u, bxD = W - bwD - 56 * u, byD = 54 * u, bhD = 60 * u;
+              ctx.fillStyle = minimal ? '#191919' : (luxo ? '#D4AF37' : accent);
+              ctx.beginPath();
+              if (ctx.roundRect) ctx.roundRect(bxD, byD, bwD, bhD, 30 * u); else ctx.rect(bxD, byD, bwD, bhD);
+              ctx.fill();
+              ctx.fillStyle = minimal ? '#FAF7F0' : '#221503';
+              ctx.textAlign = 'center';
+              ctx.fillText(cTxt, bxD + bwD / 2, byD + 42 * u);
+            }
+          }
           // Rodapé: preço + Instagram à esquerda, QR à direita
           var fy = H - 90 * u;
           ctx.textAlign = 'left'; ctx.fillStyle = mainCol; ctx.font = '700 ' + Math.round(46 * u) + 'px "Archivo", sans-serif';
@@ -4543,10 +4841,12 @@
           if (link) {
             var qs = Math.round(190 * u), qx = W - qs - 70 * u, qy = H - qs - 60 * u;
             var qi = document.getElementById('fp-qr-img');
-            if (qi && qi.complete && qi.naturalWidth > 0) { ctx.fillStyle = '#FFF'; ctx.fillRect(qx - 10, qy - 10, qs + 20, qs + 20); try { ctx.drawImage(qi, qx, qy, qs, qs); } catch (e) { drawQrFallback(ctx, qx, qy, qs, link); } }
-            else drawQrFallback(ctx, qx, qy, qs, link);
-            ctx.textAlign = 'center'; ctx.fillStyle = mainCol; ctx.font = '600 ' + Math.round(26 * u) + 'px "Archivo", sans-serif';
-            ctx.fillText('INGRESSOS', qx + qs / 2, qy - 22 * u);
+            if (qi && qi.complete && qi.naturalWidth > 0) {
+              ctx.fillStyle = '#FFF'; ctx.fillRect(qx - 10, qy - 10, qs + 20, qs + 20);
+              try { ctx.drawImage(qi, qx, qy, qs, qs); } catch (e) {}
+              ctx.textAlign = 'center'; ctx.fillStyle = mainCol; ctx.font = '600 ' + Math.round(26 * u) + 'px "Archivo", sans-serif';
+              ctx.fillText('INGRESSOS', qx + qs / 2, qy - 22 * u);
+            }
           }
         } else {
           ctx.fillStyle = '#1D1710'; var artist2 = (flyVal('fly-artist') || logoDisplayName()).toUpperCase();
@@ -4582,26 +4882,6 @@
           }).catch(function () { btn.disabled = false; exportError('Não deu pra gerar o flyer. Tente de novo — se continuar, feche outras abas e tente outra vez.'); });
         });
       });
-      // ---------- WhatsApp das encomendas (número editável, link montado sozinho) ----------
-      var currentWhatsapp = '';
-      var WA_MSG = 'Olá! Quero encomendar um flyer/logo de show. Pode me passar os pacotes?';
-      function applyWhatsapp() {
-        var input = document.getElementById('wa-number');
-        var btn = document.getElementById('wa-order');
-        var warn = document.getElementById('wa-warn');
-        var ok = document.getElementById('wa-ok');
-        var digits = String(currentWhatsapp || '').replace(/\D/g, '');
-        if (digits && digits.length <= 11) digits = '55' + digits; // sem código do país: assume Brasil
-        var has = digits.length >= 12;
-        if (input && document.activeElement !== input) input.value = currentWhatsapp || '';
-        if (btn) btn.href = 'https://wa.me/' + (has ? digits : '') + '?text=' + encodeURIComponent(WA_MSG);
-        if (warn) warn.hidden = has;
-        if (ok) ok.hidden = !has;
-        saveState();
-      }
-      var waInput = document.getElementById('wa-number');
-      if (waInput) waInput.addEventListener('input', function () { currentWhatsapp = waInput.value; applyWhatsapp(); });
-
       syncVarCards();
       syncFlyerPreview();
 
@@ -4689,7 +4969,6 @@
         applyLogoTab();
         if (s.visual && typeof applyVisualSave === 'function') applyVisualSave(s.visual);
         if (s.flyer && typeof applyFlyerSave === 'function') applyFlyerSave(s.flyer);
-        if (typeof s.whatsapp === 'string') { currentWhatsapp = s.whatsapp; applyWhatsapp(); }
         if (typeof syncVarCards === 'function') syncVarCards();
         highlightVarCards();
         saveState();
@@ -4763,7 +5042,8 @@
             { title: '2 · Fontes', lead: 'O estilo das letras da logo.', open: false, key: 'fontes', nodes: [q('.font-tools[data-only="principal"]'), q('#im-font-tools')] },
             { title: '3 · Cores e fundo', lead: 'Cor das letras, do destaque e do fundo.', open: false, key: 'cores', nodes: [q('.color-tools')] },
             { title: '4 · Tamanho', lead: 'O tamanho da logo inteira ou de cada parte.', open: false, key: 'tamanho', nodes: [q('#size-tools')] },
-            { title: '5 · Camadas', lead: 'Toque numa camada pra editar só ela.', open: false, key: 'camadas', nodes: [q('.layer-tools')] }
+            { title: '5 · Camadas', lead: 'Toque numa camada pra editar só ela.', open: false, key: 'camadas', nodes: [q('.layer-tools')] },
+            { title: '6 · Efeitos de texto', lead: 'Sombra, contorno e gradiente nas letras da logo.', open: false, key: 'efeitos', nodes: [q('#txtfx-tools')] }
           ] },
           { id: 'loop', tab: 'Visual em loop', groups: [
             { title: 'Animação e vídeo em loop', lead: 'Um movimento que repete sem parar — e o botão pra baixar em vídeo.', open: true, key: 'animacao', nodes: [q('.anim-tools')] },
@@ -4772,13 +5052,14 @@
           { id: 'materiais', tab: 'Materiais', groups: [
             { title: 'Variações da logo', lead: 'Versões prontas pra cada uso, com download em PNG.', open: true, key: 'variacoes', nodes: [byH2('Variações da logo')] },
             { title: 'Flyer de show', lead: 'Preencha as informações, escolha o modelo e baixe no formato que precisa.', open: false, key: 'flyer', nodes: [q('#flyer-show')] },
-            { title: 'Baixar arquivos', lead: 'A logo atual em PNG, pronta pra usar.', open: false, key: 'baixar', nodes: [q('.downloads[data-only="principal"]'), q('#im-downloads')].concat(dlNotes) },
-            { title: 'Encomende o seu', lead: 'Pacotes e preços pra vender logo, flyer e loop.', open: false, key: 'encomende', nodes: [q('#encomende')] },
-            { title: 'Exemplo no anúncio', lead: 'Como a logo e o selo ficam num cartaz.', open: false, key: 'exemplo', nodes: [byH2('Como fica no anúncio')] }
+            { title: 'Baixar arquivos', lead: 'A logo atual em PNG, pronta pra usar.', open: false, key: 'baixar', nodes: [q('.downloads[data-only="principal"]'), q('#im-downloads'), q('#export-presets')].concat(dlNotes) },
+            { title: 'Exemplo no anúncio', lead: 'Como a logo e o selo ficam num cartaz.', open: false, key: 'exemplo', nodes: [byH2('Como fica no anúncio')] },
+            { title: 'Mockups', lead: 'A logo aplicada: telão, camiseta e cartaz.', open: false, key: 'mockups', nodes: [q('#mockups')] }
           ] },
           { id: 'config', tab: 'Configurações', groups: [
-            { title: 'Preferências', lead: 'Fundo da prévia e restauração da logo original.', open: true, key: 'preferencias', nodes: [q('.stage-tools')] },
-            { title: 'Paleta da marca', lead: 'Toque numa cor pra copiar o código dela.', open: false, key: 'paleta', nodes: [byH2('Cores da marca')] }
+            { title: 'Preferências', lead: 'Fundo da prévia e restauração. Atenção: tudo fica salvo só neste aparelho e neste navegador.', open: true, key: 'preferencias', nodes: [q('.stage-tools')] },
+            { title: 'Paleta da marca', lead: 'Toque numa cor pra copiar o código dela.', open: false, key: 'paleta', nodes: [byH2('Cores da marca')] },
+            { title: 'Projetos e backup', lead: 'Vários projetos salvos por artista e o arquivo de segurança (JSON) do seu trabalho.', open: false, key: 'projetos', nodes: [q('#projects-box')] }
           ] }
         ];
 
@@ -4897,6 +5178,7 @@
         // ----- Topo do Editor: fluxo guiado de 5 passos + Exportar projeto -----
         function buildEditorHead() {
           var wrap = document.createElement('div');
+          wrap.className = 'editor-head';
           var steps = document.createElement('div');
           steps.className = 'steps';
           steps.setAttribute('aria-label', 'Passo a passo');
@@ -4914,6 +5196,18 @@
             steps.appendChild(b);
           });
           wrap.appendChild(steps);
+          var skipBtn = document.createElement('button');
+          skipBtn.type = 'button';
+          skipBtn.className = 'skip-btn';
+          skipBtn.textContent = 'Já sei usar — pular o passo a passo';
+          skipBtn.addEventListener('click', function () {
+            for (var si = 1; si <= 5; si++) flowDone[si] = true;
+            try { localStorage.setItem(FLOW_KEY, JSON.stringify(flowDone)); } catch (e) {}
+            syncSteps();
+            skipBtn.textContent = 'Passo a passo concluído ✓';
+            skipBtn.disabled = true;
+          });
+          steps.appendChild(skipBtn);
           var ew = document.createElement('div');
           ew.className = 'export-wrap';
           var exportBtn = document.createElement('button');
@@ -4928,10 +5222,7 @@
           var o1 = document.createElement('button');
           o1.type = 'button';
           o1.textContent = 'Baixar PNG da logo';
-          var o2 = document.createElement('button');
-          o2.type = 'button';
-          o2.textContent = 'Baixar vídeo em loop (WebM)';
-          menu.appendChild(o1); menu.appendChild(o2);
+          menu.appendChild(o1);
           ew.appendChild(exportBtn); ew.appendChild(menu);
           wrap.appendChild(ew);
           function closeMenu() { menu.hidden = true; exportBtn.setAttribute('aria-expanded', 'false'); }
@@ -4941,7 +5232,6 @@
             exportBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
           });
           o1.addEventListener('click', function () { closeMenu(); var sd = document.getElementById('sticky-dl'); if (sd) sd.click(); });
-          o2.addEventListener('click', function () { closeMenu(); var dv = document.getElementById('dl-video'); if (dv) dv.click(); });
           document.addEventListener('click', function (e) { if (!ew.contains(e.target)) closeMenu(); });
           return wrap;
         }
@@ -4956,6 +5246,7 @@
         var footer = main.querySelector('footer');
         if (footer) { main.insertBefore(tabsNav, footer); main.insertBefore(panelsBox, footer); }
         else { main.appendChild(tabsNav); main.appendChild(panelsBox); }
+
         document.body.appendChild(mobileNav);
 
         var savedArea = null;
@@ -4971,8 +5262,20 @@
     <script>
       // ---------- Versão do site + painel Novidades ----------
       // A CADA ATUALIZAÇÃO DO SITE: suba o SITE_VERSION e adicione a nova versão no TOPO do CHANGELOG.
-      var SITE_VERSION = '4.1';
+      var SITE_VERSION = '5.0';
       var CHANGELOG = [
+        { v: '5.0', date: '5 de dezembro de 2026', items: [
+          'Vários artistas: crie, troque e remova perfis — cada artista com nome, sigla (monograma), cores, fontes, flyer, paleta e projetos próprios. O Ícaro Miranda é o primeiro perfil',
+          'Projetos salvos: guarde várias logos/materiais por artista, com abrir, duplicar, renomear e excluir',
+          'Backup em arquivo JSON: exporte tudo (ou um artista) e importe de volta — não perde o trabalho ao trocar de celular',
+          'Tamanhos prontos de exportação: foto de perfil 1080×1080, capa 1920×1080, story 1080×1920, post 1080×1350 e A4',
+          'Flyer com 3 modelos novos (Neon, Minimalista e Luxo), QR Code de verdade gerado do link e selo automático “Faltam X dias”',
+          'Agenda visual do mês: imagem do calendário com os shows marcados, pronta pra baixar em PNG',
+          'Paleta do artista com harmonias (monocromática, análoga e complementar) de um toque',
+          'Efeitos de texto na logo: sombra, contorno e gradiente dourado',
+          'Biblioteca de ícones (microfone, nota, estrela, coroa, raio, coração) como camada da logo — e mockups de telão, camiseta e cartaz',
+          'Um único menu “Restaurar…”, botões duplicados eliminados, nomes padronizados (Ponto dourado, com Miranda), grade de ajuda e ajuste fino das camadas (botões de seta e teclado) e botão “Pular” no passo a passo'
+        ] },
         { v: '4.1', date: '5 de dezembro de 2026', items: [
           'Abas do estúdio com a área atual bem destacada: dourado, com ✓ e anel — e o mesmo destaque na barra inferior do celular',
           'Fluxo de 5 passos vivo: o passo atual fica dourado e os passos já concluídos ganham um ✓ (fica salvo)',
@@ -4986,14 +5289,12 @@
           'Fluxo guiado no Editor: 1 Escolher a logo → 2 Cores e fontes → 3 Animação → 4 Material → 5 Exportar, com o botão Exportar projeto (PNG e WebM)',
           'Flyer corrigido: o dia da semana agora é calculado sozinho a partir da data escolhida — 06/12/2026 é domingo',
           'Agenda do flyer marcada como “Agenda de exemplo — troque pelas suas datas”, com os dias da semana calculados de cada data',
-          'Campo de WhatsApp nas encomendas: o botão monta o link wa.me sozinho com o seu número, que fica salvo',
           'Editando uma camada, só os controles dela aparecem',
           'Textos de ajuda bem mais curtos e este rodapé de versão com o histórico de novidades'
         ] },
         { v: '3.0', date: '5 de dezembro de 2026', items: [
           'Flyer de show: 3 modelos (Palco escuro, Retrô/Paredão e Agenda), foto do artista de fundo, QR Code de ingressos e exportação em stories, feed, paisagem e A5/A4',
           'Variações novas: horizontal, vertical, símbolo “im” isolado, só o nome, marca d’água e versão agenda',
-          'Seção “Encomende o seu”, com pacotes e preços pra vender logo, flyer e loop',
           'Página reorganizada em seções numeradas que abrem e fecham, com a barra fixa mostrando a logo enquanto você rola'
         ] },
         { v: '2.0', date: '5 de dezembro de 2026', items: [
@@ -5049,6 +5350,660 @@
         if (closeBtn) closeBtn.addEventListener('click', closeNews);
         if (overlay) overlay.addEventListener('click', function (e) { if (e.target === overlay) closeNews(); });
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && overlay && !overlay.hidden) closeNews(); });
+      })();
+    </script>
+    <script>
+      // ================= v5.0: vários artistas, projetos, backup, paleta, ícones =================
+      window.ICON_PATHS = {
+        mic: 'M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15A1.006 1.006 0 0 0 6.09 11c-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z',
+        nota: 'M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z',
+        estrela: 'M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',
+        coroa: 'M3 8l4.2 3.6L12 6l4.8 5.6L21 8l-1.7 9.5H4.7L3 8zm1.9 11h14.2v2H4.9v-2z',
+        raio: 'M7 2v11h3v9l7-12h-4l4-8z',
+        coracao: 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'
+      };
+      window.__iconName = '';
+      window.__txtFx = { shadow: false, outline: false, gradient: false };
+
+      // ---------- Perfis de artistas ----------
+      var ART_KEY = 'fazedor-artistas-v1';
+      var profiles = null;
+      function loadProfiles() { try { var p = JSON.parse(localStorage.getItem(ART_KEY) || 'null'); return (p && p.artists && p.artists.length) ? p : null; } catch (e) { return null; } }
+      function saveProfiles() { try { localStorage.setItem(ART_KEY, JSON.stringify(profiles)); } catch (e) {} }
+      function currentConfigData() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '{}') || {}; } catch (e) { return {}; } }
+      function activeProfile() { if (!profiles) return null; for (var i = 0; i < profiles.artists.length; i++) if (profiles.artists[i].id === profiles.activeId) return profiles.artists[i]; return profiles.artists[0]; }
+      function newArtistId() { return 'artista-' + Date.now().toString(36) + Math.floor(Math.random() * 999); }
+      function defaultProfile(label, mono) {
+        return { id: newArtistId(), label: label, mono: mono || 'im', palette: null, txtFx: { shadow: false, outline: false, gradient: false }, icon: '', projects: [], data: null };
+      }
+      profiles = loadProfiles();
+      if (!profiles) {
+        var firstProfile = defaultProfile('Ícaro Miranda', 'im');
+        firstProfile.data = currentConfigData();
+        profiles = { activeId: firstProfile.id, artists: [firstProfile] };
+        saveProfiles();
+      }
+      // Toda vez que o estado principal salva, o perfil do artista atual guarda a cópia dele
+      var _saveStateOrig = saveState;
+      saveState = function () {
+        _saveStateOrig();
+        try { var p = activeProfile(); if (p) { p.data = currentConfigData(); saveProfiles(); } } catch (e) {}
+      };
+      var _applyColorsOrig = applyColors;
+      applyColors = function () { _applyColorsOrig(); try { renderHarmonies(); } catch (e) {} };
+
+      function defaultConfigFor(label, mainName) {
+        return {
+          name: { top: 'VEM AÍ', prefix: 'com', main: mainName || label },
+          colors: { ink: '#F6EAD2', accent: '#E9A13B', bg: '#16110B' },
+          flyer: { 'fly-artist': label, 'fly-kicker': 'Vem aí', 'fly-date': '2026-12-06', 'fly-open': '21h', 'fly-start': '23h', 'fly-venue': '', 'fly-city': '', 'fly-price': '', 'fly-insta': '', 'fly-link': '', 'fly-agenda': '', 'fly-template': 'palco' }
+        };
+      }
+      function switchArtist(id) {
+        var cur = activeProfile();
+        if (cur) cur.data = currentConfigData();
+        var next = null;
+        profiles.artists.forEach(function (a) { if (a.id === id) next = a; });
+        if (!next) return;
+        profiles.activeId = id;
+        saveProfiles();
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify(next.data || {})); } catch (e) {}
+        location.reload();
+      }
+      function deleteArtist(id) {
+        if (profiles.artists.length <= 1) return;
+        var wasActive = profiles.activeId === id;
+        profiles.artists = profiles.artists.filter(function (a) { return a.id !== id; });
+        if (wasActive) {
+          profiles.activeId = profiles.artists[0].id;
+          saveProfiles();
+          try { localStorage.setItem(SAVE_KEY, JSON.stringify(profiles.artists[0].data || {})); } catch (e) {}
+          location.reload();
+          return;
+        }
+        saveProfiles();
+        buildArtistUI();
+      }
+
+      // ---------- Monograma / sigla do artista ----------
+      function applyMonogram(mono) {
+        mono = (mono || 'im').toString();
+        if (!mono) mono = 'im';
+        window.MONO = mono;
+        document.querySelectorAll('.im-i').forEach(function (e) { e.textContent = mono.charAt(0); });
+        document.querySelectorAll('.im-m').forEach(function (e) { e.textContent = mono.slice(1); e.style.display = mono.length > 1 ? '' : 'none'; });
+        document.querySelectorAll('.h-sym, .v-sym, .sym-only').forEach(function (e) {
+          Array.prototype.forEach.call(e.childNodes, function (n) { if (n.nodeType === 3) n.nodeValue = mono; });
+        });
+        document.querySelectorAll('.wm-giant').forEach(function (e) { e.textContent = mono; });
+      }
+      function applyArtistLabels() {
+        var p = activeProfile();
+        if (!p) return;
+        var lbl = document.querySelector('#im-stage .im-bg-label');
+        if (lbl) lbl.textContent = 'LOGO DE ' + p.label.toUpperCase() + ' · MONOGRAMA ' + (p.mono || 'im').toUpperCase();
+        var card = document.querySelector('[data-variation="im"]');
+        if (card) {
+          card.setAttribute('aria-label', 'Aplicar a variação com o monograma de ' + p.label + ' na prévia');
+          var strong = card.querySelector('.meta strong');
+          if (strong) strong.textContent = 'Monograma de ' + p.label + ' (' + (p.mono || 'im') + ')';
+          var span = card.querySelector('.meta span');
+          if (span) span.textContent = 'A logo do monograma: sigla “' + (p.mono || 'im') + '”, Ponto dourado, branco sobre preto.';
+        }
+      }
+
+      // ---------- Edição: grade de ajuda + ajuste fino das camadas ----------
+      var gridOn = false;
+      function setGrid(on) {
+        gridOn = !!on;
+        ['stage-grid', 'im-grid'].forEach(function (id) { var g = document.getElementById(id); if (g) g.hidden = !gridOn; });
+        var b = document.getElementById('grid-toggle');
+        if (b) { b.setAttribute('aria-pressed', gridOn ? 'true' : 'false'); b.textContent = gridOn ? 'Grade de ajuda: ligada' : 'Grade de ajuda'; }
+      }
+      var gridBtn = document.getElementById('grid-toggle');
+      if (gridBtn) gridBtn.addEventListener('click', function () { setGrid(!gridOn); });
+      function nudgeLayer(im, dx, dy) {
+        if (im) {
+          if (typeof selectedImLayer === 'undefined' || !selectedImLayer || typeof imLayerState === 'undefined' || !imLayerState[selectedImLayer]) return;
+          imLayerState[selectedImLayer].dx += dx; imLayerState[selectedImLayer].dy += dy; applyImLayer(selectedImLayer);
+        } else {
+          if (typeof selectedLayer === 'undefined' || !selectedLayer || typeof layerState === 'undefined' || !layerState[selectedLayer]) return;
+          layerState[selectedLayer].dx += dx; layerState[selectedLayer].dy += dy; applyLayer(selectedLayer);
+        }
+        saveState();
+      }
+      document.querySelectorAll('[data-nudge]').forEach(function (b) {
+        b.addEventListener('click', function () { var p = b.getAttribute('data-nudge').split(','); nudgeLayer(false, parseFloat(p[0]), parseFloat(p[1])); });
+      });
+      document.querySelectorAll('[data-nudge-im]').forEach(function (b) {
+        b.addEventListener('click', function () { var p = b.getAttribute('data-nudge-im').split(','); nudgeLayer(true, parseFloat(p[0]), parseFloat(p[1])); });
+      });
+      document.addEventListener('keydown', function (e) {
+        var t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+        var step = e.shiftKey ? 0.1 : 0.02, dx = 0, dy = 0;
+        if (e.key === 'ArrowLeft') dx = -step; else if (e.key === 'ArrowRight') dx = step;
+        else if (e.key === 'ArrowUp') dy = -step; else if (e.key === 'ArrowDown') dy = step; else return;
+        var im = document.body.classList.contains('editing-im');
+        var has = im ? (typeof selectedImLayer !== 'undefined' && !!selectedImLayer) : (typeof selectedLayer !== 'undefined' && !!selectedLayer);
+        if (has) { e.preventDefault(); nudgeLayer(im, dx, dy); }
+      });
+
+      // ---------- Interface de artistas ----------
+      function buildArtistUI() {
+        var sel = document.getElementById('artist-select');
+        if (sel) {
+          sel.innerHTML = '';
+          profiles.artists.forEach(function (a) { var o = document.createElement('option'); o.value = a.id; o.textContent = a.label; sel.appendChild(o); });
+          sel.value = profiles.activeId;
+        }
+        renderArtistList();
+      }
+      function renderArtistList() {
+        var ul = document.getElementById('artist-list');
+        if (!ul) return;
+        ul.innerHTML = '';
+        profiles.artists.forEach(function (a) {
+          var li = document.createElement('li');
+          li.className = 'artist-item' + (a.id === profiles.activeId ? ' active' : '');
+          var mono = document.createElement('span');
+          mono.className = 'artist-mono';
+          mono.textContent = a.mono || 'im';
+          li.appendChild(mono);
+          var inp = document.createElement('input');
+          inp.type = 'text';
+          inp.value = a.label;
+          inp.maxLength = 40;
+          inp.setAttribute('aria-label', 'Nome do artista');
+          inp.addEventListener('change', function () { a.label = inp.value.trim() || a.label; saveProfiles(); buildArtistUI(); applyArtistLabels(); });
+          li.appendChild(inp);
+          var monoInp = document.createElement('input');
+          monoInp.type = 'text';
+          monoInp.value = a.mono || 'im';
+          monoInp.maxLength = 3;
+          monoInp.style.maxWidth = '74px';
+          monoInp.setAttribute('aria-label', 'Sigla (monograma) do artista');
+          monoInp.addEventListener('change', function () {
+            a.mono = (monoInp.value.trim() || 'im').toLowerCase();
+            saveProfiles();
+            if (a.id === profiles.activeId) { applyMonogram(a.mono); applyArtistLabels(); }
+            renderArtistList();
+          });
+          li.appendChild(monoInp);
+          if (a.id !== profiles.activeId) {
+            var use = document.createElement('button');
+            use.type = 'button'; use.className = 'reset-btn'; use.textContent = 'Usar este';
+            use.addEventListener('click', function () { switchArtist(a.id); });
+            li.appendChild(use);
+          } else {
+            var tag = document.createElement('span');
+            tag.className = 'artist-now'; tag.textContent = 'Artista atual';
+            li.appendChild(tag);
+          }
+          if (profiles.artists.length > 1) {
+            var del = document.createElement('button');
+            del.type = 'button'; del.className = 'reset-btn'; del.textContent = 'Excluir';
+            del.addEventListener('click', function () {
+              if (del.dataset.armed) { deleteArtist(a.id); }
+              else { del.dataset.armed = '1'; del.textContent = 'Confirmar exclusão?'; setTimeout(function () { delete del.dataset.armed; del.textContent = 'Excluir'; }, 3200); }
+            });
+            li.appendChild(del);
+          }
+          ul.appendChild(li);
+        });
+      }
+      var artistSel = document.getElementById('artist-select');
+      if (artistSel) artistSel.addEventListener('change', function () { if (artistSel.value !== profiles.activeId) switchArtist(artistSel.value); });
+      var manageBtn = document.getElementById('artist-manage-btn');
+      var artistPanel = document.getElementById('artist-panel');
+      if (manageBtn && artistPanel) manageBtn.addEventListener('click', function () {
+        var open = artistPanel.hidden;
+        artistPanel.hidden = !open;
+        manageBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      var createBtn = document.getElementById('artist-create');
+      if (createBtn) createBtn.addEventListener('click', function () {
+        var label = (document.getElementById('artist-new-name').value || '').trim() || 'Novo artista';
+        var main = (document.getElementById('artist-new-main').value || '').trim() || label;
+        var mono = (document.getElementById('artist-new-mono').value || '').trim().toLowerCase();
+        if (!mono) { mono = label.split(/\s+/).map(function (w) { return w.charAt(0); }).slice(0, 2).join('').toLowerCase() || 'im'; }
+        var prof = defaultProfile(label, mono);
+        prof.data = defaultConfigFor(label, main);
+        profiles.artists.push(prof);
+        profiles.activeId = prof.id;
+        saveProfiles();
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify(prof.data)); } catch (e) {}
+        location.reload();
+      });
+
+      // ---------- Menu único “Restaurar…” ----------
+      (function buildRestoreMenu() {
+        var stageTools = document.querySelector('.stage-tools');
+        if (!stageTools) return;
+        var defs = [
+          ['name-reset', 'Nome original', 'Apaga o nome digitado e volta pra “Vem aí com Miranda”.'],
+          ['size-reset', 'Tamanhos originais', 'Volta todos os tamanhos pra 100%.'],
+          ['color-reset', 'Cores originais', 'Apaga as cores escolhidas e volta ao palco original (creme, dourado e fundo escuro).'],
+          ['layer-reset-all', 'Posições das camadas', 'Desfaz os movimentos das peças das duas logos deste artista.'],
+          ['fx-reset', 'Elementos do visual', 'Volta os efeitos do telão ao padrão.'],
+          ['reset-all', 'Restaurar tudo', 'Apaga TODAS as edições deste artista e volta à logo original.']
+        ];
+        var wrap = document.createElement('div');
+        wrap.className = 'restore-wrap';
+        var toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'reset-btn';
+        toggle.textContent = 'Restaurar…';
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-haspopup', 'true');
+        var menu = document.createElement('div');
+        menu.className = 'restore-menu';
+        menu.hidden = true;
+        menu.setAttribute('role', 'menu');
+        menu.setAttribute('aria-label', 'Restaurar o quê?');
+        var moved = 0;
+        defs.forEach(function (d) {
+          var b = document.getElementById(d[0]);
+          if (!b) return;
+          moved++;
+          b.classList.add('restore-opt');
+          b.setAttribute('role', 'menuitem');
+          b.innerHTML = '';
+          var s = document.createElement('strong'); s.textContent = d[1];
+          var sm = document.createElement('small'); sm.textContent = d[2];
+          b.appendChild(s); b.appendChild(sm);
+          b.addEventListener('click', function () { menu.hidden = true; toggle.setAttribute('aria-expanded', 'false'); });
+          menu.appendChild(b);
+        });
+        if (!moved) return;
+        toggle.addEventListener('click', function () {
+          var open = menu.hidden;
+          menu.hidden = !open;
+          toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        document.addEventListener('click', function (e) { if (!wrap.contains(e.target)) { menu.hidden = true; toggle.setAttribute('aria-expanded', 'false'); } });
+        wrap.appendChild(toggle);
+        wrap.appendChild(menu);
+        stageTools.appendChild(wrap);
+      })();
+
+      // ---------- Rótulos acessíveis das prévias das variações ----------
+      var VAR_LABELS = { minha: 'Prévia da edição pronta Noite azul', principal: 'Prévia da variação Principal', clara: 'Prévia da variação Clara', 'mono-w': 'Prévia da variação Monocromática branca', 'mono-b': 'Prévia da variação Monocromática preta', im: 'Prévia da logo do monograma', selo: 'Prévia do selo redondo', horizontal: 'Prévia da variação Horizontal', vertical: 'Prévia da variação Vertical', simbolo: 'Prévia do símbolo isolado', wordmark: 'Prévia de só o nome', watermark: 'Prévia da marca d’água', 'agenda-var': 'Prévia da versão agenda' };
+      document.querySelectorAll('.var-card').forEach(function (card) {
+        var pv = card.querySelector('.preview');
+        if (pv && VAR_LABELS[card.dataset.variation]) { pv.setAttribute('role', 'img'); pv.setAttribute('aria-label', VAR_LABELS[card.dataset.variation]); }
+      });
+
+      // ---------- Efeitos de texto ----------
+      function applyTxtFxUI() {
+        var fx = window.__txtFx;
+        document.body.classList.toggle('txt-shadow', !!fx.shadow);
+        document.body.classList.toggle('txt-outline', !!fx.outline);
+        document.body.classList.toggle('txt-gradient', !!fx.gradient);
+        document.querySelectorAll('[data-txtfx]').forEach(function (b) { b.setAttribute('aria-pressed', fx[b.dataset.txtfx] ? 'true' : 'false'); });
+      }
+      document.querySelectorAll('[data-txtfx]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var k = b.dataset.txtfx;
+          window.__txtFx[k] = !window.__txtFx[k];
+          var p = activeProfile();
+          if (p) { p.txtFx = { shadow: !!window.__txtFx.shadow, outline: !!window.__txtFx.outline, gradient: !!window.__txtFx.gradient }; saveProfiles(); }
+          applyTxtFxUI();
+        });
+      });
+
+      // ---------- Biblioteca de ícones ----------
+      function applyIcon(name, saveIt) {
+        window.__iconName = name || '';
+        var path = document.getElementById('hero-icon-path');
+        if (path) path.setAttribute('d', name && window.ICON_PATHS[name] ? window.ICON_PATHS[name] : '');
+        if (typeof layerState !== 'undefined' && layerState && layerState.icone) {
+          layerState.icone.hidden = !name;
+          if (typeof applyLayer === 'function') applyLayer('icone');
+          if (typeof syncLayerUI === 'function') syncLayerUI();
+        }
+        document.querySelectorAll('[data-icon]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.icon === (name || '') ? 'true' : 'false'); });
+        if (saveIt) { var p = activeProfile(); if (p) { p.icon = name || ''; saveProfiles(); } if (typeof saveState === 'function') saveState(); }
+      }
+      document.querySelectorAll('[data-icon]').forEach(function (b) {
+        b.addEventListener('click', function () { applyIcon(b.dataset.icon || '', true); });
+      });
+
+      // ---------- Paleta do artista + harmonias ----------
+      function hexToHsl(hex) {
+        var m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+        if (!m) return null;
+        var n = parseInt(m[1], 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+        var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, h = 0, s = 0;
+        if (mx !== mn) {
+          var d = mx - mn;
+          s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+          if (mx === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+          else if (mx === g) h = ((b - r) / d + 2) * 60;
+          else h = ((r - g) / d + 4) * 60;
+        }
+        return { h: h, s: Math.round(s * 100), l: Math.round(l * 100) };
+      }
+      function hslToHex(h, s, l) {
+        h = ((h % 360) + 360) % 360; s = Math.max(0, Math.min(100, s)) / 100; l = Math.max(0, Math.min(100, l)) / 100;
+        var c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2, r = 0, g = 0, b = 0;
+        if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; } else if (h < 180) { g = c; b = x; } else if (h < 240) { g = x; b = c; } else if (h < 300) { r = x; b = c; } else { r = c; b = x; }
+        function ch(v) { var s2 = Math.round((v + m) * 255).toString(16); return s2.length < 2 ? '0' + s2 : s2; }
+        return ('#' + ch(r) + ch(g) + ch(b)).toUpperCase();
+      }
+      function renderPalette() {
+        var box = document.getElementById('pal-chips');
+        if (!box) return;
+        var p = activeProfile();
+        var list = (p && p.palette && p.palette.length) ? p.palette : [currentColors.accent, currentColors.ink, currentColors.bg];
+        box.innerHTML = '';
+        list.forEach(function (hex) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'pal-chip';
+          b.style.background = hex;
+          b.title = hex;
+          b.setAttribute('aria-label', 'Aplicar a cor ' + hex + ' como destaque');
+          b.addEventListener('click', function () { currentColors.accent = String(hex).toUpperCase(); applyColors(); });
+          box.appendChild(b);
+        });
+      }
+      var palAddBtn = document.getElementById('pal-add');
+      if (palAddBtn) palAddBtn.addEventListener('click', function () {
+        var p = activeProfile();
+        if (!p) return;
+        if (!p.palette || !p.palette.length) p.palette = [currentColors.accent, currentColors.ink, currentColors.bg];
+        if (p.palette.indexOf(currentColors.accent) < 0) p.palette.push(currentColors.accent);
+        saveProfiles();
+        renderPalette();
+      });
+      function renderHarmonies() {
+        var box = document.getElementById('harm-list');
+        if (!box) return;
+        var hsl = hexToHsl(currentColors.accent);
+        if (!hsl) { box.innerHTML = ''; return; }
+        var acc = currentColors.accent.toUpperCase();
+        var defs = [
+          { name: 'Monocromática', dots: [hslToHex(hsl.h, hsl.s, Math.min(86, hsl.l + 22)), acc, hslToHex(hsl.h, hsl.s, Math.max(12, hsl.l - 22))], accent: null, bg: hslToHex(hsl.h, Math.min(60, hsl.s), 10) },
+          { name: 'Análoga', dots: [hslToHex(hsl.h - 30, hsl.s, hsl.l), acc, hslToHex(hsl.h + 30, hsl.s, hsl.l)], accent: hslToHex(hsl.h + 30, hsl.s, hsl.l), bg: null },
+          { name: 'Complementar', dots: [hslToHex(hsl.h + 180, hsl.s, hsl.l), acc, hslToHex(hsl.h + 180, Math.max(12, hsl.s - 25), Math.max(16, hsl.l - 16))], accent: hslToHex(hsl.h + 180, hsl.s, hsl.l), bg: null }
+        ];
+        box.innerHTML = '';
+        defs.forEach(function (d) {
+          var row = document.createElement('div');
+          row.className = 'harm-row';
+          var nm = document.createElement('span');
+          nm.className = 'harm-name';
+          nm.textContent = d.name;
+          row.appendChild(nm);
+          d.dots.forEach(function (hex) { var i = document.createElement('i'); i.className = 'harm-dot'; i.style.background = hex; i.setAttribute('aria-hidden', 'true'); row.appendChild(i); });
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'reset-btn';
+          btn.textContent = 'Aplicar';
+          btn.setAttribute('aria-label', 'Aplicar harmonia ' + d.name);
+          btn.addEventListener('click', function () {
+            if (d.accent) currentColors.accent = d.accent;
+            if (d.bg) { currentColors.bg = d.bg; if (typeof bgStyle !== 'undefined') bgStyle = { type: 'solid' }; if (typeof applyStageBg === 'function') applyStageBg(); }
+            applyColors();
+          });
+          row.appendChild(btn);
+          box.appendChild(row);
+        });
+      }
+
+      // ---------- Projetos salvos ----------
+      function renderProjects() {
+        var list = document.getElementById('proj-list');
+        var empty = document.getElementById('proj-empty');
+        if (!list) return;
+        var p = activeProfile();
+        var arr = (p && p.projects) ? p.projects : [];
+        list.innerHTML = '';
+        if (empty) empty.hidden = arr.length > 0;
+        arr.forEach(function (pr) {
+          var li = document.createElement('li');
+          li.className = 'proj-item';
+          var nm = document.createElement('span');
+          nm.className = 'proj-name';
+          nm.textContent = pr.name;
+          li.appendChild(nm);
+          function mkBtn(txt, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'reset-btn'; b.textContent = txt; b.addEventListener('click', fn); li.appendChild(b); return b; }
+          mkBtn('Abrir', function () {
+            var pp = activeProfile();
+            if (pp) { pp.data = JSON.parse(JSON.stringify(pr.data || {})); saveProfiles(); }
+            try { localStorage.setItem(SAVE_KEY, JSON.stringify(pr.data || {})); } catch (e) {}
+            location.reload();
+          });
+          mkBtn('Duplicar', function () {
+            var pp = activeProfile();
+            if (!pp) return;
+            pp.projects.push({ id: 'proj-' + Date.now().toString(36), name: pr.name + ' (cópia)', data: JSON.parse(JSON.stringify(pr.data || {})) });
+            saveProfiles();
+            renderProjects();
+          });
+          mkBtn('Renomear', function () {
+            var inp = document.createElement('input');
+            inp.type = 'text'; inp.className = 'proj-name-input'; inp.value = pr.name; inp.maxLength = 40;
+            inp.setAttribute('aria-label', 'Novo nome do projeto');
+            li.replaceChild(inp, nm);
+            inp.focus(); inp.select();
+            function commit() { pr.name = inp.value.trim() || pr.name; saveProfiles(); renderProjects(); }
+            inp.addEventListener('blur', commit);
+            inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') inp.blur(); });
+          });
+          var del = mkBtn('Excluir', function () {
+            if (del.dataset.armed) {
+              var pp = activeProfile();
+              if (pp) { pp.projects = pp.projects.filter(function (x) { return x.id !== pr.id; }); saveProfiles(); }
+              renderProjects();
+            } else {
+              del.dataset.armed = '1'; del.textContent = 'Confirmar exclusão?';
+              setTimeout(function () { delete del.dataset.armed; del.textContent = 'Excluir'; }, 3200);
+            }
+          });
+          list.appendChild(li);
+        });
+      }
+      var projSaveBtn = document.getElementById('proj-save-btn');
+      if (projSaveBtn) projSaveBtn.addEventListener('click', function () {
+        var p = activeProfile();
+        if (!p) return;
+        var nameInp = document.getElementById('proj-name');
+        var name = (nameInp && nameInp.value.trim()) || ('Projeto ' + ((p.projects ? p.projects.length : 0) + 1));
+        if (!p.projects) p.projects = [];
+        p.projects.push({ id: 'proj-' + Date.now().toString(36), name: name, data: currentConfigData() });
+        saveProfiles();
+        if (nameInp) nameInp.value = '';
+        renderProjects();
+        if (typeof exportDone === 'function') exportDone('Projeto salvo: ' + name + ' (artista ' + p.label + ')');
+      });
+
+      // ---------- Backup em JSON ----------
+      function downloadJson(obj, filename) {
+        var blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      }
+      var expAllBtn = document.getElementById('backup-export-all');
+      if (expAllBtn) expAllBtn.addEventListener('click', function () {
+        var p = activeProfile();
+        if (p) p.data = currentConfigData();
+        downloadJson({ app: 'fazedor-de-logo', kind: 'completo', version: '5.0', profiles: profiles }, 'fazedor-de-logo-backup.json');
+        if (typeof exportDone === 'function') exportDone('Backup exportado: todos os artistas e projetos em JSON.');
+      });
+      var expOneBtn = document.getElementById('backup-export-one');
+      if (expOneBtn) expOneBtn.addEventListener('click', function () {
+        var p = activeProfile();
+        if (!p) return;
+        p.data = currentConfigData();
+        downloadJson({ app: 'fazedor-de-logo', kind: 'artista', version: '5.0', artist: p }, 'artista-' + slugifyName(p.label) + '.json');
+        if (typeof exportDone === 'function') exportDone('Artista exportado: ' + p.label + ' (JSON)');
+      });
+      var backupFile = document.getElementById('backup-file');
+      if (backupFile) backupFile.addEventListener('change', function () {
+        var f = backupFile.files && backupFile.files[0];
+        if (!f) return;
+        var rd = new FileReader();
+        rd.onload = function () {
+          try {
+            var obj = JSON.parse(rd.result);
+            if (obj && obj.profiles && obj.profiles.artists && obj.profiles.artists.length) {
+              profiles = obj.profiles;
+              var ok = profiles.artists.some(function (a) { return a.id === profiles.activeId; });
+              if (!ok) profiles.activeId = profiles.artists[0].id;
+              saveProfiles();
+              var p = activeProfile();
+              try { localStorage.setItem(SAVE_KEY, JSON.stringify((p && p.data) || {})); } catch (e) {}
+              location.reload();
+              return;
+            }
+            if (obj && obj.artist && obj.artist.label) {
+              var art = obj.artist;
+              art.id = newArtistId();
+              if (!art.projects) art.projects = [];
+              profiles.artists.push(art);
+              profiles.activeId = art.id;
+              saveProfiles();
+              try { localStorage.setItem(SAVE_KEY, JSON.stringify(art.data || {})); } catch (e) {}
+              location.reload();
+              return;
+            }
+            if (typeof exportError === 'function') exportError('Esse arquivo não é um backup do Fazedor de Logo. Nada foi importado.');
+          } catch (e) {
+            if (typeof exportError === 'function') exportError('Não deu pra ler o arquivo de backup. Nada foi importado.');
+          }
+        };
+        rd.readAsText(f);
+        backupFile.value = '';
+      });
+
+      // ---------- Tamanhos prontos de exportação ----------
+      function renderPresetCanvas(kind) {
+        var SIZES = { perfil: [1080, 1080], capa: [1920, 1080], story: [1080, 1920], post: [1080, 1350], a4: [2480, 3508] };
+        var S = SIZES[kind];
+        if (!S) return null;
+        var src = kind === 'perfil' ? renderBadge() : renderLogo('dark');
+        var c = document.createElement('canvas');
+        c.width = S[0]; c.height = S[1];
+        var x = c.getContext('2d');
+        x.fillStyle = currentColors.bg;
+        x.fillRect(0, 0, c.width, c.height);
+        var sc = Math.min(c.width / src.width, c.height / src.height);
+        var w = src.width * sc, h = src.height * sc;
+        x.drawImage(src, (c.width - w) / 2, (c.height - h) / 2, w, h);
+        return c;
+      }
+      document.querySelectorAll('[data-preset-dl]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var kind = btn.dataset.presetDl;
+          btn.disabled = true;
+          document.fonts.ready.then(function () {
+            var canvas = renderPresetCanvas(kind);
+            if (canvas) downloadCanvas(canvas, slugifyName(logoDisplayName()) + '-' + kind + '.png');
+            btn.disabled = false;
+          }).catch(function () { btn.disabled = false; if (typeof exportError === 'function') exportError('Não deu pra gerar esse tamanho. Tente de novo.'); });
+        });
+      });
+
+      // ---------- Agenda visual do mês ----------
+      function renderAgendaMonth() {
+        var mv = (document.getElementById('agenda-month') || {}).value || '';
+        var ym = /^(\d{4})-(\d{2})$/.exec(mv);
+        var dp = (typeof flyerDateParts === 'function') ? flyerDateParts() : null;
+        var year = ym ? +ym[1] : (dp ? dp.year : 2026);
+        var month = ym ? +ym[2] : (dp ? dp.month : 12);
+        var shows = {};
+        flyerLines().forEach(function (ln) {
+          var m = /^\S+ (\d{2})\/(\d{2}) · (.*)$/.exec(ln);
+          if (m && +m[2] === month) shows[+m[1]] = m[3];
+        });
+        var W = 1200, H = 1500;
+        var c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        var x = c.getContext('2d');
+        x.fillStyle = currentColors.bg; x.fillRect(0, 0, W, H);
+        var g = x.createRadialGradient(W / 2, -80, 40, W / 2, -80, H * 0.6);
+        g.addColorStop(0, hexToRgbaAnim(currentColors.accent, 0.35)); g.addColorStop(1, hexToRgbaAnim(currentColors.accent, 0));
+        x.fillStyle = g; x.fillRect(0, 0, W, H);
+        x.textAlign = 'center';
+        var artist = (flyVal('fly-artist') || logoDisplayName()).toUpperCase();
+        x.fillStyle = currentColors.accent;
+        x.font = '700 40px "Archivo", sans-serif';
+        x.fillText('AGENDA DE SHOWS', W / 2, 110);
+        x.fillStyle = currentColors.ink;
+        fitFont(x, artist, currentDisplay.family, effDisplayWeight(), W * 0.9, 120, false);
+        x.fillText(artist, W / 2, 235);
+        x.fillStyle = currentColors.accent;
+        x.font = '400 64px "' + currentDisplay.family + '", sans-serif';
+        x.fillText((MONTH_FULL[month - 1] || '').toUpperCase() + ' · ' + year, W / 2, 325);
+        var wd = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
+        var gx = 60, gw = (W - 120) / 7, gy = 380, ch = 148;
+        x.font = '700 30px "Archivo", sans-serif';
+        wd.forEach(function (d, i) { x.fillStyle = currentColors.accent; x.fillText(d, gx + gw * i + gw / 2, gy - 18); });
+        var first = new Date(year, month - 1, 1).getDay();
+        var days = new Date(year, month, 0).getDate();
+        var cell = first, day;
+        for (day = 1; day <= days; day++) {
+          var col = cell % 7, row = Math.floor(cell / 7);
+          var cx0 = gx + gw * col, cy0 = gy + ch * row;
+          var city = shows[day];
+          if (city) {
+            x.fillStyle = currentColors.accent;
+            x.beginPath();
+            if (x.roundRect) x.roundRect(cx0 + 5, cy0 + 5, gw - 10, ch - 10, 14); else x.rect(cx0 + 5, cy0 + 5, gw - 10, ch - 10);
+            x.fill();
+            x.fillStyle = '#221503';
+            x.font = '800 52px "Archivo", sans-serif';
+            x.fillText(String(day), cx0 + gw / 2, cy0 + 66);
+            x.font = '700 25px "Archivo", sans-serif';
+            var cityTxt = city.length > 11 ? city.slice(0, 10) + '…' : city;
+            x.fillText(cityTxt.toUpperCase(), cx0 + gw / 2, cy0 + 108);
+          } else {
+            x.strokeStyle = 'rgba(128,128,128,0.35)';
+            x.lineWidth = 1.5;
+            x.strokeRect(cx0 + 5, cy0 + 5, gw - 10, ch - 10);
+            x.fillStyle = currentColors.ink;
+            x.font = '600 40px "Archivo", sans-serif';
+            x.fillText(String(day), cx0 + gw / 2, cy0 + 62);
+          }
+          cell++;
+        }
+        x.fillStyle = currentColors.ink;
+        x.font = '600 32px "Archivo", sans-serif';
+        x.fillText(logoDisplayName() + ' · ' + Object.keys(shows).length + (Object.keys(shows).length === 1 ? ' show no mês' : ' shows no mês'), W / 2, H - 56);
+        return c;
+      }
+      var agendaDlBtn = document.getElementById('agenda-dl');
+      if (agendaDlBtn) agendaDlBtn.addEventListener('click', function () {
+        agendaDlBtn.disabled = true;
+        document.fonts.ready.then(function () {
+          downloadCanvas(renderAgendaMonth(), slugifyName(logoDisplayName()) + '-agenda-do-mes.png');
+          agendaDlBtn.disabled = false;
+        }).catch(function () { agendaDlBtn.disabled = false; if (typeof exportError === 'function') exportError('Não deu pra gerar a agenda do mês. Tente de novo.'); });
+      });
+      var flyDateInp = document.getElementById('fly-date');
+      var agendaMonthInp = document.getElementById('agenda-month');
+      if (flyDateInp && agendaMonthInp) flyDateInp.addEventListener('change', function () {
+        if (/^\d{4}-\d{2}/.test(flyDateInp.value)) agendaMonthInp.value = flyDateInp.value.slice(0, 7);
+      });
+
+      // ---------- Aplica o perfil do artista atual ----------
+      (function applyActiveProfile() {
+        var p = activeProfile();
+        if (!p) return;
+        applyMonogram(p.mono || 'im');
+        window.__txtFx = p.txtFx ? { shadow: !!p.txtFx.shadow, outline: !!p.txtFx.outline, gradient: !!p.txtFx.gradient } : { shadow: false, outline: false, gradient: false };
+        applyTxtFxUI();
+        if (p.icon) applyIcon(p.icon, false);
+        buildArtistUI();
+        applyArtistLabels();
+        renderPalette();
+        renderHarmonies();
+        renderProjects();
       })();
     </script>
   </body>
