@@ -1,4 +1,4 @@
-// Fazedor de Logo — Núcleo: fundo da prévia, nome, fontes, formatação, tamanhos, cores, animação e salvar/carregar o estado (v5.3)
+// Fazedor de Logo — Núcleo: fundo da prévia, nome, fontes, formatação, tamanhos, cores, animação e salvar/carregar o estado (v5.5)
       // ---------- Fundo da prévia e estilo de fundo ----------
       var stage = document.getElementById('stage');
       var stageMode = 'stage';
@@ -30,6 +30,23 @@
           applyStageBg();
         });
       });
+      // v5.5: refreshBgPickers mora AQUI (app.js), não mais em exportar.js — o app.js
+      // roda ANTES do exportar.js e já chama esta função na carga inicial (via
+      // applyColors/applyStageBg); definida no arquivo seguinte, ela não existia
+      // ainda e o console acusava "refreshBgPickers is not defined". Os botões de
+      // fundo são criados em exportar.js: antes disso a busca vem vazia (sem erro)
+      // e as chamadas seguintes sincronizam o estado normalmente.
+      function refreshBgPickers() {
+        document.querySelectorAll('.bg-chip').forEach(function (b) {
+          var on = stageMode === 'stage' && bgStyle.type === 'solid' && b.dataset.bgColor.toUpperCase() === String(currentColors.bg).toUpperCase();
+          b.classList.toggle('selected', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        document.querySelectorAll('.bg-grad').forEach(function (b) {
+          var on = stageMode === 'stage' && bgStyle.type === 'grad' && b.dataset.grad === bgStyle.name;
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+      }
 
       // ---------- Copiar cor da paleta ----------
       document.querySelectorAll('.swatch').forEach(function (sw) {
@@ -364,7 +381,11 @@
           document.body.setAttribute('data-anim', currentAnim);
         }
         document.documentElement.style.setProperty('--anim-dur', (animDuration / 1000) + 's');
-        refreshFormacao();
+        // v5.5: refreshFormacao mora em editor.js, que carrega DEPOIS deste arquivo —
+        // na carga inicial ela ainda não existe (era o próximo erro da mesma fila do
+        // refreshBgPickers). Guarda no mesmo padrão do resto do app.js; quando o
+        // editor carrega e o estado salvo é aplicado, a chamada roda completa.
+        if (typeof refreshFormacao === 'function') refreshFormacao();
         saveState();
       }
       animButtons.forEach(function (btn) {

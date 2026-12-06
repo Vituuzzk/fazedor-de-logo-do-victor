@@ -1,4 +1,4 @@
-// Fazedor de Logo — Projetos salvos e suas versões, backup em JSON, tamanhos prontos de exportação e agenda visual do mês (v5.4)
+// Fazedor de Logo — Projetos salvos e suas versões, backup em JSON, tamanhos prontos de exportação e agenda visual do mês (v5.5)
 // ---------- Projetos salvos (com versões nomeadas dentro de cada projeto) ----------
       var openVersionsFor = null; // id do projeto com o painel de versões aberto
       function cloneData(o) { return JSON.parse(JSON.stringify(o || {})); }
@@ -279,16 +279,33 @@
           return Promise.all(orphans.map(function (k) { return photoStoreDelete(k).catch(function () {}); })).then(function () { return orphans.length; });
         }).catch(function () { return 0; });
       }
+      // v5.5: a exportação distingue os TRÊS estados na tela, sem misturar:
+      // (1) backup exportado com sucesso — o arquivo JSON baixou completo;
+      // (2) dados locais salvos com sucesso — a gravação neste aparelho conferiu
+      //     (flushProfilesSave verificado + assinatura do backup gravada e relida);
+      // (3) dados locais AINDA PENDENTES — a gravação local falhou: o arquivo está
+      //     certo, mas NÃO marca o backup como limpo e o aviso "Backup pendente"
+      //     continua ligado, porque este aparelho ainda não guardou as alterações.
+      function reportExportOutcome(exportedMsg, localSaved) {
+        var clean = false;
+        if (localSaved) clean = markBackupClean(); // só marca limpo com a gravação local confirmada — e a assinatura também confere
+        if (clean) {
+          if (typeof exportDone === 'function') exportDone(exportedMsg + ' Os dados deste aparelho também estão salvos — nada pendente.');
+        } else {
+          renderBackupAlert(); // garante o aviso de backup pendente visível
+          if (typeof exportError === 'function') exportError(exportedMsg + ' MAS atenção: os dados locais NÃO foram gravados neste aparelho (o armazenamento falhou ou está cheio), então o aviso de backup pendente continua ligado. O arquivo que você baixou está completo e seguro — guarde ele. Feche outras abas, libere espaço e edite qualquer coisa pra tentar salvar de novo.');
+        }
+      }
       var expAllBtn = document.getElementById('backup-export-all');
       if (expAllBtn) expAllBtn.addEventListener('click', function () {
         var p = activeProfile();
         if (p) p.data = currentConfigData();
-        flushProfilesSave();
+        saveProfiles();
+        var localSaved = flushProfilesSave(); // v5.5: o retorno é VERIFICADO antes de anunciar qualquer coisa
         resolveExportPhotos({ app: 'fazedor-de-logo', kind: 'completo', version: SITE_VERSION, profiles: profiles }).then(function (res) {
           if (!res.ok) { if (typeof exportError === 'function') exportError(exportPhotoAbortMessage(res.missing)); return; }
           downloadJson(res.data, 'fazedor-de-logo-backup.json');
-          markBackupClean();
-          if (typeof exportDone === 'function') exportDone('Backup exportado: todos os artistas e projetos em JSON.');
+          reportExportOutcome('Backup exportado: todos os artistas e projetos em JSON.', localSaved);
         }).catch(function () { if (typeof exportError === 'function') exportError('Backup NÃO exportado: não deu pra ler o banco de fotos deste aparelho. Tente de novo — nenhum arquivo incompleto foi gerado.'); });
       });
       var expOneBtn = document.getElementById('backup-export-one');
@@ -296,12 +313,12 @@
         var p = activeProfile();
         if (!p) return;
         p.data = currentConfigData();
-        flushProfilesSave();
+        saveProfiles();
+        var localSaved = flushProfilesSave(); // v5.5: idem — retorno verificado
         resolveExportPhotos({ app: 'fazedor-de-logo', kind: 'artista', version: SITE_VERSION, artist: p }).then(function (res) {
           if (!res.ok) { if (typeof exportError === 'function') exportError(exportPhotoAbortMessage(res.missing)); return; }
           downloadJson(res.data, 'artista-' + slugifyName(p.label) + '.json');
-          markBackupClean();
-          if (typeof exportDone === 'function') exportDone('Artista exportado: ' + p.label + ' (JSON)');
+          reportExportOutcome('Artista exportado: ' + p.label + ' (JSON).', localSaved);
         }).catch(function () { if (typeof exportError === 'function') exportError('Backup NÃO exportado: não deu pra ler o banco de fotos deste aparelho. Tente de novo — nenhum arquivo incompleto foi gerado.'); });
       });
 
@@ -428,20 +445,31 @@
       // transação cobre também o IndexedDB: as fotos só são gravadas após a
       // confirmação e são apagadas de volta se o localStorage falhar (e o
       // contrário: se as fotos falharem, o localStorage nem é tocado).
-      function commitImport(newProfiles, activeData) {
-        cancelProfilesSave(); // nenhuma gravação adiada pode sobrescrever a importação
-        var keys = [ART_KEY, SAVE_KEY, BACKUP_HASH_KEY];
+      // v5.5: a escrita transacional no localStorage virou uma função própria —
+      // commitImport usa ela, e o teste 9 da verificação de integridade chama a
+      // MESMA função com chaves temporárias e uma falha forçada, provando a
+      // restauração sem arriscar os dados reais. Fotografa os valores atuais das
+      // chaves vigiadas, grava tudo, RELÊ cada gravação pra conferir e, se
+      // qualquer passo falhar, restaura os valores anteriores. Devolve true/false.
+      function writeLocalTransaction(writes, watchKeys) {
         var prev = {};
-        keys.forEach(function (k) { try { prev[k] = localStorage.getItem(k); } catch (e) { prev[k] = null; } });
-        var writes = [
-          [ART_KEY, JSON.stringify(newProfiles)],
-          [SAVE_KEY, JSON.stringify(activeData || {})]
-        ];
+        watchKeys.forEach(function (k) { try { prev[k] = localStorage.getItem(k); } catch (e) { prev[k] = null; } });
         try {
           writes.forEach(function (w) { localStorage.setItem(w[0], w[1]); });
           writes.forEach(function (w) { if (localStorage.getItem(w[0]) !== w[1]) throw new Error('verify'); });
         } catch (e) {
-          keys.forEach(function (k) { try { if (prev[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, prev[k]); } catch (e2) {} });
+          watchKeys.forEach(function (k) { try { if (prev[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, prev[k]); } catch (e2) {} });
+          return false;
+        }
+        return true;
+      }
+      function commitImport(newProfiles, activeData) {
+        cancelProfilesSave(); // nenhuma gravação adiada pode sobrescrever a importação
+        var writes = [
+          [ART_KEY, JSON.stringify(newProfiles)],
+          [SAVE_KEY, JSON.stringify(activeData || {})]
+        ];
+        if (!writeLocalTransaction(writes, [ART_KEY, SAVE_KEY, BACKUP_HASH_KEY])) {
           if (typeof exportError === 'function') exportError('Não deu pra concluir a importação: o armazenamento falhou durante a gravação (pode estar cheio). Nada foi alterado — seus artistas e projetos continuam exatamente como estavam.');
           return false;
         }
@@ -536,15 +564,23 @@
         rd.readAsText(f);
       });
 
-      // ---------- v5.4: autoverificação de integridade (Configurações → Projetos e backup) ----------
+      // ---------- v5.4/v5.5: autoverificação de integridade (Configurações → Projetos e backup) ----------
       // Roda os mesmos caminhos do backup de verdade, com fotos de teste minúsculas:
       // gravar/ler foto, exportar com foto, exportação interrompida quando a foto
       // falta, importação preparada em memória (sem gravar antes da confirmação),
       // compensação que apaga a foto gravada, consistência entre localStorage e
       // IndexedDB, backup atual válido, arquivo inválido recusado e varredura de
-      // órfãs. As fotos de teste são apagadas no fim — a verificação não deixa lixo.
+      // órfãs. A v5.5 soma dois testes de FALHA FORÇADA, pedidos na avaliação da
+      // v5.4: (9) a gravação do localStorage falha NO MEIO da troca de dados da
+      // importação — usando chaves temporárias isoladas e a mesma função da
+      // importação de verdade — e os valores anteriores têm que voltar; (10) a
+      // limpeza compensatória no IndexedDB falha de propósito — a foto que sobra
+      // tem que ser detectada como órfã e removida pela varredura. Tudo com dados
+      // de teste isolados: os projetos reais do usuário nunca são o campo de prova.
+      // As fotos de teste são apagadas no fim — a verificação não deixa lixo.
       var TEST_PHOTO_A = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
       var TEST_PHOTO_B = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
+      var TEST_PHOTO_C = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
       var integrityBtn = document.getElementById('integrity-check');
       var integrityBox = document.getElementById('integrity-results');
       function renderIntegrityResults(results, hashOk) {
@@ -587,6 +623,7 @@
         var hashBefore = (typeof profilesHash === 'function') ? profilesHash() : '';
         var idA = photoIdFor(TEST_PHOTO_A);
         var idB = photoIdFor(TEST_PHOTO_B);
+        var idC = photoIdFor(TEST_PHOTO_C);
         var refsAtStart = collectReferencedPhotoIds();
         try {
           // 1) O banco de fotos grava e devolve exatamente os mesmos bytes
@@ -657,11 +694,53 @@
             var orphansAfter = keysAfter.filter(function (k) { return !refsAfter[k] && k !== idA && k !== idB; }).length;
             rec('Nenhuma foto órfã no banco', orphansAfter === 0, orphansBefore ? (orphansBefore + (orphansBefore === 1 ? ' foto órfã encontrada' : ' fotos órfãs encontradas') + ' e removida(s) na varredura') : 'o banco só guarda fotos em uso');
           } catch (e) { rec('Nenhuma foto órfã no banco', false, 'a varredura não pôde rodar'); }
+          // 9) v5.5 — FALHA FORÇADA na gravação do localStorage durante a troca de
+          // dados da importação: a segunda gravação é sabotada de propósito, usando
+          // chaves temporárias isoladas e a MESMA writeLocalTransaction da
+          // importação de verdade. A transação tem que devolver false E os valores
+          // anteriores das duas chaves têm que estar de volta — nada de estado
+          // misturado (metade novo, metade antigo).
+          try {
+            var TK = 'fazedor-teste-integridade-v55';
+            localStorage.setItem(TK + '-a', 'valor-anterior-a');
+            localStorage.setItem(TK + '-b', 'valor-anterior-b');
+            var origSetItem = Storage.prototype.setItem;
+            var sabotageArmed = true;
+            Storage.prototype.setItem = function (k, v) {
+              if (sabotageArmed && String(k) === TK + '-b') { sabotageArmed = false; throw new Error('falha forçada pelo teste de integridade'); }
+              return origSetItem.call(this, k, v);
+            };
+            var txResult;
+            try {
+              txResult = writeLocalTransaction([[TK + '-a', 'valor-novo-a'], [TK + '-b', 'valor-novo-b']], [TK + '-a', TK + '-b']);
+            } finally { Storage.prototype.setItem = origSetItem; }
+            var backA = localStorage.getItem(TK + '-a');
+            var backB = localStorage.getItem(TK + '-b');
+            try { localStorage.removeItem(TK + '-a'); localStorage.removeItem(TK + '-b'); } catch (e) {}
+            rec('Falha na gravação durante a importação restaura os dados anteriores', txResult === false && backA === 'valor-anterior-a' && backB === 'valor-anterior-b', 'a gravação foi sabotada no meio da troca, em chaves de teste isoladas: a transação recusou e os dois valores anteriores voltaram — nenhum dado real foi tocado');
+          } catch (e) { rec('Falha na gravação durante a importação restaura os dados anteriores', false, 'não deu pra rodar a falha forçada neste navegador'); }
+          // 10) v5.5 — FALHA FORÇADA na limpeza compensatória do IndexedDB: a
+          // remoção da foto é sabotada de propósito, então a compensação "roda"
+          // mas a foto continua no banco. O sistema tem que enxergar isso: a foto
+          // que sobrou é órfã (nenhum dado a referencia) e a varredura a detecta
+          // e remove de verdade — a falha da limpeza não passa despercebida.
+          try {
+            if (!refsAtStart[idC]) { try { await photoStoreDelete(idC); } catch (e) {} }
+            await photoStorePut(TEST_PHOTO_C);
+            var realDelete = photoStoreDelete;
+            photoStoreDelete = function () { return Promise.reject(new Error('falha forçada pelo teste de integridade')); };
+            try { await deleteUnprotectedPhotos([idC], {}); } finally { photoStoreDelete = realDelete; }
+            var leftBehind = await photoStoreGet(idC);
+            await sweepOrphanPhotos();
+            var afterSweep = await photoStoreGet(idC);
+            rec('Falha na limpeza das fotos é detectada e corrigida', leftBehind === TEST_PHOTO_C && afterSweep === null, 'a remoção foi sabotada de propósito: a foto sobrou, foi detectada como órfã e a varredura removeu — a falha não fica escondida');
+          } catch (e) { rec('Falha na limpeza das fotos é detectada e corrigida', false, 'não deu pra simular a falha da limpeza neste navegador'); }
         } finally {
           // Limpeza: as fotos de teste saem (se algum dado de verdade as referenciar, ficam)
           var refsEnd = collectReferencedPhotoIds();
           if (!refsEnd[idA]) { try { await photoStoreDelete(idA); } catch (e) {} }
           if (!refsEnd[idB]) { try { await photoStoreDelete(idB); } catch (e) {} }
+          if (!refsEnd[idC]) { try { await photoStoreDelete(idC); } catch (e) {} }
         }
         var hashAfter = (typeof profilesHash === 'function') ? profilesHash() : '';
         renderIntegrityResults(results, hashBefore === hashAfter);

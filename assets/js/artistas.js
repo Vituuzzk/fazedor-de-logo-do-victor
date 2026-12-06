@@ -1,4 +1,4 @@
-// Fazedor de Logo — Perfis de artistas, monograma, paleta e harmonias, efeitos de texto, ícones e o lembrete de backup (v5.4)
+// Fazedor de Logo — Perfis de artistas, monograma, paleta e harmonias, efeitos de texto, ícones e o lembrete de backup (v5.5)
       // ================= v5.0: vários artistas, projetos, backup, paleta, ícones =================
       window.ICON_PATHS = {
         mic: 'M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15A1.006 1.006 0 0 0 6.09 11c-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z',
@@ -87,7 +87,17 @@
         try { stored = localStorage.getItem(BACKUP_HASH_KEY) || ''; } catch (e) {}
         return stored ? cur !== stored : cur !== sessionBaselineHash;
       }
-      function markBackupClean() { try { localStorage.setItem(BACKUP_HASH_KEY, profilesHash()); } catch (e) {} renderBackupAlert(); }
+      // v5.5: markBackupClean CONFERE a própria gravação (relê a assinatura) e
+      // devolve true/false de verdade. Quem chama (exportação, importação) só
+      // anuncia "tudo salvo" se voltar true — se a gravação da assinatura falhar,
+      // o aviso de backup pendente continua na tela, como deve ser.
+      function markBackupClean() {
+        var h = profilesHash();
+        var ok = false;
+        try { localStorage.setItem(BACKUP_HASH_KEY, h); ok = !!h && localStorage.getItem(BACKUP_HASH_KEY) === h; } catch (e) { ok = false; }
+        renderBackupAlert();
+        return ok;
+      }
       function renderBackupAlert() { var el = document.getElementById('backup-alert'); if (el) el.hidden = !isBackupDirty(); }
       // v5.3: a gravação dos perfis tem DEBOUNCE — ajustes em sequência (digitar,
       // arrastar, girar o seletor de cor) não regravam todos os artistas, projetos

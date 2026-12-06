@@ -1,4 +1,4 @@
-// Fazedor de Logo — Fundos prontos, variações, status da exportação, restaurar padrão e exportações PNG/vídeo da logo (v5.3)
+// Fazedor de Logo — Fundos prontos, variações, status da exportação, restaurar padrão e exportações PNG/vídeo da logo (v5.5)
 // ---------- Fundos prontos (cores e gradientes) ----------
       var BG_CHIPS = [
         ['Preto', '#050505'], ['Palco', '#16110B'], ['Carvão', '#1D1710'], ['Marrom', '#2A1A0E'],
@@ -52,17 +52,8 @@
         });
         bgGradsBox.appendChild(b);
       });
-      function refreshBgPickers() {
-        document.querySelectorAll('.bg-chip').forEach(function (b) {
-          var on = stageMode === 'stage' && bgStyle.type === 'solid' && b.dataset.bgColor.toUpperCase() === String(currentColors.bg).toUpperCase();
-          b.classList.toggle('selected', on);
-          b.setAttribute('aria-pressed', on ? 'true' : 'false');
-        });
-        document.querySelectorAll('.bg-grad').forEach(function (b) {
-          var on = stageMode === 'stage' && bgStyle.type === 'grad' && b.dataset.grad === bgStyle.name;
-          b.setAttribute('aria-pressed', on ? 'true' : 'false');
-        });
-      }
+      // v5.5: refreshBgPickers() mudou pra app.js (ver lá) — ela é chamada já na
+      // carga do app.js, que roda antes deste arquivo; aqui ela não existia a tempo.
 
       // ---------- Variações clicáveis ----------
       function highlightVarCards() {

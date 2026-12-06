@@ -1,9 +1,14 @@
-// Fazedor de Logo — Versão do site e o painel Novidades (histórico de versões) (v5.4)
+// Fazedor de Logo — Versão do site e o painel Novidades (histórico de versões) (v5.5)
       // ---------- Versão do site + painel Novidades ----------
       // A CADA ATUALIZAÇÃO DO SITE: suba o SITE_VERSION e adicione a nova versão no TOPO do CHANGELOG.
       // SITE_VERSION é a ÚNICA fonte da versão: backups, rodapé e este painel leem dela.
-      var SITE_VERSION = '5.4';
+      var SITE_VERSION = '5.5';
       var CHANGELOG = [
+        { v: '5.5', date: '6 de dezembro de 2026', items: [
+          'Exportação de backup sem falsa sensação de segurança: ao exportar, o site agora confere se os dados locais foram gravados de verdade neste aparelho ANTES de desligar o aviso de “Backup pendente”. Se a gravação local falhar (armazenamento cheio ou bloqueado), a mensagem separa as duas coisas: o arquivo JSON baixou completo e seguro, MAS os dados deste aparelho continuam pendentes — e o aviso de backup pendente continua ligado até salvar de verdade',
+          'Verificação de integridade com 10 testes (antes eram 8): entraram dois testes de falha forçada, com dados de teste isolados que nunca tocam seus projetos — um sabota a gravação no meio da importação e confere que os valores anteriores voltam (nada de estado misturado), e o outro sabota a limpeza das fotos e confere que a foto que sobra é detectada como órfã e removida pela varredura',
+          'Correção de um erro interno que aparecia no console ao abrir a página (“refreshBgPickers is not defined”): os seletores de cor de fundo agora sincronizam desde a primeira carga, sem erro'
+        ] },
         { v: '5.4', date: '6 de dezembro de 2026', items: [
           'Backup nunca mais perde a foto em silêncio: se alguma foto de flyer não for encontrada neste aparelho na hora de exportar, a exportação é INTERROMPIDA e o aviso diz exatamente qual foto, de qual artista/projeto/versão, faltou — nenhum arquivo incompleto é gerado. Antes, o backup saía aparentemente normal, mas sem a foto',
           'Importação sem fotos órfãs: as fotos do arquivo importado agora são preparadas só na memória e só são gravadas no aparelho DEPOIS que você confirma a importação. Cancelar não grava nada — nenhuma foto fica ocupando espaço sem pertencer a projeto nenhum',
