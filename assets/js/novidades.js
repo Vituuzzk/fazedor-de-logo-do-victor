@@ -1,0 +1,103 @@
+// Fazedor de Logo — Versão do site e o painel Novidades (histórico de versões) (v5.1)
+      // ---------- Versão do site + painel Novidades ----------
+      // A CADA ATUALIZAÇÃO DO SITE: suba o SITE_VERSION e adicione a nova versão no TOPO do CHANGELOG.
+      var SITE_VERSION = '5.1';
+      var CHANGELOG = [
+        { v: '5.1', date: '6 de dezembro de 2026', items: [
+          'Foto do flyer salva de verdade: a foto de fundo agora fica guardada junto do projeto e volta sozinha ao recarregar a página ou abrir o projeto. Foto grande demais mostra aviso na tela e pede pra selecionar de novo',
+          'Dois shows no mesmo dia na agenda do mês: todos aparecem no calendário, cada um com a sua cidade — um show não apaga mais o outro',
+          'QR Code embutido no próprio site: não depende mais de internet nem de CDN pra gerar — e se a geração falhar, o erro aparece na tela',
+          'Erros ao salvar não somem mais em silêncio: qualquer falha ao salvar projeto, backup ou preferência mostra uma mensagem clara',
+          'Lembrete de backup: um aviso “Backup pendente” aparece quando há alterações que ainda não foram exportadas em JSON',
+          'Desfazer e Refazer agora valem pra TUDO: nome, fontes, cores, tamanhos, camadas das duas logos, flyer (com a foto) e animação — botões no Editor e Ctrl+Z / Ctrl+Shift+Z',
+          'Versões dentro de cada projeto: crie versões nomeadas (Original, São João, Carnaval, Evento especial), veja qual está ativa e volte pra qualquer uma com um toque — sem duplicar o projeto',
+          'Exportação com composição por formato: perfil, capa, story, post e A4 pintam o fundo no formato inteiro e dimensionam a logo pra cada proporção — nada de logo perdida no meio do A4'
+        ] },
+        { v: '5.0', date: '5 de dezembro de 2026', items: [
+          'Vários artistas: crie, troque e remova perfis — cada artista com nome, sigla (monograma), cores, fontes, flyer, paleta e projetos próprios. O Ícaro Miranda é o primeiro perfil',
+          'Projetos salvos: guarde várias logos/materiais por artista, com abrir, duplicar, renomear e excluir',
+          'Backup em arquivo JSON: exporte tudo (ou um artista) e importe de volta — não perde o trabalho ao trocar de celular',
+          'Tamanhos prontos de exportação: foto de perfil 1080×1080, capa 1920×1080, story 1080×1920, post 1080×1350 e A4',
+          'Flyer com 3 modelos novos (Neon, Minimalista e Luxo), QR Code de verdade gerado do link e selo automático “Faltam X dias”',
+          'Agenda visual do mês: imagem do calendário com os shows marcados, pronta pra baixar em PNG',
+          'Paleta do artista com harmonias (monocromática, análoga e complementar) de um toque',
+          'Efeitos de texto na logo: sombra, contorno e gradiente dourado',
+          'Biblioteca de ícones (microfone, nota, estrela, coroa, raio, coração) como camada da logo — e mockups de telão, camiseta e cartaz',
+          'Um único menu “Restaurar…”, botões duplicados eliminados, nomes padronizados (Ponto dourado, com Miranda), grade de ajuda e ajuste fino das camadas (botões de seta e teclado) e botão “Pular” no passo a passo'
+        ] },
+        { v: '4.1', date: '5 de dezembro de 2026', items: [
+          'Abas do estúdio com a área atual bem destacada: dourado, com ✓ e anel — e o mesmo destaque na barra inferior do celular',
+          'Fluxo de 5 passos vivo: o passo atual fica dourado e os passos já concluídos ganham um ✓ (fica salvo)',
+          'Exportação com progresso na tela: barra subindo durante o PNG e o WebM, confirmação ao baixar e mensagem clara se algo falhar',
+          'Desfazer e Refazer nas camadas das duas logos (botões no grupo Camadas e Ctrl+Z / Ctrl+Shift+Z no teclado)',
+          'Novidades: a versão atual aparece em destaque no topo do painel',
+          'Celular: espaço extra no fim da página pra barra inferior nunca cobrir botões — e a barra some enquanto você digita, com o teclado aberto'
+        ] },
+        { v: '4.0', date: '5 de dezembro de 2026', items: [
+          'Estúdio com 4 áreas: Editor de logo, Visual em loop, Materiais e Configurações — e barra inferior no celular pra trocar de área',
+          'Fluxo guiado no Editor: 1 Escolher a logo → 2 Cores e fontes → 3 Animação → 4 Material → 5 Exportar, com o botão Exportar projeto (PNG e WebM)',
+          'Flyer corrigido: o dia da semana agora é calculado sozinho a partir da data escolhida — 06/12/2026 é domingo',
+          'Agenda do flyer marcada como “Agenda de exemplo — troque pelas suas datas”, com os dias da semana calculados de cada data',
+          'Editando uma camada, só os controles dela aparecem',
+          'Textos de ajuda bem mais curtos e este rodapé de versão com o histórico de novidades'
+        ] },
+        { v: '3.0', date: '5 de dezembro de 2026', items: [
+          'Flyer de show: 3 modelos (Palco escuro, Retrô/Paredão e Agenda), foto do artista de fundo, QR Code de ingressos e exportação em stories, feed, paisagem e A5/A4',
+          'Variações novas: horizontal, vertical, símbolo “im” isolado, só o nome, marca d’água e versão agenda',
+          'Página reorganizada em seções numeradas que abrem e fecham, com a barra fixa mostrando a logo enquanto você rola'
+        ] },
+        { v: '2.0', date: '5 de dezembro de 2026', items: [
+          'Segunda logo: “IM — Vem com Miranda”, recriada da foto, editada uma de cada vez com a principal',
+          'Camadas livres: mover, girar, aumentar e ocultar cada peça das duas logos',
+          'Animações em loop (Pulso, Flutuar, Holofote, Neon, Mergulho e a Formação, com as letras surgindo do nada) e exportação do loop em vídeo WebM',
+          'Visual em loop em tela cheia, com elementos de palco e a cena Loop Ícaro',
+          'Cores livres com código hexadecimal, combinações prontas e fundos em gradiente — tudo salvo no aparelho'
+        ] },
+        { v: '1.0', date: '5 de dezembro de 2026', items: [
+          'Primeira versão do Fazedor de Logo: a logo “Vem aí com Miranda” com nome e fontes editáveis',
+          'Download em PNG (fundo escuro, claro e transparente) e variações, incluindo o selo redondo pra foto de perfil'
+        ] }
+      ];
+      (function novidades() {
+        var btn = document.getElementById('version-btn');
+        var overlay = document.getElementById('news-overlay');
+        var list = document.getElementById('news-list');
+        if (btn) btn.textContent = 'v' + SITE_VERSION + ' — Fazedor de Logo · ver novidades';
+        if (list) {
+          CHANGELOG.forEach(function (entry, idx) {
+            var item = document.createElement('div');
+            item.className = 'news-item' + (idx === 0 ? ' current' : '');
+            var head = document.createElement('div');
+            head.className = 'news-ver';
+            var strong = document.createElement('strong');
+            strong.textContent = 'v' + entry.v;
+            head.appendChild(strong);
+            var date = document.createElement('span');
+            date.textContent = entry.date;
+            head.appendChild(date);
+            if (idx === 0) {
+              var now = document.createElement('span');
+              now.className = 'news-now';
+              now.textContent = 'Versão atual';
+              head.appendChild(now);
+            }
+            item.appendChild(head);
+            var ul = document.createElement('ul');
+            entry.items.forEach(function (txt) {
+              var li = document.createElement('li');
+              li.textContent = txt;
+              ul.appendChild(li);
+            });
+            item.appendChild(ul);
+            list.appendChild(item);
+          });
+        }
+        function openNews() { if (overlay) overlay.hidden = false; }
+        function closeNews() { if (overlay) overlay.hidden = true; }
+        if (btn) btn.addEventListener('click', openNews);
+        var closeBtn = document.getElementById('news-close');
+        if (closeBtn) closeBtn.addEventListener('click', closeNews);
+        if (overlay) overlay.addEventListener('click', function (e) { if (e.target === overlay) closeNews(); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && overlay && !overlay.hidden) closeNews(); });
+      })();
+    

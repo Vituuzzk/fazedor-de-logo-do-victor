@@ -1,0 +1,383 @@
+// Fazedor de Logo — Flyer de show (modelos, foto, QR, agenda) e a carga inicial do estado salvo (v5.1)
+// ---------- Flyer de show ----------
+      var flyerPhoto = null; // HTMLImageElement da foto enviada
+      var flyerPhotoData = null; // dataURL da foto — salvo junto com o projeto pra foto voltar ao recarregar
+      var FLYER_PHOTO_MAX = 700 * 1024; // limite do dataURL salvo (~700 KB); acima disso, avisa e não persiste
+      var FLY_IDS = ['fly-artist', 'fly-kicker', 'fly-weekday', 'fly-date', 'fly-open', 'fly-start', 'fly-venue', 'fly-city', 'fly-price', 'fly-insta', 'fly-link', 'fly-agenda', 'fly-template'];
+      function flyVal(id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; }
+      // Dia da semana calculado da data escolhida — sempre certo, pra qualquer data
+      var WD_FULL = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+      var WD_ABBR = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
+      var MONTH_FULL = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+      var MONTH_ABBR = { JAN: 1, FEV: 2, MAR: 3, ABR: 4, MAI: 5, JUN: 6, JUL: 7, AGO: 8, SET: 9, OUT: 10, NOV: 11, DEZ: 12 };
+      function pad2(n) { return (n < 10 ? '0' : '') + n; }
+      function validDate(y, mo, d) { var dt = new Date(y, mo - 1, d); return dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d ? dt : null; }
+      function flyerDateParts() {
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(flyVal('fly-date'));
+        if (!m) return null;
+        var dt = validDate(+m[1], +m[2], +m[3]);
+        if (!dt) return null;
+        return { weekday: WD_FULL[dt.getDay()], text: pad2(+m[3]) + ' de ' + MONTH_FULL[+m[2] - 1] + ' de ' + m[1], year: +m[1], month: +m[2], day: +m[3] };
+      }
+      function flyerYear() { var dp = flyerDateParts(); return dp ? dp.year : 2026; }
+      // Linha da agenda vira "DOM 06/12 · Cidade", com o dia da semana calculado da data
+      function normalizeAgendaLine(line, year) {
+        var m = /^(?:[A-ZÁÉÍÓÚÇ]{3,9}\s+)?(\d{1,2})\/(\d{1,2})(?:\s*·\s*|\s+-\s+|\s+)(.*)$/i.exec(line);
+        if (m) {
+          var dt = validDate(year, +m[2], +m[1]);
+          if (dt) return WD_ABBR[dt.getDay()] + ' ' + pad2(+m[1]) + '/' + pad2(+m[2]) + (m[3] ? ' · ' + m[3] : '');
+        }
+        m = /^(?:\S+\s+)?(\d{1,2})\s+(JAN|FEV|MAR|ABR|MAI|JUN|JUL|AGO|SET|OUT|NOV|DEZ)\b\.?\s*(?:·\s*|-\s*)?(.*)$/i.exec(line);
+        if (m) {
+          var mo = MONTH_ABBR[m[2].toUpperCase()];
+          var dt2 = validDate(year, mo, +m[1]);
+          if (dt2) return WD_ABBR[dt2.getDay()] + ' ' + pad2(+m[1]) + '/' + pad2(mo) + (m[3] ? ' · ' + m[3] : '');
+        }
+        return line;
+      }
+      function flyerLines() { var y = flyerYear(); return flyVal('fly-agenda').split('\n').map(function (s) { return s.trim(); }).filter(Boolean).map(function (s) { return normalizeAgendaLine(s, y); }); }
+      function getFlyerSave() { var o = {}; FLY_IDS.forEach(function (id) { o[id] = flyVal(id); }); if (flyerPhotoData) o.photo = flyerPhotoData; return o; }
+      function applyFlyerSave(o) {
+        if (!o) return;
+        FLY_IDS.forEach(function (id) {
+          if (o[id] == null) return;
+          var e = document.getElementById(id);
+          if (!e) return;
+          if (id === 'fly-date' && !/^\d{4}-\d{2}-\d{2}$/.test(o[id])) return; // salva antiga em texto: mantém a data padrão
+          if (id === 'fly-weekday') return; // o dia da semana é sempre calculado da data
+          e.value = o[id];
+        });
+        // Foto salva junto do projeto: restaura (ou limpa, se este projeto não tem foto)
+        if (o.photo && o.photo !== flyerPhotoData) setFlyerPhotoData(o.photo, false);
+        else if (!o.photo && (flyerPhotoData || flyerPhoto)) setFlyerPhotoData(null, false);
+        syncFlyerPreview();
+      }
+      // Define a foto do flyer a partir de um dataURL: mostra na prévia e, se couber no limite, persiste junto do projeto
+      function setFlyerPhotoData(dataUrl, fromUser) {
+        if (!dataUrl) {
+          flyerPhoto = null;
+          flyerPhotoData = null;
+          syncFlyerPhotoNote();
+          syncFlyerPreview();
+          return;
+        }
+        var im = new Image();
+        im.onload = function () {
+          flyerPhoto = im;
+          if (String(dataUrl).length <= FLYER_PHOTO_MAX) {
+            flyerPhotoData = dataUrl;
+          } else {
+            flyerPhotoData = null;
+            if (fromUser && typeof exportError === 'function') exportError('Essa foto é grande demais pra ficar salva junto do projeto (' + Math.round(String(dataUrl).length / 1024) + ' KB). Ela aparece no flyer agora, mas ao recarregar a página você vai precisar selecionar a foto de novo. Dica: use uma foto menor ou recortada.');
+          }
+          syncFlyerPhotoNote();
+          syncFlyerPreview();
+        };
+        im.onerror = function () { if (typeof exportError === 'function') exportError('Não deu pra abrir essa foto. Tente outra imagem.'); };
+        im.src = dataUrl;
+      }
+      function syncFlyerPhotoNote() {
+        var el = document.getElementById('fly-photo-note');
+        var txt = document.getElementById('fly-photo-note-txt');
+        if (!el || !txt) return;
+        if (flyerPhoto && flyerPhotoData) {
+          el.hidden = false; el.classList.remove('warn');
+          txt.textContent = 'Foto salva junto com o projeto — ela volta sozinha ao recarregar a página.';
+        } else if (flyerPhoto) {
+          el.hidden = false; el.classList.add('warn');
+          txt.textContent = 'Foto grande demais pra salvar junto do projeto: ao recarregar a página, selecione a foto de novo.';
+        } else {
+          el.hidden = true; txt.textContent = '';
+        }
+      }
+      // QR Code de verdade, gerado no aparelho a partir do link — a biblioteca é embutida
+      // no próprio site (sem CDN); se a geração falhar, o erro aparece na tela, nunca em silêncio.
+      var qrErrFor = '';
+      function qrUrl() {
+        var l = flyVal('fly-link');
+        if (!l) return '';
+        try {
+          if (typeof qrcode === 'function') {
+            var qr = qrcode(0, 'M');
+            qr.addData(l);
+            qr.make();
+            qrErrFor = '';
+            return qr.createDataURL(5, 10);
+          }
+          if (qrErrFor !== l) { qrErrFor = l; if (typeof exportError === 'function') exportError('A biblioteca do QR Code não carregou neste aparelho. Recarregue a página e tente de novo.'); }
+        } catch (e) {
+          if (qrErrFor !== l) { qrErrFor = l; if (typeof exportError === 'function') exportError('Não deu pra gerar o QR Code deste link — ele pode ser longo demais. Encurte o link e tente de novo.'); }
+        }
+        return '';
+      }
+      function syncFlyerPreview() {
+        var pv = document.getElementById('flyer-preview'); if (!pv) return;
+        var tpl = flyVal('fly-template') || 'palco';
+        pv.classList.toggle('tpl-retro', tpl === 'retro'); pv.classList.toggle('tpl-palco', tpl === 'palco'); pv.classList.toggle('tpl-agenda', tpl === 'agenda');
+        pv.classList.toggle('tpl-neon', tpl === 'neon'); pv.classList.toggle('tpl-minimal', tpl === 'minimal'); pv.classList.toggle('tpl-luxo', tpl === 'luxo');
+        pv.style.backgroundImage = (flyerPhoto && tpl !== 'agenda') ? 'url(' + flyerPhoto.src + ')' : '';
+        document.getElementById('fp-kicker').textContent = flyVal('fly-kicker');
+        document.getElementById('fp-artist').textContent = (flyVal('fly-artist') || logoDisplayName()).toUpperCase();
+        var dp = flyerDateParts();
+        var wdInput = document.getElementById('fly-weekday');
+        if (wdInput && dp) wdInput.value = dp.weekday;
+        var dateLine = dp ? (dp.weekday + ' · ' + dp.text) : flyVal('fly-date');
+        document.getElementById('fp-block').innerHTML = '';
+        document.getElementById('fp-block').appendChild(document.createTextNode(dateLine));
+        document.getElementById('fp-block').appendChild(document.createElement('br'));
+        document.getElementById('fp-block').appendChild(document.createTextNode('Abertura ' + flyVal('fly-open') + ' · Show ' + flyVal('fly-start')));
+        document.getElementById('fp-block').appendChild(document.createElement('br'));
+        document.getElementById('fp-block').appendChild(document.createTextNode((flyVal('fly-venue') + ' — ' + flyVal('fly-city')).trim()));
+        var ag = document.getElementById('fp-agenda'); ag.innerHTML = '';
+        var isAg = tpl === 'agenda'; ag.hidden = !isAg;
+        document.getElementById('fp-block').style.display = isAg ? 'none' : '';
+        if (isAg) flyerLines().slice(0, 7).forEach(function (ln) { var parts = ln.split('·'); var d = document.createElement('div'); var s1 = document.createElement('span'); s1.textContent = (parts[0] || '').trim(); var s2 = document.createElement('span'); s2.textContent = (parts.slice(1).join('·') || '').trim(); d.appendChild(s1); d.appendChild(s2); ag.appendChild(d); });
+        document.getElementById('fp-foot-txt').innerHTML = '';
+        document.getElementById('fp-foot-txt').appendChild(document.createTextNode(flyVal('fly-price')));
+        document.getElementById('fp-foot-txt').appendChild(document.createElement('br'));
+        document.getElementById('fp-foot-txt').appendChild(document.createTextNode(flyVal('fly-insta')));
+        var q = qrUrl(), qw = document.getElementById('fp-qr'), qi = document.getElementById('fp-qr-img'), qe = document.getElementById('fp-qr-empty');
+        if (q) { qi.src = q; qi.hidden = false; if (qe) qe.hidden = true; }
+        else { qi.removeAttribute('src'); qi.hidden = true; if (qe) { qe.hidden = false; qe.textContent = flyVal('fly-link') ? 'Não deu pra gerar o QR deste link — confira o link' : 'Cole o link para gerar o QR Code'; } }
+        // Selo de contagem regressiva: quantos dias faltam pro show
+        var cnt = document.getElementById('fp-count');
+        if (cnt) {
+          var showCnt = false;
+          if (dp && !isAg) {
+            var tdN = new Date();
+            var ddN = Math.round((new Date(dp.year, dp.month - 1, dp.day) - new Date(tdN.getFullYear(), tdN.getMonth(), tdN.getDate())) / 86400000);
+            if (ddN >= 0) { showCnt = true; cnt.textContent = ddN === 0 ? 'É HOJE!' : (ddN === 1 ? 'FALTA 1 DIA' : 'FALTAM ' + ddN + ' DIAS'); }
+          }
+          cnt.hidden = !showCnt;
+        }
+        // O cartão "Versão agenda" mostra as mesmas datas, já com o dia da semana certo
+        var mini = document.getElementById('agenda-mini-list');
+        if (mini) {
+          mini.innerHTML = '';
+          flyerLines().slice(0, 3).forEach(function (ln) { var li = document.createElement('li'); li.textContent = ln; mini.appendChild(li); });
+        }
+        saveState();
+      }
+      FLY_IDS.forEach(function (id) { var e = document.getElementById(id); if (e) e.addEventListener('input', syncFlyerPreview); if (e) e.addEventListener('change', syncFlyerPreview); });
+      var flyPhotoInput = document.getElementById('fly-photo');
+      if (flyPhotoInput) flyPhotoInput.addEventListener('change', function () {
+        var f = flyPhotoInput.files && flyPhotoInput.files[0]; if (!f) return;
+        var rd = new FileReader();
+        rd.onload = function () { setFlyerPhotoData(rd.result, true); };
+        rd.onerror = function () { if (typeof exportError === 'function') exportError('Não deu pra ler essa foto. Tente outra imagem.'); };
+        rd.readAsDataURL(f);
+      });
+      var flyPhotoRemove = document.getElementById('fly-photo-remove');
+      if (flyPhotoRemove) flyPhotoRemove.addEventListener('click', function () { setFlyerPhotoData(null, false); if (flyPhotoInput) flyPhotoInput.value = ''; });
+      function drawCover(ctx, img, W, H) {
+        var s = Math.max(W / img.width, H / img.height), w = img.width * s, h = img.height * s;
+        ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+      }
+      function renderFlyer(W, H) {
+        var c = document.createElement('canvas'); c.width = W; c.height = H; var ctx = c.getContext('2d');
+        var tpl = flyVal('fly-template') || 'palco', u = Math.min(W, H) / 1080;
+        var ink = currentColors.ink, accent = currentColors.accent, bg = currentColors.bg;
+        var retro = tpl === 'retro', agenda = tpl === 'agenda';
+        var neon = tpl === 'neon', minimal = tpl === 'minimal', luxo = tpl === 'luxo';
+        if (agenda) { ctx.fillStyle = '#FFF8E8'; ctx.fillRect(0, 0, W, H); }
+        else if (retro) { ctx.fillStyle = '#F3C542'; ctx.fillRect(0, 0, W, H); }
+        else { ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H); if (flyerPhoto) { drawCover(ctx, flyerPhoto, W, H); var ov = ctx.createLinearGradient(0, 0, 0, H); ov.addColorStop(0, 'rgba(0,0,0,0.30)'); ov.addColorStop(1, 'rgba(0,0,0,0.78)'); ctx.fillStyle = ov; ctx.fillRect(0, 0, W, H); } var g = ctx.createRadialGradient(W / 2, -H * 0.05, 40, W / 2, -H * 0.05, H * 0.7); g.addColorStop(0, hexToRgbaAnim(accent, 0.38)); g.addColorStop(1, hexToRgbaAnim(accent, 0)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+        if (retro && flyerPhoto) { ctx.save(); ctx.globalAlpha = 0.22; drawCover(ctx, flyerPhoto, W, H); ctx.restore(); }
+        if (retro) { ctx.strokeStyle = '#7A1F0D'; ctx.lineWidth = 10 * u; ctx.strokeRect(36 * u, 36 * u, W - 72 * u, H - 72 * u); }
+        if (neon) {
+          ctx.fillStyle = '#05060F'; ctx.fillRect(0, 0, W, H);
+          var ng1 = ctx.createRadialGradient(W * 0.18, H * 0.05, 30, W * 0.18, H * 0.05, H * 0.85);
+          ng1.addColorStop(0, 'rgba(25,240,255,0.30)'); ng1.addColorStop(1, 'rgba(25,240,255,0)');
+          ctx.fillStyle = ng1; ctx.fillRect(0, 0, W, H);
+          var ng2 = ctx.createRadialGradient(W * 0.85, H * 0.95, 30, W * 0.85, H * 0.95, H * 0.85);
+          ng2.addColorStop(0, 'rgba(255,47,179,0.32)'); ng2.addColorStop(1, 'rgba(255,47,179,0)');
+          ctx.fillStyle = ng2; ctx.fillRect(0, 0, W, H);
+        }
+        if (minimal) { ctx.fillStyle = '#FAF7F0'; ctx.fillRect(0, 0, W, H); }
+        if (luxo) {
+          ctx.fillStyle = '#0B0B0D'; ctx.fillRect(0, 0, W, H);
+          ctx.strokeStyle = '#D4AF37'; ctx.lineWidth = 4 * u; ctx.strokeRect(30 * u, 30 * u, W - 60 * u, H - 60 * u);
+          ctx.lineWidth = 1.5 * u; ctx.strokeRect(46 * u, 46 * u, W - 92 * u, H - 92 * u);
+        }
+        ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+        var cx = W / 2, y = H * (agenda ? 0.10 : 0.16);
+        var mainCol = retro ? '#7A1F0D' : (agenda ? '#1D1710' : (minimal ? '#191919' : (luxo ? '#F3E5C3' : (neon ? '#FFFFFF' : ink))));
+        var accCol = retro ? '#B33A12' : (neon ? '#FF2FB3' : (luxo ? '#D4AF37' : (minimal ? '#191919' : accent)));
+        if (!agenda) {
+          ctx.fillStyle = accCol; ctx.font = '700 ' + Math.round(44 * u) + 'px "Archivo", sans-serif';
+          ctx.fillText((flyVal('fly-kicker') || '').toUpperCase(), cx, y); y += 30 * u;
+          var artist = (flyVal('fly-artist') || logoDisplayName()).toUpperCase();
+          var fam = retro ? 'Alfa Slab One' : currentDisplay.family;
+          fitFont(ctx, artist, fam, retro ? '400' : effDisplayWeight(), W * 0.88, Math.round(H * 0.11), false);
+          ctx.fillStyle = mainCol; if (neon) { ctx.shadowColor = accCol; ctx.shadowBlur = 34 * u; } ctx.fillText(artist, cx, y + H * 0.10); ctx.shadowBlur = 0;
+          y += H * 0.10 + 54 * u;
+          ctx.fillStyle = accCol; ctx.fillRect(cx - 90 * u, y, 180 * u, 6 * u); y += 70 * u;
+          ctx.fillStyle = mainCol; ctx.font = '700 ' + Math.round(52 * u) + 'px "Archivo", sans-serif';
+          var dpR = flyerDateParts();
+          ctx.fillText(dpR ? (dpR.weekday + ' · ' + dpR.text) : flyVal('fly-date'), cx, y); y += 62 * u;
+          ctx.font = '600 ' + Math.round(46 * u) + 'px "Archivo", sans-serif';
+          ctx.fillText('Abertura ' + flyVal('fly-open') + '  ·  Show ' + flyVal('fly-start'), cx, y); y += 62 * u;
+          ctx.fillText((flyVal('fly-venue') + ' — ' + flyVal('fly-city')).trim(), cx, y);
+          // Selo de contagem regressiva no canto do flyer
+          var cdp = flyerDateParts();
+          if (cdp) {
+            var nowD = new Date();
+            var diffD = Math.round((new Date(cdp.year, cdp.month - 1, cdp.day) - new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate())) / 86400000);
+            if (diffD >= 0) {
+              var cTxt = diffD === 0 ? 'É HOJE!' : (diffD === 1 ? 'FALTA 1 DIA' : 'FALTAM ' + diffD + ' DIAS');
+              ctx.font = '800 ' + Math.round(34 * u) + 'px "Archivo", sans-serif';
+              var bwD = ctx.measureText(cTxt).width + 48 * u, bxD = W - bwD - 56 * u, byD = 54 * u, bhD = 60 * u;
+              ctx.fillStyle = minimal ? '#191919' : (luxo ? '#D4AF37' : accent);
+              ctx.beginPath();
+              if (ctx.roundRect) ctx.roundRect(bxD, byD, bwD, bhD, 30 * u); else ctx.rect(bxD, byD, bwD, bhD);
+              ctx.fill();
+              ctx.fillStyle = minimal ? '#FAF7F0' : '#221503';
+              ctx.textAlign = 'center';
+              ctx.fillText(cTxt, bxD + bwD / 2, byD + 42 * u);
+            }
+          }
+          // Rodapé: preço + Instagram à esquerda, QR à direita
+          var fy = H - 90 * u;
+          ctx.textAlign = 'left'; ctx.fillStyle = mainCol; ctx.font = '700 ' + Math.round(46 * u) + 'px "Archivo", sans-serif';
+          ctx.fillText(flyVal('fly-price'), 70 * u, fy - 50 * u);
+          ctx.font = '600 ' + Math.round(40 * u) + 'px "Archivo", sans-serif'; ctx.fillText(flyVal('fly-insta'), 70 * u, fy);
+          var link = flyVal('fly-link');
+          if (link) {
+            var qs = Math.round(190 * u), qx = W - qs - 70 * u, qy = H - qs - 60 * u;
+            var qi = document.getElementById('fp-qr-img');
+            if (qi && qi.complete && qi.naturalWidth > 0) {
+              ctx.fillStyle = '#FFF'; ctx.fillRect(qx - 10, qy - 10, qs + 20, qs + 20);
+              try { ctx.drawImage(qi, qx, qy, qs, qs); } catch (e) {}
+              ctx.textAlign = 'center'; ctx.fillStyle = mainCol; ctx.font = '600 ' + Math.round(26 * u) + 'px "Archivo", sans-serif';
+              ctx.fillText('INGRESSOS', qx + qs / 2, qy - 22 * u);
+            }
+          }
+        } else {
+          ctx.fillStyle = '#1D1710'; var artist2 = (flyVal('fly-artist') || logoDisplayName()).toUpperCase();
+          fitFont(ctx, artist2, currentDisplay.family, effDisplayWeight(), W * 0.88, Math.round(120 * u), false);
+          ctx.fillText(artist2, cx, y + 90 * u);
+          ctx.fillStyle = accCol; ctx.font = '700 ' + Math.round(40 * u) + 'px "Archivo", sans-serif';
+          ctx.fillText('AGENDA DE SHOWS', cx, y + 170 * u);
+          ctx.strokeStyle = accCol; ctx.lineWidth = 5 * u; ctx.beginPath(); ctx.moveTo(W * 0.12, y + 210 * u); ctx.lineTo(W * 0.88, y + 210 * u); ctx.stroke();
+          var lines = flyerLines(), ly = y + 330 * u;
+          ctx.textAlign = 'left';
+          lines.slice(0, 10).forEach(function (ln) {
+            var parts = ln.split('·'); ctx.fillStyle = '#1D1710'; ctx.font = '700 ' + Math.round(48 * u) + 'px "Archivo", sans-serif';
+            ctx.fillText((parts[0] || '').trim(), W * 0.12, ly);
+            ctx.textAlign = 'right'; ctx.font = '600 ' + Math.round(48 * u) + 'px "Archivo", sans-serif';
+            ctx.fillText((parts.slice(1).join('·') || '').trim(), W * 0.88, ly); ctx.textAlign = 'left';
+            ctx.strokeStyle = 'rgba(0,0,0,0.18)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(W * 0.12, ly + 22 * u); ctx.lineTo(W * 0.88, ly + 22 * u); ctx.stroke();
+            ly += 105 * u;
+          });
+          ctx.textAlign = 'center'; ctx.fillStyle = '#1D1710'; ctx.font = '600 ' + Math.round(38 * u) + 'px "Archivo", sans-serif';
+          ctx.fillText(flyVal('fly-insta') + (flyVal('fly-price') ? '  ·  ' + flyVal('fly-price') : ''), cx, H - 70 * u);
+        }
+        return c;
+      }
+      document.querySelectorAll('[data-flyer-dl]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var parts = btn.dataset.flyerDl.split('x'), W = parseInt(parts[0], 10), H = parseInt(parts[1], 10);
+          btn.disabled = true;
+          document.fonts.ready.then(function () {
+            return Promise.all([document.fonts.load('100px "' + currentDisplay.family + '"'), document.fonts.load('400 100px "Alfa Slab One"'), document.fonts.load('700 100px "Archivo"')]);
+          }).then(function () {
+            downloadCanvas(renderFlyer(W, H), slugifyName(flyVal('fly-artist') || logoDisplayName()) + '-flyer-' + W + 'x' + H + '.png');
+            btn.disabled = false;
+          }).catch(function () { btn.disabled = false; exportError('Não deu pra gerar o flyer. Tente de novo — se continuar, feche outras abas e tente outra vez.'); });
+        });
+      });
+      syncVarCards();
+      syncFlyerPreview();
+
+      // ---------- Ao abrir: carrega tudo que ficou salvo ----------
+      // Função nomeada (não é mais IIFE): o Desfazer/Refazer reaplica um estado
+      // inteiro chamando applySavedConfig() de novo, sem recarregar a página.
+      function applySavedConfig() {
+        stateReady = true;
+        splitHeroLetters();
+        applyAllLayers();
+        if (typeof applyAllImLayers === 'function') applyAllImLayers();
+        if (typeof updatePontoUI === 'function') updatePontoUI();
+        if (typeof applyName === 'function') applyName();
+        if (typeof applyTextFmt === 'function') applyTextFmt();
+        highlightVarCards();
+        var s = loadSavedState();
+        if (!s) { applyMyEdit(); return; }
+        if (s.name) {
+          nameTopInput.value = s.name.top != null ? s.name.top : DEFAULT_NAME.top;
+          namePrefixInput.value = s.name.prefix != null ? s.name.prefix : DEFAULT_NAME.prefix;
+          nameMainInput.value = s.name.main != null ? s.name.main : DEFAULT_NAME.main;
+          readNameInputs();
+        }
+        if (s.display && s.display.family) {
+          var db = document.querySelector('[data-font-group="display"] [data-family="' + s.display.family + '"]');
+          if (db) db.click();
+        }
+        if (s.script && s.script.family) {
+          var sb = document.querySelector('[data-font-group="script"] [data-family="' + s.script.family + '"]');
+          if (sb) sb.click();
+        }
+        if (s.colors) {
+          currentColors = {
+            ink: s.colors.ink || DEFAULT_COLORS.ink,
+            accent: s.colors.accent || DEFAULT_COLORS.accent,
+            bg: s.colors.bg || DEFAULT_COLORS.bg
+          };
+        }
+        if (s.bgStyle && (s.bgStyle.type === 'grad' || s.bgStyle.type === 'solid')) bgStyle = s.bgStyle;
+        if (s.stageMode) stageMode = s.stageMode;
+        applyColors();
+        applyStageBg();
+        if (s.layers) {
+          var dl = defaultLayers();
+          LAYER_KEYS.forEach(function (k) {
+            if (s.layers[k]) {
+              dl[k] = {
+                dx: +s.layers[k].dx || 0,
+                dy: +s.layers[k].dy || 0,
+                s: +s.layers[k].s || 1,
+                r: +s.layers[k].r || 0,
+                hidden: !!s.layers[k].hidden
+              };
+            }
+          });
+          layerState = dl;
+        }
+        applyAllLayers();
+        if (s.fmt) {
+          textFmt = { caseMode: s.fmt.caseMode || 'original', topBold: !!s.fmt.topBold, topItalic: !!s.fmt.topItalic, mainBold: !!s.fmt.mainBold, mainItalic: !!s.fmt.mainItalic };
+          applyName();
+          applyTextFmt();
+        }
+        if (s.sizes) {
+          ['logo', 'top', 'main', 'imMono', 'imVem', 'imMir'].forEach(function (k) {
+            var v = parseFloat(s.sizes[k]);
+            if (v >= 0.4 && v <= 2) sizeState[k] = v;
+          });
+          applySizes();
+        }
+        if (typeof applyAllImLayers === 'function') {
+          if (s.imLayers) { var dil = defaultImLayers(); IM_LAYER_KEYS.forEach(function(k){ if(s.imLayers[k]) dil[k]={dx:+s.imLayers[k].dx||0, dy:+s.imLayers[k].dy||0, s:+s.imLayers[k].s||1, r:+s.imLayers[k].r||0, hidden:!!s.imLayers[k].hidden}; }); imLayerState = dil; }
+          applyAllImLayers();
+        }
+        if (s.imBold && s.imBold.family) { var ib=document.querySelector('[data-im-font-group="imbold"] [data-family="'+s.imBold.family+'"][data-weight="'+s.imBold.weight+'"]') || document.querySelector('[data-im-font-group="imbold"] [data-family="'+s.imBold.family+'"]'); if(ib) ib.click(); }
+        if (s.imLight && s.imLight.family) { var il=document.querySelector('[data-im-font-group="imlight"] [data-family="'+s.imLight.family+'"][data-weight="'+s.imLight.weight+'"]') || document.querySelector('[data-im-font-group="imlight"] [data-family="'+s.imLight.family+'"]'); if(il) il.click(); }
+        if (s.speed) {
+          var spb = document.querySelector('[data-speed="' + s.speed + '"]');
+          if (spb) spb.click();
+        }
+        if (s.anim) {
+          var ab = document.querySelector('[data-anim="' + s.anim + '"]');
+          if (ab) ab.click();
+        }
+        if (s.variation) selectedVariation = s.variation;
+        if (s.logo === 'im' || s.logo === 'principal') activeLogo = s.logo;
+        applyLogoTab();
+        if (s.visual && typeof applyVisualSave === 'function') applyVisualSave(s.visual);
+        if (s.flyer && typeof applyFlyerSave === 'function') applyFlyerSave(s.flyer);
+        if (typeof syncVarCards === 'function') syncVarCards();
+        highlightVarCards();
+        saveState();
+      }
+      applySavedConfig();
+    
