@@ -1,4 +1,4 @@
-// Fazedor de Logo — Estúdio: as 4 áreas, barra inferior e o fluxo de 5 passos (v5.4)
+// Fazedor de Logo — Estúdio: as 4 áreas, barra inferior e o fluxo de 5 passos (v5.6)
       // ---------- Estúdio: 4 áreas (Editor / Visual em loop / Materiais / Configurações) ----------
       (function organize() {
         var main = document.querySelector('main');
@@ -151,6 +151,7 @@
           // v5.4: abrir Configurações (onde fica a área de backup) roda a varredura
           // de fotos órfãs — limpa o que sobrou de exclusões e importações canceladas
           if (id === 'config' && typeof sweepOrphanPhotos === 'function') sweepOrphanPhotos();
+          if (typeof syncStageStuck === 'function') syncStageStuck(); // v5.6: trocar de área reavalia o palco preso
         }
 
         // ----- Fluxo de 5 passos: onde o usuário está e o que já concluiu -----
@@ -291,6 +292,35 @@
         syncTopbarH();
         window.addEventListener('resize', syncTopbarH);
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncTopbarH);
+
+        // v5.6: palco preso no topo (celular) → a miniatura da logo na barra
+        // fixa some (classe stage-stuck no body; a regra visual está no CSS,
+        // só no celular). A logo já está grande e presa bem ali embaixo —
+        // esconder a miniatura devolve espaço pra barra e pros controles.
+        // "Preso" = o topo do palco encostou na posição do sticky.
+        var stuckTicking = false;
+        function syncStageStuck() {
+          stuckTicking = false;
+          var stuck = false;
+          var areaNow = document.body.dataset.area;
+          if (window.innerWidth <= 720 && !document.body.classList.contains('kb-open') && (areaNow === 'editor' || areaNow === 'loop')) {
+            var bar = document.querySelector('.sticky-bar');
+            var barH = bar ? bar.offsetHeight : 64;
+            ['stage', 'im-stage'].forEach(function (id) {
+              var el = document.getElementById(id);
+              if (!el || el.offsetParent === null) return;
+              var top = el.getBoundingClientRect().top;
+              var stickyTop = id === 'im-stage' ? barH - 8 : barH + 14; // o "top" do sticky de cada palco, como está no CSS
+              if (Math.abs(top - stickyTop) <= 3) stuck = true;
+            });
+          }
+          document.body.classList.toggle('stage-stuck', stuck);
+        }
+        window.addEventListener('scroll', function () {
+          if (!stuckTicking) { stuckTicking = true; requestAnimationFrame(syncStageStuck); }
+        }, { passive: true });
+        window.addEventListener('resize', syncStageStuck);
+        syncStageStuck();
 
         var savedArea = null;
         try { savedArea = localStorage.getItem(AREA_KEY); } catch (e) {}

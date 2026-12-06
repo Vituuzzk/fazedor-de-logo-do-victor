@@ -1,4 +1,4 @@
-/* Fazedor de Logo — todos os estilos da página (v5.4) */
+/* Fazedor de Logo — todos os estilos da página (v5.6) */
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
 
       :root {
@@ -1074,14 +1074,18 @@
         body.kb-open{padding-bottom:20px}
         body.kb-open .mobile-nav{display:none}
         /* Topo compacto no celular: os passos e o Exportar ficam acima da barra inferior */
-        main{padding-top:14px}
+        main{padding-top:10px}
         main>p.name-hint:not([data-only]){display:none}
         .move-hint{display:none}
         .stage{padding-top:20px;padding-bottom:18px}
-        .studio-tabs{gap:6px;margin-top:14px}
+        .studio-tabs{gap:6px;margin-top:6px}
         .studio-tab{padding:0 14px;font-size:.88rem;min-height:2.6rem}
-        .steps{margin-top:8px}
-        .move-bar{gap:8px;margin-bottom:10px}
+        .steps{margin-top:4px}
+        .move-bar{gap:8px;margin-bottom:6px}
+        /* v5.6: respiros menores no topo do Editor — o cabeçalho do primeiro
+           acordeão ("1 · Nome e texto") nasce ACIMA da barra inferior fixa,
+           sem ficar coberto por ela na primeira tela */
+        .area-panel .acc{margin-top:8px}
         .move-btn{flex:1 1 0;min-height:2.75rem;padding:0 10px;font-size:.86rem}
         .stage .lockup{font-size:calc(clamp(50px, 13.5vw, 168px) * var(--logo-size))}
         /* v5.2/v5.3 — Prévia fixa no topo no celular (igual ao vídeo do YouTube sobre os comentários):
@@ -1105,15 +1109,19 @@
         body.kb-open[data-area="loop"] #im-stage{position:static;box-shadow:none;max-height:none}
         .sticky-bar{padding:6px 8px}
         .sticky-preview{min-height:40px}
+        /* v5.6: com o palco preso logo abaixo (stage-stuck, via JS), a miniatura
+           da logo na barra do topo some — a logo grande já está visível ali, e
+           a barra devolve o espaço pros botões de troca e download */
+        body.stage-stuck .sticky-preview{display:none}
         .export-btn{min-height:3rem}
         .acc-head{min-height:3.1rem;padding:11px 16px}
         /* Barra de artistas compacta no celular: uma linha só, pra não empurrar o Exportar pra baixo da barra inferior */
-        .artist-bar{padding:6px 8px;gap:6px;margin-bottom:10px}
+        .artist-bar{padding:6px 8px;gap:6px;margin-bottom:6px}
         .artist-bar .artist-label{display:none}
         .artist-bar select{flex:1 1 130px;min-height:2.6rem}
         .artist-bar .reset-btn{padding:0 12px;font-size:.85rem;min-height:2.6rem}
         /* No celular, o Exportar vem antes dos chips de passos: fica sempre acima da barra inferior */
-        .editor-head{display:flex;flex-direction:column;padding-bottom:34px}
+        .editor-head{display:flex;flex-direction:column;padding-bottom:4px}
         .editor-head .export-wrap{order:-1;margin:6px 0 2px}
         .mobile-nav{display:flex;position:fixed;left:10px;right:10px;bottom:max(10px, env(safe-area-inset-bottom));z-index:70;background:var(--logo-bg);border:1px solid var(--panel-line);border-radius:16px;padding:6px;gap:6px;box-shadow:0 14px 30px rgba(0,0,0,.45)}
         .mobile-nav button{flex:1;border:0;background:transparent;color:#f6ead2;border-radius:11px;font:700 .92rem "Archivo",sans-serif;cursor:pointer;min-height:3rem}

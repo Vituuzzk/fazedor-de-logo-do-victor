@@ -1,9 +1,12 @@
-// Fazedor de Logo — Flyer de show (modelos, foto, QR, agenda) e a carga inicial do estado salvo (v5.4)
+// Fazedor de Logo — Flyer de show (modelos, foto, QR, agenda) e a carga inicial do estado salvo (v5.6)
 // ---------- Flyer de show ----------
       var flyerPhoto = null; // HTMLImageElement da foto enviada
       var flyerPhotoData = null; // dataURL da foto em memória (pra desenhar a prévia e os PNGs)
       var flyerPhotoRef = null; // forma SALVA da foto: "idb:foto-…" (IndexedDB) ou o dataURL até a migração confirmar
-      var FLYER_PHOTO_MAX = 700 * 1024; // limite do dataURL salvo (~700 KB); acima disso, avisa e não persiste
+      // v5.6: limite ALINHADO com a importação de backup (1,5 MB nos dois lugares).
+      // Foto de celular (2–5 MB) não cai mais aqui: ela é reduzida no navegador
+      // antes de gravar (máx. 1600 px, JPEG 85%) — ver downscalePhotoDataUrl.
+      var FLYER_PHOTO_MAX = 1500000; // limite do dataURL salvo (~1,5 MB); acima disso, avisa e não persiste
 
       // ---------- v5.3: fotos guardadas UMA vez no IndexedDB, referenciadas por id ----------
       // O estado salvo (estado principal, artistas, projetos e versões) guarda só a
@@ -24,19 +27,42 @@
         return photoDbPromise;
       }
       function photoIdFor(dataUrl) {
+        // Hash síncrono — mantido como reserva (quando crypto.subtle não existe,
+        // ex.: contexto sem HTTPS) e pra compatibilidade com ids antigos.
         var s = String(dataUrl), h1 = 5381, h2 = 52711;
         for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); h1 = ((h1 * 33) ^ c) >>> 0; h2 = ((h2 * 31) ^ c) >>> 0; }
         return 'foto-' + h1.toString(36) + h2.toString(36) + '-' + s.length.toString(36);
       }
+      // v5.6: o identificador da foto agora é o SHA-256 do conteúdo
+      // (crypto.subtle) — colisão praticamente impossível, diferente do hash
+      // caseiro. É assíncrono; quem precisa do id usa esta função e aguarda.
+      // Sem crypto.subtle, cai pro hash síncrono acima.
+      function photoIdForAsync(dataUrl) {
+        var s = String(dataUrl);
+        if (window.crypto && crypto.subtle && crypto.subtle.digest && window.TextEncoder) {
+          return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (buf) {
+            var bytes = new Uint8Array(buf), hex = '';
+            for (var i = 0; i < bytes.length; i++) { var h = bytes[i].toString(16); hex += h.length < 2 ? '0' + h : h; }
+            return 'foto-' + hex;
+          }).catch(function () { return photoIdFor(s); });
+        }
+        return Promise.resolve(photoIdFor(s));
+      }
+      // v5.6: instante da última gravação de cada foto NESTA sessão — a varredura
+      // de órfãs (projetos.js) ignora fotos gravadas há poucos segundos, pra
+      // nunca apagar uma foto recém-escolhida cuja referência ainda está sendo salva.
+      var photoWrittenAt = {};
+      var PHOTO_RECENT_MS = 20000;
       function photoStorePut(dataUrl) {
-        var id = photoIdFor(dataUrl);
-        return photoDb().then(function (db) {
-          return new Promise(function (resolve, reject) {
-            var tx = db.transaction('photos', 'readwrite');
-            tx.objectStore('photos').put(String(dataUrl), id);
-            tx.oncomplete = function () { resolve(id); };
-            tx.onerror = function () { reject(tx.error || new Error('gravação da foto falhou')); };
-            tx.onabort = function () { reject(tx.error || new Error('gravação da foto abortada')); };
+        return photoIdForAsync(dataUrl).then(function (id) {
+          return photoDb().then(function (db) {
+            return new Promise(function (resolve, reject) {
+              var tx = db.transaction('photos', 'readwrite');
+              tx.objectStore('photos').put(String(dataUrl), id);
+              tx.oncomplete = function () { photoWrittenAt[id] = Date.now(); resolve(id); };
+              tx.onerror = function () { reject(tx.error || new Error('gravação da foto falhou')); };
+              tx.onabort = function () { reject(tx.error || new Error('gravação da foto abortada')); };
+            });
           });
         });
       }
@@ -153,8 +179,15 @@
         };
         im.src = dataUrl;
       }
+      // v5.6: só formato de imagem raster entra como foto (nada de SVG em
+      // data:image/ — SVG pode carregar script e não é foto de verdade).
+      var RASTER_PHOTO_RE = /^data:image\/(png|jpe?g|gif|webp)[;,]/i;
       function setFlyerPhotoData(dataUrl, fromUser) {
         var token = ++flyerPhotoToken;
+        if (dataUrl && !RASTER_PHOTO_RE.test(String(dataUrl))) {
+          if (fromUser && typeof exportError === 'function') exportError('Esse arquivo não é uma foto válida. Use uma imagem JPG, PNG, WebP ou GIF.');
+          return;
+        }
         if (!dataUrl) {
           flyerPhoto = null;
           flyerPhotoData = null;
@@ -301,11 +334,43 @@
         saveState();
       }
       FLY_IDS.forEach(function (id) { var e = document.getElementById(id); if (e) e.addEventListener('input', syncFlyerPreview); if (e) e.addEventListener('change', syncFlyerPreview); });
+      // v5.6: redução da foto no navegador ANTES de gravar — foto de celular
+      // (2–5 MB) encolhe pra no máximo 1600 px no lado maior, em JPEG 85%, e
+      // passa a caber no limite salvo. Se a imagem já é pequena, fica como está;
+      // se a redução não ajudar (ou falhar), vale o dataURL original.
+      function downscalePhotoDataUrl(dataUrl, done) {
+        if (String(dataUrl).length <= FLYER_PHOTO_MAX && !/^data:image\/(png|bmp)/i.test(String(dataUrl))) { done(dataUrl); return; }
+        var im = new Image();
+        im.onload = function () {
+          try {
+            var w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+            if (!w || !h) { done(dataUrl); return; }
+            var scale = Math.min(1, 1600 / Math.max(w, h));
+            if (scale >= 1 && String(dataUrl).length <= FLYER_PHOTO_MAX) { done(dataUrl); return; }
+            var c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(w * scale));
+            c.height = Math.max(1, Math.round(h * scale));
+            var cx = c.getContext('2d');
+            cx.fillStyle = '#000'; cx.fillRect(0, 0, c.width, c.height);
+            cx.drawImage(im, 0, 0, c.width, c.height);
+            var small = c.toDataURL('image/jpeg', 0.85);
+            done(small && small.length < String(dataUrl).length ? small : dataUrl);
+          } catch (e) { done(dataUrl); }
+        };
+        im.onerror = function () { done(dataUrl); };
+        im.src = dataUrl;
+      }
       var flyPhotoInput = document.getElementById('fly-photo');
       if (flyPhotoInput) flyPhotoInput.addEventListener('change', function () {
         var f = flyPhotoInput.files && flyPhotoInput.files[0]; if (!f) return;
+        // v5.6: só imagem raster (JPG/PNG/WebP/GIF) — SVG e outros formatos são recusados
+        if (!/^image\/(jpeg|png|webp|gif)$/i.test(f.type || '')) {
+          if (typeof exportError === 'function') exportError('Esse arquivo não é uma foto válida. Use uma imagem JPG, PNG, WebP ou GIF.');
+          flyPhotoInput.value = '';
+          return;
+        }
         var rd = new FileReader();
-        rd.onload = function () { setFlyerPhotoData(rd.result, true); };
+        rd.onload = function () { downscalePhotoDataUrl(rd.result, function (finalUrl) { setFlyerPhotoData(finalUrl, true); }); };
         rd.onerror = function () { if (typeof exportError === 'function') exportError('Não deu pra ler essa foto. Tente outra imagem.'); };
         rd.readAsDataURL(f);
       });
@@ -434,7 +499,21 @@
       // ---------- Ao abrir: carrega tudo que ficou salvo ----------
       // Função nomeada (não é mais IIFE): o Desfazer/Refazer reaplica um estado
       // inteiro chamando applySavedConfig() de novo, sem recarregar a página.
+      // v5.6: chamadas protegidas feitas UMA vez no fim da carga — garantem que
+      // as letras da Formação e os seletores de fundo sincronizam mesmo quando
+      // alguma etapa anterior pulou a chamada.
+      function finishLoadRefresh() {
+        if (typeof refreshFormacao === 'function') refreshFormacao();
+        if (typeof refreshBgPickers === 'function') refreshBgPickers();
+      }
       function applySavedConfig() {
+        // v5.6 — ORDEM CORRIGIDA (achado do Claude rodando a v5.4): o estado
+        // salvo é lido PRIMEIRO, antes de ligar o stateReady e antes de
+        // qualquer apply* com os padrões. Na ordem antiga, o stateReady já
+        // estava ligado quando applyTextFmt() chamava saveState() — e o estado
+        // PADRÃO era gravado por cima do salvo antes da leitura, então o nome
+        // editado (e tudo mais) nunca voltava ao recarregar a página.
+        var s = loadSavedState();
         stateReady = true;
         splitHeroLetters();
         applyAllLayers();
@@ -443,8 +522,7 @@
         if (typeof applyName === 'function') applyName();
         if (typeof applyTextFmt === 'function') applyTextFmt();
         highlightVarCards();
-        var s = loadSavedState();
-        if (!s) { applyMyEdit(); return; }
+        if (!s) { applyMyEdit(); finishLoadRefresh(); return; }
         if (s.name) {
           nameTopInput.value = s.name.top != null ? s.name.top : DEFAULT_NAME.top;
           namePrefixInput.value = s.name.prefix != null ? s.name.prefix : DEFAULT_NAME.prefix;
@@ -520,6 +598,22 @@
         if (typeof syncVarCards === 'function') syncVarCards();
         highlightVarCards();
         saveState();
+        finishLoadRefresh();
       }
       applySavedConfig();
+      // v5.6 — iPhone/Safari: pede ao navegador armazenamento PERSISTENTE. Sem
+      // instalar na tela inicial, o Safari pode apagar os dados de sites pouco
+      // usados depois de ~7 dias; com a persistência concedida (e o uso
+      // frequente), o risco cai muito. O aviso de "Backup pendente" continua
+      // sendo a garantia de verdade — ele segue visível em Configurações.
+      try {
+        if (navigator.storage && navigator.storage.persist) {
+          if (navigator.storage.persisted) {
+            navigator.storage.persisted().then(function (p) { if (!p) return navigator.storage.persist(); }).catch(function () {});
+          } else {
+            var persistReq = navigator.storage.persist();
+            if (persistReq && persistReq.catch) persistReq.catch(function () {});
+          }
+        }
+      } catch (e) {}
     

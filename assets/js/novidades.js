@@ -1,9 +1,18 @@
-// Fazedor de Logo — Versão do site e o painel Novidades (histórico de versões) (v5.5)
+// Fazedor de Logo — Versão do site e o painel Novidades (histórico de versões) (v5.6)
       // ---------- Versão do site + painel Novidades ----------
       // A CADA ATUALIZAÇÃO DO SITE: suba o SITE_VERSION e adicione a nova versão no TOPO do CHANGELOG.
       // SITE_VERSION é a ÚNICA fonte da versão: backups, rodapé e este painel leem dela.
-      var SITE_VERSION = '5.5';
+      var SITE_VERSION = '5.6';
       var CHANGELOG = [
+        { v: '5.6', date: '6 de dezembro de 2026', items: [
+          'Carga da página corrigida e vigiada: o estado salvo agora é lido ANTES de qualquer padrão ser aplicado (na ordem antiga, os padrões eram gravados por cima do que você tinha salvo, e o nome editado não voltava ao recarregar). Se algum aparelho ainda guarda dados sob a chave errada da época do bug, eles migram sozinhos pra chave certa. E a Verificação de integridade ganhou o 11º teste — “Nenhum erro na carga” — que reprova se qualquer erro de JavaScript acontecer enquanto a página abre (era esse silêncio que escondia o problema)',
+          'Fontes dentro do próprio site: as 14 famílias usadas pela logo agora moram no site (woff2 embutido, só os pesos e estilos que a logo realmente usa) — nada mais de depender do Google Fonts. No local do show, com sinal ruim, a prévia e o PNG saem com a fonte certa do mesmo jeito',
+          'Foto do flyer sem o aviso de “grande demais”: foto de celular (2–5 MB) agora é reduzida no próprio navegador ao escolher (no máximo 1600 px, JPEG) e cabe no projeto. O limite salvo foi alinhado com o da importação de backup: 1,5 MB nos dois lugares. E só entram formatos de foto de verdade (JPG, PNG, WebP, GIF) — arquivo SVG não é mais aceito como foto',
+          'Varredura de fotos órfãs mais cuidadosa: as referências agora são conferidas depois da listagem do banco, e foto gravada há poucos segundos nunca é removida — escolher uma foto e abrir Configurações logo em seguida não apaga mais a foto recém-escolhida',
+          'Celular pequeno: com o palco preso no topo, a miniatura da logo na barra fixa some (a logo grande já está logo ali embaixo) e a barra devolve o espaço pros botões',
+          'iPhone: o site agora pede ao navegador armazenamento persistente, pra reduzir o risco de o Safari apagar os dados de sites pouco usados. O aviso de “Backup pendente” continua sendo a garantia — exporte o JSON de vez em quando',
+          'Identificador das fotos mais forte: cada foto passa a ser identificada pelo SHA-256 do conteúdo, no lugar do hash caseiro antigo (as fotos já salvas continuam abrindo normalmente)'
+        ] },
         { v: '5.5', date: '6 de dezembro de 2026', items: [
           'Exportação de backup sem falsa sensação de segurança: ao exportar, o site agora confere se os dados locais foram gravados de verdade neste aparelho ANTES de desligar o aviso de “Backup pendente”. Se a gravação local falhar (armazenamento cheio ou bloqueado), a mensagem separa as duas coisas: o arquivo JSON baixou completo e seguro, MAS os dados deste aparelho continuam pendentes — e o aviso de backup pendente continua ligado até salvar de verdade',
           'Verificação de integridade com 10 testes (antes eram 8): entraram dois testes de falha forçada, com dados de teste isolados que nunca tocam seus projetos — um sabota a gravação no meio da importação e confere que os valores anteriores voltam (nada de estado misturado), e o outro sabota a limpeza das fotos e confere que a foto que sobra é detectada como órfã e removida pela varredura',

@@ -1,4 +1,4 @@
-// Fazedor de Logo — Núcleo: fundo da prévia, nome, fontes, formatação, tamanhos, cores, animação e salvar/carregar o estado (v5.5)
+// Fazedor de Logo — Núcleo: fundo da prévia, nome, fontes, formatação, tamanhos, cores, animação e salvar/carregar o estado (v5.6)
       // ---------- Fundo da prévia e estilo de fundo ----------
       var stage = document.getElementById('stage');
       var stageMode = 'stage';
@@ -417,6 +417,21 @@
 
       // ---------- Salvamento das escolhas (localStorage) ----------
       var SAVE_KEY = 'vem-ai-com-miranda-config-v1';
+      // v5.6 — Migração única da chave literal "undefined": na v5.4, um erro de
+      // carga abortava este arquivo antes da SAVE_KEY existir e o estado era
+      // salvo sob a chave "undefined". Se ainda houver dado lá, ele é movido
+      // pra chave certa (só quando a chave certa está vazia — dado atual nunca
+      // é sobrescrito) e a chave errada é apagada, uma única vez.
+      (function migrateUndefinedKey() {
+        try {
+          var legacy = localStorage.getItem('undefined');
+          if (legacy === null) return;
+          if (!localStorage.getItem(SAVE_KEY)) {
+            try { JSON.parse(legacy); localStorage.setItem(SAVE_KEY, legacy); } catch (e) {}
+          }
+          localStorage.removeItem('undefined');
+        } catch (e) {}
+      })();
       // NENHUM erro de salvamento passa em silêncio: avisa na tela (no máximo 1 vez a cada 8 s)
       var saveErrShownAt = 0;
       function showSaveError() {

@@ -1,4 +1,4 @@
-// Fazedor de Logo — Projetos salvos e suas versões, backup em JSON, tamanhos prontos de exportação e agenda visual do mês (v5.5)
+// Fazedor de Logo — Projetos salvos e suas versões, backup em JSON, tamanhos prontos de exportação e agenda visual do mês (v5.6)
 // ---------- Projetos salvos (com versões nomeadas dentro de cada projeto) ----------
       var openVersionsFor = null; // id do projeto com o painel de versões aberto
       function cloneData(o) { return JSON.parse(JSON.stringify(o || {})); }
@@ -204,20 +204,24 @@
       // banco de fotos ainda). A gravação acontece apenas DEPOIS da confirmação do
       // usuário, dentro do fluxo do botão "Confirmar importação". Se a pessoa cancelar
       // ou a importação falhar, nenhuma foto nova ocupa espaço: não nasce foto órfã.
+      // v5.6: virou assíncrona — o id da foto agora é o SHA-256 do conteúdo
+      // (photoIdForAsync, em flyer.js). Devolve uma Promise da lista preparada.
       function stageImportPhotos(obj) {
         var staged = [];
+        var jobs = [];
         (function walk(o) {
           if (!o || typeof o !== 'object') return;
           Object.keys(o).forEach(function (k) {
             var v = o[k];
             if (k === 'photo' && typeof v === 'string' && v.indexOf('data:') === 0) {
-              var id = photoIdFor(v);
-              staged.push({ id: id, dataUrl: v });
-              o[k] = 'idb:' + id;
+              jobs.push(photoIdForAsync(v).then(function (id) {
+                staged.push({ id: id, dataUrl: v });
+                o[k] = 'idb:' + id;
+              }));
             } else if (v && typeof v === 'object') walk(v);
           });
         })(obj);
-        return staged;
+        return Promise.all(jobs).then(function () { return staged; });
       }
       // Grava as fotos preparadas (só roda após a confirmação). Devolve os ids gravados;
       // se alguma gravação falhar, apaga as que já entraram (e não pertencem aos dados
@@ -272,9 +276,21 @@
       }
       function sweepOrphanPhotos() {
         if (typeof photoStoreAllKeys !== 'function' || typeof photoStoreDelete !== 'function') return Promise.resolve(0);
-        var refs = collectReferencedPhotoIds();
+        // v5.6 — ORDEM CORRIGIDA (achado do Claude): as referências são
+        // calculadas DEPOIS da listagem do banco, nunca antes — calcular antes
+        // enxergava um retrato velho dos dados e a varredura podia apagar uma
+        // foto recém-escolhida cuja referência tinha acabado de entrar. E foto
+        // gravada há poucos segundos (photoWrittenAt, nesta sessão) NUNCA é
+        // removida: a referência dela pode ainda estar a caminho do salvamento.
         return photoStoreAllKeys().then(function (keys) {
-          var orphans = keys.filter(function (k) { return !refs[k]; });
+          var refs = collectReferencedPhotoIds();
+          var now = Date.now();
+          var orphans = keys.filter(function (k) {
+            if (refs[k]) return false;
+            var writtenAt = (typeof photoWrittenAt !== 'undefined' && photoWrittenAt) ? photoWrittenAt[k] : 0;
+            if (writtenAt && now - writtenAt < (typeof PHOTO_RECENT_MS !== 'undefined' ? PHOTO_RECENT_MS : 20000)) return false;
+            return true;
+          });
           if (!orphans.length) return 0;
           return Promise.all(orphans.map(function (k) { return photoStoreDelete(k).catch(function () {}); })).then(function () { return orphans.length; });
         }).catch(function () { return 0; });
@@ -357,7 +373,9 @@
             if (typeof fv !== 'string') return where + ': um campo do flyer não é texto';
             if (fkeys[k] === 'photo') {
               var isRef = /^idb:foto-[a-z0-9-]{1,90}$/.test(fv);
-              var isInline = fv.indexOf('data:image/') === 0 && fv.length <= 1500000;
+              // v5.6: só imagem RASTER inline (JPG/PNG/GIF/WebP) — SVG em
+              // data:image/ é recusado; o limite (1,5 MB) é o mesmo do editor.
+              var isInline = /^data:image\/(png|jpe?g|gif|webp)[;,]/i.test(fv) && fv.length <= 1500000;
               if (!isRef && !isInline) return where + ': a foto do flyer está fora do formato esperado';
             } else if (fv.length > 20000) return where + ': um campo do flyer é longo demais';
           }
@@ -550,15 +568,17 @@
           }
           // v5.4: fotos preparadas só em memória — o banco de fotos só é tocado
           // depois que a pessoa confirma (ver o botão "Confirmar importação").
-          var stagedPhotos = stageImportPhotos(obj);
-          if (check.kind === 'completo') {
-            var n = obj.profiles.artists.length;
-            showImportConfirm({ kind: 'completo', profiles: obj.profiles, stagedPhotos: stagedPhotos },
-              'Este backup vai SUBSTITUIR todos os artistas e projetos atuais por ' + n + (n === 1 ? ' artista' : ' artistas') + ' do arquivo. O trabalho atual sai de cena — pra guardá-lo, cancele e exporte um backup antes. Confirmar a importação?');
-          } else {
-            showImportConfirm({ kind: 'artista', artist: obj.artist, stagedPhotos: stagedPhotos },
-              'Importar o artista "' + obj.artist.label + '" deste arquivo? Ele entra como um artista novo e vira o artista atual. Os artistas que você já tem ficam guardados.');
-          }
+          // v5.6: a preparação é assíncrona (o id da foto é o SHA-256 do conteúdo).
+          stageImportPhotos(obj).then(function (stagedPhotos) {
+            if (check.kind === 'completo') {
+              var n = obj.profiles.artists.length;
+              showImportConfirm({ kind: 'completo', profiles: obj.profiles, stagedPhotos: stagedPhotos },
+                'Este backup vai SUBSTITUIR todos os artistas e projetos atuais por ' + n + (n === 1 ? ' artista' : ' artistas') + ' do arquivo. O trabalho atual sai de cena — pra guardá-lo, cancele e exporte um backup antes. Confirmar a importação?');
+            } else {
+              showImportConfirm({ kind: 'artista', artist: obj.artist, stagedPhotos: stagedPhotos },
+                'Importar o artista "' + obj.artist.label + '" deste arquivo? Ele entra como um artista novo e vira o artista atual. Os artistas que você já tem ficam guardados.');
+            }
+          }).catch(function () { if (typeof exportError === 'function') exportError('Não deu pra preparar as fotos deste backup. Nada foi importado.'); });
         };
         rd.onerror = function () { if (typeof exportError === 'function') exportError('Não deu pra ler o arquivo de backup. Nada foi importado.'); };
         rd.readAsText(f);
@@ -575,7 +595,10 @@
       // importação — usando chaves temporárias isoladas e a mesma função da
       // importação de verdade — e os valores anteriores têm que voltar; (10) a
       // limpeza compensatória no IndexedDB falha de propósito — a foto que sobra
-      // tem que ser detectada como órfã e removida pela varredura. Tudo com dados
+      // tem que ser detectada como órfã e removida pela varredura. A v5.6 soma o
+      // teste (11): NENHUM erro de JavaScript durante a carga da página, lido do
+      // vigia window.__loadErrors instalado no <head> — os outros testes passam
+      // mesmo com o app quebrado na carga, este não. Tudo com dados
       // de teste isolados: os projetos reais do usuário nunca são o campo de prova.
       // As fotos de teste são apagadas no fim — a verificação não deixa lixo.
       var TEST_PHOTO_A = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
@@ -621,9 +644,9 @@
         var results = [];
         function rec(name, ok, detail) { results.push({ name: name, ok: !!ok, detail: detail || '' }); }
         var hashBefore = (typeof profilesHash === 'function') ? profilesHash() : '';
-        var idA = photoIdFor(TEST_PHOTO_A);
-        var idB = photoIdFor(TEST_PHOTO_B);
-        var idC = photoIdFor(TEST_PHOTO_C);
+        var idA = await photoIdForAsync(TEST_PHOTO_A);
+        var idB = await photoIdForAsync(TEST_PHOTO_B);
+        var idC = await photoIdForAsync(TEST_PHOTO_C);
         var refsAtStart = collectReferencedPhotoIds();
         try {
           // 1) O banco de fotos grava e devolve exatamente os mesmos bytes
@@ -648,7 +671,7 @@
           try {
             if (!refsAtStart[idB]) { try { await photoStoreDelete(idB); } catch (e) {} }
             var impObj = { flyer: { photo: TEST_PHOTO_B } };
-            var staged = stageImportPhotos(impObj);
+            var staged = await stageImportPhotos(impObj);
             var beforeConfirm = await photoStoreGet(idB);
             var stagedOk = staged.length === 1 && impObj.flyer.photo === 'idb:' + idB && beforeConfirm === null;
             var written = await writeStagedPhotos(staged, collectReferencedPhotoIds());
@@ -731,10 +754,28 @@
             photoStoreDelete = function () { return Promise.reject(new Error('falha forçada pelo teste de integridade')); };
             try { await deleteUnprotectedPhotos([idC], {}); } finally { photoStoreDelete = realDelete; }
             var leftBehind = await photoStoreGet(idC);
+            // v5.6: a foto de teste é tratada como gravada há tempos (fora da
+            // janela de proteção de fotos recém-gravadas da varredura) — é o
+            // retrato fiel de uma órfã antiga esperando limpeza.
+            if (typeof photoWrittenAt !== 'undefined' && photoWrittenAt) delete photoWrittenAt[idC];
             await sweepOrphanPhotos();
             var afterSweep = await photoStoreGet(idC);
             rec('Falha na limpeza das fotos é detectada e corrigida', leftBehind === TEST_PHOTO_C && afterSweep === null, 'a remoção foi sabotada de propósito: a foto sobrou, foi detectada como órfã e a varredura removeu — a falha não fica escondida');
           } catch (e) { rec('Falha na limpeza das fotos é detectada e corrigida', false, 'não deu pra simular a falha da limpeza neste navegador'); }
+          // 11) v5.6 — NENHUM ERRO NA CARGA: os testes acima passam mesmo com o
+          // app quebrado, porque nenhum olhava os erros de JavaScript da carga
+          // (foi assim que a v5.4 quebrou em silêncio: um erro no meio de um
+          // arquivo abortava o resto dele). O vigia instalado no <head> da
+          // página (window.__loadErrors) guarda todo erro da carga — este
+          // teste só passa se a lista de erros DURANTE a carga estiver vazia.
+          try {
+            if (!Array.isArray(window.__loadErrors)) {
+              rec('Nenhum erro na carga da página', false, 'o vigia de erros de carga não foi instalado — recarregue a página e tente de novo');
+            } else {
+              var loadErrs = window.__loadErrors.filter(function (x) { return x && x.duringLoad; });
+              rec('Nenhum erro na carga da página', loadErrs.length === 0, loadErrs.length ? ('erros durante a carga: ' + loadErrs.map(function (x) { return x.msg; }).join('; ')) : 'nenhum erro de JavaScript aconteceu enquanto a página carregava');
+            }
+          } catch (e) { rec('Nenhum erro na carga da página', false, 'não deu pra ler o vigia de erros neste navegador'); }
         } finally {
           // Limpeza: as fotos de teste saem (se algum dado de verdade as referenciar, ficam)
           var refsEnd = collectReferencedPhotoIds();
