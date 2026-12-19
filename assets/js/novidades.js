@@ -1,9 +1,16 @@
-// Fazedor de Logo — Versão do site e o painel Novidades (histórico de versões) (v5.9)
+// Fazedor de Logo — Versão do site e o painel Novidades (histórico de versões) (v6.0)
       // ---------- Versão do site + painel Novidades ----------
       // A CADA ATUALIZAÇÃO DO SITE: suba o SITE_VERSION e adicione a nova versão no TOPO do CHANGELOG.
       // SITE_VERSION é a ÚNICA fonte da versão: backups, rodapé e este painel leem dela.
-      var SITE_VERSION = '5.9';
+      var SITE_VERSION = '6.0';
       var CHANGELOG = [
+        { v: '6.0', date: '19 de dezembro de 2026', items: [
+          'Correção importante: os estilos do Painel LED não mudam mais só a cor — agora cada um é uma animação de verdade, com composição, movimento, ritmo, fundo e logo final próprios',
+          'Neon vira letreiro de tubo com as palavras empilhadas acendendo letra a letra (com aquela piscada de neon defeituoso); Glitch anda em cortes secos com fatias RGB, teleporte e scanlines; Ouro é lento e cinematográfico, com a luz varrendo as letras',
+          'Fogo tem chamas subindo do rodapé, letras tremendo de calor e brasas densas; Chrome gira em 3D sobre grade synthwave com sol listrado; Laser escaneia e revela as letras por onde o feixe passa',
+          'Confete faz as letras despencarem e quicarem com explosões de festa; Minimal é tipografia editorial espaçada em papel claro; Clássico LED segue o painel de linhas repetidas',
+          'Cada estilo tem seu tempo de ciclo (glitch rápido, ouro lento) e sua logo final: anel neon piscando, moeda chrome girando, anel de chamas, laser desenhando, explosão de confete e assinatura minimal'
+        ] },
         { v: '5.9', date: '19 de dezembro de 2026', items: [
           'Painel LED com 9 estilos prontos de um toque, igual template profissional: Clássico LED, Neon Glow, Glitch RGB, Ouro Luxo, Fogo e Brasas, Chrome 3D, Laser Scan, Confete Show e Minimal Editorial',
           'Galeria de estilos feita pro celular: deslize pro lado, toque e o painel inteiro muda na hora — cores, fundo, animação e efeito juntos',
