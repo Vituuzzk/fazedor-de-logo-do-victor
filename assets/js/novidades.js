@@ -1,9 +1,15 @@
-// Fazedor de Logo — Versão do site e o painel Novidades (histórico de versões) (v5.6)
+// Fazedor de Logo — Versão do site e o painel Novidades (histórico de versões) (v5.7)
       // ---------- Versão do site + painel Novidades ----------
       // A CADA ATUALIZAÇÃO DO SITE: suba o SITE_VERSION e adicione a nova versão no TOPO do CHANGELOG.
       // SITE_VERSION é a ÚNICA fonte da versão: backups, rodapé e este painel leem dela.
-      var SITE_VERSION = '5.6';
+      var SITE_VERSION = '5.7';
       var CHANGELOG = [
+        { v: '5.7', date: '19 de dezembro de 2026', items: [
+          'Novo modo Painel LED / Loop animado: nome repetido em outline e sólido com cores mudando, logo final entrando no fim do ciclo, animações de deslize, entrada, zoom e pulso — igual ao painel do show',
+          'Formatos painel 16:9, vertical 9:16 e quadrado, com prévia ao vivo pensada pra editar pelo celular',
+          'Exportação do loop em vídeo (MP4 quando o aparelho suporta, senão WebM), frame em PNG e frames pra montar GIF',
+          'Visual renovado: fundo dourado em camadas, painéis em vidro fosco, palco com brilho de holofote e ícones de linha fina'
+        ] },
         { v: '5.6', date: '6 de dezembro de 2026', items: [
           'Carga da página corrigida e vigiada: o estado salvo agora é lido ANTES de qualquer padrão ser aplicado (na ordem antiga, os padrões eram gravados por cima do que você tinha salvo, e o nome editado não voltava ao recarregar). Se algum aparelho ainda guarda dados sob a chave errada da época do bug, eles migram sozinhos pra chave certa. E a Verificação de integridade ganhou o 11º teste — “Nenhum erro na carga” — que reprova se qualquer erro de JavaScript acontecer enquanto a página abre (era esse silêncio que escondia o problema)',
           'Fontes dentro do próprio site: as 14 famílias usadas pela logo agora moram no site (woff2 embutido, só os pesos e estilos que a logo realmente usa) — nada mais de depender do Google Fonts. No local do show, com sinal ruim, a prévia e o PNG saem com a fonte certa do mesmo jeito',

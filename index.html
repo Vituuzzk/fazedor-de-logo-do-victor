@@ -507,6 +507,33 @@
         </div>
       </section>
 
+            <!-- Painel LED / Loop animado -->
+      <section class="section" id="painel-loop">
+        <h2>Painel LED · Loop animado</h2>
+        <p class="lead">Nome repetido em outline e sólido, cores mudando e logo no final — igual painel de show. Edite, veja ao vivo e exporte o vídeo do loop.</p>
+        <canvas id="painel-canvas" width="1280" height="720" style="width:100%;height:auto;border-radius:16px;background:#050505"></canvas>
+        <div class="anim-row"><label>Nome no painel <input id="painel-nome" type="text" maxlength="24"></label>
+        <label>Logo final <input id="painel-logo" type="text" maxlength="4"></label></div>
+        <div class="anim-row"><span class="label">Animação</span><div class="seg" role="group">
+          <button type="button" data-panim="deslize">Deslize</button><button type="button" data-panim="entrada">Entrada</button>
+          <button type="button" data-panim="zoom">Zoom</button><button type="button" data-panim="pulso">Pulso</button></div></div>
+        <div class="anim-row"><span class="label">Fundo</span><div class="seg" role="group">
+          <button type="button" data-pfundo="preto">Preto LED</button><button type="button" data-pfundo="gradiente">Gradiente</button>
+          <button type="button" data-pfundo="cor">Cor</button><button type="button" data-pfundo="branco">Branco</button></div></div>
+        <div class="anim-row"><span class="label">Formato</span><div class="seg" role="group">
+          <button type="button" data-pformato="16:9">Painel 16:9</button><button type="button" data-pformato="9:16">Vertical 9:16</button>
+          <button type="button" data-pformato="1:1">Quadrado</button></div></div>
+        <div class="anim-row"><label>Cor 1 <input id="painel-cor1" type="color"></label>
+        <label>Cor 2 <input id="painel-cor2" type="color"></label>
+        <label>Cor 3 <input id="painel-cor3" type="color"></label></div>
+        <div class="anim-row">
+          <button class="btn primary" type="button" id="painel-video">Exportar vídeo do loop</button>
+          <button class="btn" type="button" id="painel-frame">Baixar frame PNG</button>
+          <button class="btn" type="button" id="painel-frames">Baixar 12 frames (GIF)</button>
+        </div>
+        <p class="name-hint">O vídeo sai em MP4 quando o aparelho suporta, senão WebM — um ciclo completo de 6 segundos, pronto pra painel, TV ou stories.</p>
+      </section>
+
       <!-- Variações -->
       <section class="section">
         <h2>Variações da logo</h2>
@@ -850,7 +877,7 @@
         Tudo fica salvo <strong>só neste aparelho e neste navegador</strong>: se trocar de celular ou limpar o navegador, o trabalho some. Pra não perder nada, exporte o backup em JSON (Configurações → Projetos e backup). O menu “Restaurar…”, em Configurações, volta às configurações originais do artista atual.
       </footer>
       <div class="version-bar">
-        <button type="button" class="version-btn" id="version-btn" aria-haspopup="dialog">v5.6 — Fazedor de Logo · ver novidades</button>
+        <button type="button" class="version-btn" id="version-btn" aria-haspopup="dialog">v5.7 — Fazedor de Logo · ver novidades</button>
       </div>
     </main>
 
@@ -888,6 +915,7 @@
     <script src="assets/js/editor.js"></script>
     <script src="assets/js/exportar.js"></script>
     <script src="assets/js/loop.js"></script>
+    <script src="assets/js/painel.js"></script>
     <script src="assets/js/flyer.js"></script>
         <script src="assets/js/estudio.js"></script>
     <script src="assets/js/novidades.js"></script>
