@@ -1,4 +1,4 @@
-// Painel LED / Loop animado v6.0 — cada preset é uma CENA própria:
+// Painel LED / Loop animado v6.1 — cada preset é uma CENA própria:
 // composição, movimento, timing, fundo e logo final diferentes por estilo.
 // Clássico LED (linhas repetidas) · Neon (letreiro tubo acendendo) ·
 // Glitch (cortes/slices staccato) · Ouro (varredura lenta cinematográfica) ·
@@ -11,6 +11,8 @@ var ctx=cv.getContext('2d');
 var $=function(id){return document.getElementById(id)};
 var state={nome:'ÍCARO MIRANDA',logo:'IM',anim:'deslize',fundo:'preto',cor1:'#ffffff',cor2:'#f5c518',cor3:'#e91e63',formato:'16:9',dur:6,vel:1,preset:'classico'};
 try{var s=JSON.parse(localStorage.getItem('painel-loop-v1')||'null'); if(s) Object.assign(state,s);}catch(e){}
+var epoch=performance.now();
+function reiniciarCiclo(){epoch=performance.now()}
 function save(){try{localStorage.setItem('painel-loop-v1',JSON.stringify(state))}catch(e){}}
 function dims(){return state.formato==='9:16'?[720,1280]:state.formato==='1:1'?[1080,1080]:[1280,720]}
 var grid=document.createElement('canvas');
@@ -44,7 +46,7 @@ var PRESETS={
 };
 document.querySelectorAll('[data-ppreset]').forEach(b=>b.onclick=()=>{
  var pr=PRESETS[b.dataset.ppreset]; if(!pr)return;
- state.preset=b.dataset.ppreset; Object.assign(state,pr); sync(); save();
+ state.preset=b.dataset.ppreset; Object.assign(state,pr); reiniciarCiclo(); sync(); save();
 });
 // ---- utilidades ----
 function clamp01(x){return x<0?0:x>1?1:x}
@@ -610,14 +612,15 @@ function cenaMinimal(t,ph,W,H,nome){
 }
 var CENAS={classico:cenaClassico,neon:cenaNeon,glitch:cenaGlitch,ouro:cenaOuro,
  fogo:cenaFogo,chrome:cenaChrome,laser:cenaLaser,confete:cenaConfete,minimal:cenaMinimal};
-function draw(tms){
- var t=tms/1000*state.vel,W=cv.width,H=cv.height;
+function drawFrame(tms){
+ var t=Math.max(0,(tms-epoch))/1000*state.vel,W=cv.width,H=cv.height;
  var dur=state.dur||6;
  var ph=((t%dur)+dur)%dur/dur;
  var nome=(state.nome||'ARTISTA').toUpperCase();
  (CENAS[state.preset]||cenaClassico)(t,ph,W,H,nome);
- requestAnimationFrame(draw);
+ return ph;
 }
+function draw(tms){drawFrame(tms);requestAnimationFrame(draw)}
 sync();requestAnimationFrame(draw);
 function download(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 $('painel-frame').onclick=()=>cv.toBlob(b=>download(b,'painel-frame.png'),'image/png');
@@ -629,15 +632,20 @@ $('painel-video').onclick=function(){
  var rec=new MediaRecorder(cv.captureStream(30),mime?{mimeType:mime,videoBitsPerSecond:8000000}:undefined);
  var chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
  rec.onstop=()=>{var ext=(mime&&mime.includes('mp4'))?'mp4':'webm';
-   download(new Blob(chunks,{type:mime||'video/webm'}),'painel-loop.'+ext);
+   download(new Blob(chunks,{type:mime||'video/webm'}),'painel-'+(state.preset||'classico')+'-loop.'+ext);
    btn.disabled=false;btn.textContent='Exportar vídeo do loop';};
- btn.disabled=true;btn.textContent='Gravando um ciclo…';
- rec.start();setTimeout(()=>rec.stop(),(state.dur||6)*1000/state.vel);
+ btn.disabled=true;btn.textContent='Gravando um ciclo do estilo…';
+ reiniciarCiclo();drawFrame(epoch);
+ requestAnimationFrame(()=>{rec.start();setTimeout(()=>rec.stop(),(state.dur||6)*1000/state.vel)});
 };
 $('painel-frames').onclick=function(){
- var n=0,btn=this;btn.disabled=true;
- var iv=setInterval(()=>{cv.toBlob(b=>download(b,'painel-frame-'+String(++n).padStart(2,'0')+'.png'),'image/png');
-   if(n>=12){clearInterval(iv);btn.disabled=false}},(state.dur||6)*1000/12);
+ var btn=this;btn.disabled=true;reiniciarCiclo();
+ var durMs=(state.dur||6)*1000/state.vel;
+ for(var i=0;i<12;i++)(function(i){setTimeout(function(){
+   drawFrame(epoch+durMs*i/12);
+   cv.toBlob(b=>download(b,'painel-'+(state.preset||'classico')+'-frame-'+String(i+1).padStart(2,'0')+'.png'),'image/png');
+   if(i===11){reiniciarCiclo();btn.disabled=false}
+ },durMs*i/12)})(i);
 };
-window.__painelDraw=draw;window.__painelState=state;window.__painelPresets=PRESETS;
+window.__painelDraw=drawFrame;window.__painelReiniciar=reiniciarCiclo;window.__painelState=state;window.__painelPresets=PRESETS;
 })();
