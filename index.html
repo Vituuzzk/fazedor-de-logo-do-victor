@@ -512,6 +512,18 @@
         <h2>Painel LED · Loop animado</h2>
         <p class="lead">Nome repetido em outline e sólido, cores mudando e logo no final — igual painel de show. Edite, veja ao vivo e exporte o vídeo do loop.</p>
         <canvas id="painel-canvas" width="1280" height="720" style="width:100%;height:auto;border-radius:16px;background:#050505"></canvas>
+        <div class="anim-row"><span class="label">Estilos prontos — toque pra aplicar</span></div>
+        <div class="preset-gallery" role="group" aria-label="Estilos prontos do painel">
+          <button type="button" class="preset-card" data-ppreset="classico"><span class="preset-thumb pt-classico">IM</span><span>Clássico LED</span></button>
+          <button type="button" class="preset-card" data-ppreset="neon"><span class="preset-thumb pt-neon">NEON</span><span>Neon Glow</span></button>
+          <button type="button" class="preset-card" data-ppreset="glitch"><span class="preset-thumb pt-glitch">GLITCH</span><span>Glitch RGB</span></button>
+          <button type="button" class="preset-card" data-ppreset="ouro"><span class="preset-thumb pt-ouro">OURO</span><span>Ouro Luxo</span></button>
+          <button type="button" class="preset-card" data-ppreset="fogo"><span class="preset-thumb pt-fogo">FOGO</span><span>Fogo e Brasas</span></button>
+          <button type="button" class="preset-card" data-ppreset="chrome"><span class="preset-thumb pt-chrome">CHROME</span><span>Chrome 3D</span></button>
+          <button type="button" class="preset-card" data-ppreset="laser"><span class="preset-thumb pt-laser">LASER</span><span>Laser Scan</span></button>
+          <button type="button" class="preset-card" data-ppreset="confete"><span class="preset-thumb pt-confete">SHOW</span><span>Confete Show</span></button>
+          <button type="button" class="preset-card" data-ppreset="minimal"><span class="preset-thumb pt-minimal">Minimal</span><span>Minimal Editorial</span></button>
+        </div>
         <div class="anim-row"><label>Nome no painel <input id="painel-nome" type="text" maxlength="24"></label>
         <label>Logo final <input id="painel-logo" type="text" maxlength="4"></label></div>
         <div class="anim-row"><span class="label">Animação</span><div class="seg" role="group">
@@ -877,7 +889,7 @@
         Tudo fica salvo <strong>só neste aparelho e neste navegador</strong>: se trocar de celular ou limpar o navegador, o trabalho some. Pra não perder nada, exporte o backup em JSON (Configurações → Projetos e backup). O menu “Restaurar…”, em Configurações, volta às configurações originais do artista atual.
       </footer>
       <div class="version-bar">
-        <button type="button" class="version-btn" id="version-btn" aria-haspopup="dialog">v5.8 — Fazedor de Logo · ver novidades</button>
+        <button type="button" class="version-btn" id="version-btn" aria-haspopup="dialog">v5.9 — Fazedor de Logo · ver novidades</button>
       </div>
     </main>
 

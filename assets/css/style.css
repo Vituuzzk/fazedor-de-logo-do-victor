@@ -1341,3 +1341,20 @@ h2{letter-spacing:.08em;text-shadow:0 8px 28px rgba(233,161,59,.18)}
 .name-hint{line-height:1.55}
 @media(max-width:640px){main{padding:12px 12px 52px}.artist-bar,.name-tools,.font-tools,.color-tools,.anim-tools,.layer-tools{padding:14px;border-radius:19px}.stage,.im-stage{border-radius:23px}.seg button{padding:0 13px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* v5.9 — galeria de presets do Painel LED (mobile: rola pro lado, 1 toque aplica) */
+.preset-gallery{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 12px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.preset-gallery::-webkit-scrollbar{display:none}
+.preset-card{flex:0 0 104px;scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;align-items:stretch;background:rgba(0,0,0,.28);border:1px solid rgba(233,161,59,.25);border-radius:14px;padding:8px;cursor:pointer;color:#f6ead2;font:600 .78rem/1.15 Arial,sans-serif;text-align:center;transition:transform .15s,border-color .15s,box-shadow .15s}
+.preset-card:active{transform:scale(.96)}
+.preset-card[aria-pressed="true"]{border-color:var(--gold,#e9a13b);box-shadow:0 0 0 2px rgba(233,161,59,.55),0 8px 20px rgba(0,0,0,.45)}
+.preset-thumb{display:flex;align-items:center;justify-content:center;height:52px;border-radius:9px;font:900 .82rem Anton,Arial Black,sans-serif;letter-spacing:.04em;overflow:hidden}
+.pt-classico{background:#07070d;color:#f5c518;text-shadow:0 0 8px #e91e63}
+.pt-neon{background:#02020a;color:#00f6ff;text-shadow:0 0 6px #00f6ff,0 0 14px #ff2bd6,0 0 22px #ff2bd6}
+.pt-glitch{background:#0a0a0a;color:#fff;text-shadow:-2px 0 #ff004c,2px 0 #00e5ff}
+.pt-ouro{background:linear-gradient(160deg,#1a1200,#3a2a00);color:#ffd76a;text-shadow:0 1px 0 #8a6400,0 0 12px rgba(255,200,60,.8)}
+.pt-fogo{background:linear-gradient(180deg,#120300,#3d0d00);color:#ffb03a;text-shadow:0 0 8px #ff5a00,0 0 18px #ff2a00}
+.pt-chrome{background:linear-gradient(180deg,#0b1020,#1c2a4a);color:#e8f2ff;text-shadow:0 2px 0 #5a7bb0,0 4px 8px rgba(0,0,0,.7)}
+.pt-laser{background:#010a06;color:#39ff9a;text-shadow:0 0 8px #00ff88;border-bottom:2px solid #00ff88}
+.pt-confete{background:linear-gradient(135deg,#2b0057,#7b1fa2);color:#fff;text-shadow:2px 2px 0 #ff2bd6,-2px -1px 0 #00c2ff}
+.pt-minimal{background:#f4f1ea;color:#141414;font-family:Georgia,serif;font-weight:400;letter-spacing:.18em}

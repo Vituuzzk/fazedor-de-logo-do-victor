@@ -1,9 +1,15 @@
-// Fazedor de Logo — Versão do site e o painel Novidades (histórico de versões) (v5.8)
+// Fazedor de Logo — Versão do site e o painel Novidades (histórico de versões) (v5.9)
       // ---------- Versão do site + painel Novidades ----------
       // A CADA ATUALIZAÇÃO DO SITE: suba o SITE_VERSION e adicione a nova versão no TOPO do CHANGELOG.
       // SITE_VERSION é a ÚNICA fonte da versão: backups, rodapé e este painel leem dela.
-      var SITE_VERSION = '5.8';
+      var SITE_VERSION = '5.9';
       var CHANGELOG = [
+        { v: '5.9', date: '19 de dezembro de 2026', items: [
+          'Painel LED com 9 estilos prontos de um toque, igual template profissional: Clássico LED, Neon Glow, Glitch RGB, Ouro Luxo, Fogo e Brasas, Chrome 3D, Laser Scan, Confete Show e Minimal Editorial',
+          'Galeria de estilos feita pro celular: deslize pro lado, toque e o painel inteiro muda na hora — cores, fundo, animação e efeito juntos',
+          'Cada estilo tem efeito próprio: neon piscando, glitch com fatias RGB, ouro e chrome metálicos com brilho varrendo, brasas subindo, feixe de laser escaneando e confete caindo',
+          'Exportação igual: vídeo do loop, frame PNG e frames pra GIF em qualquer estilo'
+        ] },
         { v: '5.8', date: '19 de dezembro de 2026', items: [
           'Painel LED sem robô: as letras entram uma a uma com elástico e respiração viva, rastro de movimento, brilho de LED e partículas subindo — igual painel de show de verdade',
           'Cores do painel agora fluem uma pra outra sem corte seco, e o fundo respira com vinheta suave',
