@@ -1,9 +1,15 @@
-// Fazedor de Logo — Versão do site e o painel Novidades (histórico de versões) (v5.7)
+// Fazedor de Logo — Versão do site e o painel Novidades (histórico de versões) (v5.8)
       // ---------- Versão do site + painel Novidades ----------
       // A CADA ATUALIZAÇÃO DO SITE: suba o SITE_VERSION e adicione a nova versão no TOPO do CHANGELOG.
       // SITE_VERSION é a ÚNICA fonte da versão: backups, rodapé e este painel leem dela.
-      var SITE_VERSION = '5.7';
+      var SITE_VERSION = '5.8';
       var CHANGELOG = [
+        { v: '5.8', date: '19 de dezembro de 2026', items: [
+          'Painel LED sem robô: as letras entram uma a uma com elástico e respiração viva, rastro de movimento, brilho de LED e partículas subindo — igual painel de show de verdade',
+          'Cores do painel agora fluem uma pra outra sem corte seco, e o fundo respira com vinheta suave',
+          'Logo final cinematográfica: raios girando, anel desenhando, halo pulsante, sigla entrando com elástico e nome abrindo o espaçamento como abertura de filme',
+          'Prévia otimizada pra rodar lisa no celular, sem pesar'
+        ] },
         { v: '5.7', date: '19 de dezembro de 2026', items: [
           'Novo modo Painel LED / Loop animado: nome repetido em outline e sólido com cores mudando, logo final entrando no fim do ciclo, animações de deslize, entrada, zoom e pulso — igual ao painel do show',
           'Formatos painel 16:9, vertical 9:16 e quadrado, com prévia ao vivo pensada pra editar pelo celular',
