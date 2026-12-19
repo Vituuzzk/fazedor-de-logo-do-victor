@@ -70,7 +70,8 @@
             { title: '6 · Efeitos de texto', lead: 'Sombra, contorno e gradiente nas letras da logo.', open: false, key: 'efeitos', nodes: [q('#txtfx-tools')] }
           ] },
           { id: 'loop', tab: 'Visual em loop', groups: [
-            { title: 'Animação e vídeo em loop', lead: 'Um movimento que repete sem parar — e o botão pra baixar em vídeo.', open: true, key: 'animacao', nodes: [q('.anim-tools')] },
+            { title: 'Painel LED · estilos em loop', lead: 'Escolha um estilo: ele vale pro loop inteiro, pra prévia contínua e pro vídeo exportado.', open: true, key: 'painel', nodes: [q('#painel-loop')] },
+            { title: 'Animação e vídeo em loop', lead: 'Um movimento que repete sem parar — e o botão pra baixar em vídeo.', open: false, key: 'animacao', nodes: [q('.anim-tools')] },
             { title: 'Visual em loop (telão)', lead: 'A logo animando sem parar em tela cheia, pro telão do show.', open: false, key: 'telao', nodes: [q('#visual-loop')] }
           ] },
           { id: 'materiais', tab: 'Materiais', groups: [
@@ -191,7 +192,7 @@
           if (!acc) return;
           var k = acc.dataset.acc;
           if (k === 'nome' || k === 'fontes' || k === 'cores' || k === 'tamanho' || k === 'camadas') markFlowStep(2);
-          else if (k === 'animacao' || k === 'telao') markFlowStep(3);
+          else if (k === 'animacao' || k === 'telao' || k === 'painel') markFlowStep(3);
           else if (k === 'flyer' || k === 'variacoes' || k === 'baixar') markFlowStep(4);
         }
         panelsBox.addEventListener('input', flowWatch);
